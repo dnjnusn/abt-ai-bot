@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/learning-library.json docs/learning-library.md
+          git add docs/learning-library.json docs/learning-library.md docs/official-learning-library.json docs/official-learning-library.md
           if git diff --cached --quiet; then
             echo "No learning-library changes."
           else
