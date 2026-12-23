@@ -4,13 +4,19 @@ on:
     paths:
       - 'scripts/convert_yolo.py'
       - 'scripts/collect_official_sources.py'
+      - 'scripts/learn_from_videos.py'
       - 'tests/test_convert_yolo.py'
       - 'tests/test_collect_official_sources.py'
+      - 'tests/test_learn_from_videos.py'
       - '.github/workflows/abt-dataset-tests.yml'
   pull_request:
     paths:
       - 'scripts/convert_yolo.py'
+      - 'scripts/collect_official_sources.py'
+      - 'scripts/learn_from_videos.py'
       - 'tests/test_convert_yolo.py'
+      - 'tests/test_collect_official_sources.py'
+      - 'tests/test_learn_from_videos.py'
       - '.github/workflows/abt-dataset-tests.yml'
   workflow_dispatch:
 permissions:
