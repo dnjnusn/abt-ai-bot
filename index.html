@@ -30,7 +30,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <strong>② 标记画面目标</strong>
 <p>选择类别，然后在截图上点按目标中心。每次点按会记录归一化坐标，方便后续适配不同屏幕尺寸。</p>
 <div class="controls" style="margin:14px 0">
-<div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌人</option><option value="player">玩家角色</option><option value="resource">资源 / 金币</option><option value="obstacle">障碍物</option><option value="ui">界面按钮</option><option value="other">其他</option></select></div>
+<div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌方猪 / Eggbot</option><option value="player">玩家角色</option><option value="structure">建筑 / 支撑结构</option><option value="tnt">TNT 炸药箱</option><option value="glass">玻璃结构</option><option value="wood">木结构</option><option value="stone">石结构</option><option value="danger">坠落巨石 / 路面危险</option><option value="shooter">敌方射手</option><option value="projectile">敌方来袭弹体</option><option value="resource">金币 / 能量资源</option><option value="transform">变形按钮</option><option value="buddy">队友攻击按钮</option><option value="other">其他</option></select></div>
 <div><label for="note">备注（可选）</label><input id="note" type="text" placeholder="例如：屏幕右侧敌人" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)"></div>
 </div>
 <div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
@@ -44,21 +44,21 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 </section>
 
 <section class="panel">
-<strong>④ 战术分析（规则引擎 P1）</strong>
-<p>先标记一个玩家角色和至少一个敌人，再运行分析。系统会计算相对距离并给出目标优先级；这是基于人工标注的规则分析，不是自动视觉识别。</p>
+<strong>④ ABT 游戏战术分析（规则引擎 P1）</strong>
+<p>按真实玩法分析：角色自动向右移动；点击画面位置瞄准射击；变形用于躲避坠落巨石和敌方火力；优先评估 TNT、玻璃/木结构及其支撑点的破坏价值。请标记玩家、敌人和场景物体后分析。此工具只给建议，不会替你点击游戏。</p>
 <div class="actions"><button id="analyze" disabled>分析当前画面</button></div>
 <div id="analysis" class="hint" aria-live="polite" style="margin-top:12px">等待截图和标记数据。</div>
 </section>
 <section class="panel">
 <strong>当前版本说明</strong>
-<p>这是视觉数据采集原型，不会控制游戏，也不会自动识别敌人或自动通关。iOS 不允许普通网页直接读取其他 App 的画面或向游戏注入触摸。下一阶段会基于这些标注数据开发识别与策略模块，并评估 iOS 允许的辅助操作方式。</p>
+<p>本版本使用人工标注模拟游戏视觉输入。建议标记：玩家、敌方猪/射手、TNT、玻璃/木/石结构、坠落巨石、来袭弹体、金币/能量、变形按钮和队友按钮。iOS 普通网页不能直接读取其他 App 实时画面或向游戏注入触摸，因此当前提供截图分析与操作建议，不宣称自动控制或自动通关。</p>
 </section>
 </main>
 <script>
 (()=> {
 const $=id=>document.getElementById(id),file=$('file'),canvas=$('canvas'),ctx=canvas.getContext('2d'),items=$('items');
 let image=null,marks=[];const STORE='abt-vision-labels-v1';
-const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',obstacle:'#b69cff',ui:'#55c5a1',other:'#e6edf5'};
+const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',structure:'#b69cff',tnt:'#ff9f43',glass:'#8be9fd',wood:'#c9955b',stone:'#9aa5b1',danger:'#ff4d6d',shooter:'#ff7aa2',projectile:'#ffcc00',transform:'#55c5a1',buddy:'#c792ea',other:'#e6edf5'};
 function draw(){
  if(!image)return;
  const maxW=Math.min($('wrap').clientWidth-2,860),scale=Math.min(1,maxW/image.naturalWidth);
@@ -69,32 +69,33 @@ function draw(){
 function render(){
  items.innerHTML='';
  if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
- marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌人',player:'玩家角色',resource:'资源',obstacle:'障碍物',ui:'界面按钮',other:'其他'}[m.kind])+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
+ marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他'}[m.kind])+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
  $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;
  draw();
  $('analyze').disabled=!marks.length;
 }
 function analyzeScene(){
  const player=marks.find(m=>m.kind==='player');
- const enemies=marks.filter(m=>m.kind==='enemy');
+ const enemies=marks.filter(m=>m.kind==='enemy'||m.kind==='shooter');
  const resources=marks.filter(m=>m.kind==='resource');
  const out=$('analysis');
- if(!player){out.textContent='请先把目标类别切换为“玩家角色”，在截图中点按玩家位置。';return}
- if(!enemies.length){out.textContent='已找到玩家位置，但还没有敌人标记。请标记至少一个敌人。';return}
+ if(!player){out.textContent='请先标记玩家角色。';return}
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const ranked=enemies.map((e,i)=>({e,i,d:dist(player,e)})).sort((a,b)=>a.d-b.d);
- const target=ranked[0],resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
- const dx=target.e.x-player.x,dy=target.e.y-player.y;
- const angle=(Math.atan2(-dy,dx)*180/Math.PI+360)%360;
+ const nearest=ranked[0],tnt=marks.filter(m=>m.kind==='tnt'),glass=marks.filter(m=>m.kind==='glass'),wood=marks.filter(m=>m.kind==='wood'),stone=marks.filter(m=>m.kind==='stone'),danger=marks.filter(m=>m.kind==='danger'),shots=marks.filter(m=>m.kind==='projectile'),resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
  out.innerHTML='';
- const lines=[
- '玩家 → 最近敌人：#'+(target.i+1),
- '相对坐标：Δx='+dx.toFixed(3)+'，Δy='+dy.toFixed(3),
- '归一化距离：'+target.d.toFixed(3),
- '屏幕方向角：'+angle.toFixed(1)+'°（右为 0°，上为 90°）',
- '建议：优先检查最近敌人；实际射击角度还需结合游戏弹道、重力和障碍物校准。'
- ];
- if(resource)lines.push('最近资源距离：'+resource.d.toFixed(3)+'（资源标记序号 '+(resources.indexOf(resource.r)+1)+'）');
+ const lines=['角色自动向右移动：无需规划左右移动，只需判断射击与变形时机。'];
+ if(nearest){const dx=nearest.e.x-player.x,dy=nearest.e.y-player.y,angle=(Math.atan2(-dy,dx)*180/Math.PI+360)%360;lines.push('最近敌人：标记目标 #'+(nearest.i+1)+'，归一化距离 '+nearest.d.toFixed(3)+'，画面方向角 '+angle.toFixed(1)+'°（右 0°、上 90°）。');}
+ else lines.push('尚未标记敌人：可先评估建筑破坏路线。');
+ if(tnt.length)lines.push('高优先级：发现 '+tnt.length+' 个 TNT 标记。若其爆炸范围覆盖敌人或建筑，优先考虑引爆。');
+ if(glass.length||wood.length)lines.push('结构策略：玻璃通常较易破坏；检查玻璃/木结构的承重点，争取触发连锁坍塌。');
+ if(stone.length)lines.push('石结构：不要默认持续射击石块；寻找可破坏的连接点、邻近 TNT 或其他连锁破坏路径。');
+ if(danger.length)lines.push('变形提醒：发现 '+danger.length+' 个坠落巨石/路面危险标记。危险接近角色时，使用右下角变形按钮短暂进入载具形态躲避。');
+ if(shots.length)lines.push('敌方火力：发现 '+shots.length+' 个来袭弹体。结合弹体方向和到达时间判断是否需要变形闪避。');
+ if(resource)lines.push('最近资源：距离 '+resource.d.toFixed(3)+'。只有在不显著增加受击风险时才考虑优先获取。');
+ if(marks.some(m=>m.kind==='transform'))lines.push('已标记变形按钮：注意载具形态不能正常射击，躲避后及时恢复机器人形态。');
+ if(marks.some(m=>m.kind==='buddy'))lines.push('已标记队友按钮：若队友功能已解锁且目标密集，可考虑发动协同攻击。');
+ lines.push('射击执行规则：点击目标所在屏幕位置瞄准/开火；不同角色武器不同，需按当前角色实测弹道校准。本分析不执行点击。');
  lines.forEach(t=>{const p=document.createElement('p');p.textContent=t;out.appendChild(p)});
 }
 file.addEventListener('change',e=>{
@@ -125,7 +126,7 @@ $('import').addEventListener('change',async e=>{
   const data=JSON.parse(await f.text());
   if(!data.image||!Array.isArray(data.marks))throw new Error('格式不正确');
   if(image&&(data.image.width!==image.naturalWidth||data.image.height!==image.naturalHeight))throw new Error('截图尺寸不匹配，请导入对应截图的标注文件');
-  marks=data.marks.filter(m=>['enemy','player','resource','obstacle','ui','other'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
+  marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
   render();$('status').textContent='已导入 '+marks.length+' 个有效标记。';
  }catch(err){$('status').textContent='导入失败：'+err.message}
  e.target.value='';
