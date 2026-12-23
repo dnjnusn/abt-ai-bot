@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'dataset/**'
+      - 'scripts/convert_yolo.py'
+      - 'tests/test_convert_yolo.py'
+      - '.github/workflows/abt-dataset.yml'
   workflow_dispatch:
 permissions:
   contents: read
