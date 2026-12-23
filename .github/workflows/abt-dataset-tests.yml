@@ -1,9 +1,11 @@
-name: ABT dataset converter tests
+name: ABT Python module tests
 on:
   push:
     paths:
       - 'scripts/convert_yolo.py'
+      - 'scripts/collect_official_sources.py'
       - 'tests/test_convert_yolo.py'
+      - 'tests/test_collect_official_sources.py'
       - '.github/workflows/abt-dataset-tests.yml'
   pull_request:
     paths:
