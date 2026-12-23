@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate ABT iPad/COCO exports and write YOLO detection labels (stdlib only)."""
+"""Validate ABT iPad/COCO exports and write YOLO labels using only stdlib."""
 from __future__ import annotations
 import json
 import math
@@ -9,6 +9,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "dataset/abt-object-dataset.json"
 DEFAULT_BASE = ROOT / "dataset"
+
+
+def safe_filename(value):
+    if not isinstance(value, str) or not value or value in {".", ".."}:
+        return False
+    return Path(value).name == value and "/" not in value and "\\" not in value
 
 
 def finite_box(values):
@@ -34,39 +40,50 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
 
     native = isinstance(data.get("labels_by_image"), dict)
     categories = data.get("categories") or []
-    classes = data.get("class_names") or [
-        c.get("name") for c in sorted(categories, key=lambda c: c.get("id", 0))
-    ]
-    if not isinstance(classes, list) or not classes or any(not isinstance(n, str) or not n.strip() for n in classes):
-        raise ValueError("Dataset must define a non-empty class_names/categories list.")
+    if not isinstance(categories, list):
+        raise ValueError("categories must be an array.")
+    try:
+        classes = data.get("class_names") or [
+            c["name"] for c in sorted(categories, key=lambda c: c["id"])
+        ]
+    except (KeyError, TypeError):
+        raise ValueError("Invalid category definitions.") from None
+    if not isinstance(classes, list) or not classes or any(
+        not isinstance(n, str) or not n.strip() for n in classes
+    ):
+        raise ValueError("Dataset must define non-empty class names.")
 
-    by_id, labels, seen_names, errors = {}, {}, set(), []
+    by_id, labels, seen_names, seen_stems, errors = {}, {}, set(), set(), []
     for index, image in enumerate(images):
-        if not isinstance(image, dict) or not isinstance(image.get("file_name"), str):
-            errors.append(f"Invalid image record at index {index}")
+        if not isinstance(image, dict) or not safe_filename(image.get("file_name")):
+            errors.append(f"Invalid or unsafe image filename at index {index}")
             continue
-        name = Path(image["file_name"]).name
-        if not name or name in seen_names:
-            errors.append(f"Empty or duplicate image filename: {image['file_name']}")
+        name = image["file_name"]
+        stem = Path(name).stem
+        if name in seen_names or stem in seen_stems:
+            errors.append(f"Duplicate image filename or label stem: {name}")
             continue
         seen_names.add(name)
+        seen_stems.add(stem)
         labels[name] = []
-        by_id[image.get("id")] = name
+        image_id = image.get("id")
+        if image_id is None or image_id in by_id:
+            errors.append(f"Missing or duplicate image id: {image_id}")
+        else:
+            by_id[image_id] = name
         try:
-            width, height = int(image["width"]), int(image["height"])
-            if width <= 0 or height <= 0:
+            if int(image["width"]) <= 0 or int(image["height"]) <= 0:
                 raise ValueError()
         except (KeyError, TypeError, ValueError):
             errors.append(f"Invalid image dimensions: {name}")
 
     if native:
         for raw_name, rows in data["labels_by_image"].items():
-            name = Path(str(raw_name)).name
-            if name not in labels:
-                errors.append(f"Unknown image in labels_by_image: {raw_name}")
+            if not safe_filename(raw_name) or raw_name not in labels:
+                errors.append(f"Unknown or unsafe image in labels_by_image: {raw_name}")
                 continue
             if not isinstance(rows, str):
-                errors.append(f"Labels must be text for image: {name}")
+                errors.append(f"Labels must be text for image: {raw_name}")
                 continue
             for line in rows.splitlines():
                 if not line.strip():
@@ -75,19 +92,22 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                     parts = line.split()
                     if len(parts) != 5:
                         raise ValueError()
-                    cid = int(parts[0])
-                    box = finite_box(parts[1:])
+                    cid, box = int(parts[0]), finite_box(parts[1:])
                     if cid < 0 or cid >= len(classes) or box is None:
                         raise ValueError()
-                    labels[name].append((cid, box[0], box[1], box[2], box[3]))
+                    labels[raw_name].append((cid, box[0], box[1], box[2], box[3]))
                 except (ValueError, TypeError):
-                    errors.append(f"Invalid YOLO label for {name}: {line[:100]}")
+                    errors.append(f"Invalid YOLO label for {raw_name}: {line[:100]}")
     else:
         category_ids = [c.get("id") for c in categories if isinstance(c, dict)]
         if len(category_ids) != len(categories) or len(set(category_ids)) != len(category_ids):
             errors.append("COCO categories contain invalid or duplicate ids")
         cat_map = {cid: i for i, cid in enumerate(sorted(category_ids))} if not errors else {}
-        for annotation in data.get("annotations", []):
+        annotations = data.get("annotations", [])
+        if not isinstance(annotations, list):
+            errors.append("annotations must be an array")
+            annotations = []
+        for annotation in annotations:
             if not isinstance(annotation, dict):
                 errors.append("Invalid annotation record")
                 continue
