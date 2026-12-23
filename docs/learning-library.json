@@ -1,24 +1,11 @@
 {
   "project": "ABT AI Bot",
-  "generated_at": "2026-12-23T14:19:07.722820+00:00",
+  "generated_at": "2026-12-23T14:22:25.988460+00:00",
   "method": "YouTube search metadata plus available public subtitles; no paid AI API",
   "count": 20,
   "caption_count": 0,
   "failed_caption_count": 20,
   "videos": [
-    {
-      "id": "9IMfboxXcA4",
-      "title": "Angry Birds Transformers // Full Game Walkthrough",
-      "channel": "The Silent Gaming Fish",
-      "url": "https://www.youtube.com/watch?v=9IMfboxXcA4",
-      "duration_seconds": 30593,
-      "description": "Full Game Walkthrough - Longplay of Angry Birds Transformers (Android 2014). Every Bird, Location at Ranks (1-180) in Angry ...",
-      "query": "Angry Birds Transformers gameplay walkthrough",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] 9IMfboxXcA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
-    },
     {
       "id": "0VUHRQwb4Hw",
       "title": "Angry Birds Transformers (by Rovio Entertainment Ltd) - iOS / Android - Walkthrough - Part 1",
@@ -29,8 +16,21 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
+      "learning_status": "blocked_by_youtube",
       "extractor_error": "ERROR: [youtube] 0VUHRQwb4Hw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+    },
+    {
+      "id": "9IMfboxXcA4",
+      "title": "Angry Birds Transformers // Full Game Walkthrough",
+      "channel": "The Silent Gaming Fish",
+      "url": "https://www.youtube.com/watch?v=9IMfboxXcA4",
+      "duration_seconds": 30593,
+      "description": "Full Game Walkthrough - Longplay of Angry Birds Transformers (Android 2014). Every Bird, Location at Ranks (1-180) in Angry ...",
+      "query": "Angry Birds Transformers gameplay walkthrough",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "E90wCFyoDAE",
@@ -42,8 +42,8 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] E90wCFyoDAE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "hop6TUWR1a4",
@@ -55,21 +55,21 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] hop6TUWR1a4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
-      "id": "LM1oYhu8MBs",
-      "title": "Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26",
-      "channel": "PacmanG3",
-      "url": "https://www.youtube.com/watch?v=LM1oYhu8MBs",
-      "duration_seconds": 2421,
-      "description": "Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26 MORE GAMES: http://youtube.com/PacmanG5 ...",
+      "id": "nDALBODx-N0",
+      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 12 - Brawl (iOS, Android)",
+      "channel": "TapGameplay",
+      "url": "https://www.youtube.com/watch?v=nDALBODx-N0",
+      "duration_seconds": 815,
+      "description": "Angry Birds Transformers - Gameplay Walkthrough Part 12 - Brawl (iOS, Android) Angry Birds Transformers Playlist ...",
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] LM1oYhu8MBs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "WKGx_OmH35A",
@@ -81,8 +81,8 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] WKGx_OmH35A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "D0pcEW549l0",
@@ -94,21 +94,21 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] D0pcEW549l0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
-      "id": "GmqPqD654kw",
-      "title": "Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24",
+      "id": "LM1oYhu8MBs",
+      "title": "Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26",
       "channel": "PacmanG3",
-      "url": "https://www.youtube.com/watch?v=GmqPqD654kw",
-      "duration_seconds": 920,
-      "description": "Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24 ThunderCracker - Jazz - Brawl - Grey Slam ...",
+      "url": "https://www.youtube.com/watch?v=LM1oYhu8MBs",
+      "duration_seconds": 2421,
+      "description": "Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26 MORE GAMES: http://youtube.com/PacmanG5 ...",
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] GmqPqD654kw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "c3bLlFvXijg",
@@ -120,8 +120,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] c3bLlFvXijg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "K8WE0U1KdWA",
@@ -133,8 +133,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] K8WE0U1KdWA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "BoYRr01-Mgw",
@@ -146,21 +146,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] BoYRr01-Mgw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
-    },
-    {
-      "id": "fkS0qmrPN9g",
-      "title": "Angry Birds Transformers Galvatron Gameplay Guide",
-      "channel": "sonicOring",
-      "url": "https://www.youtube.com/watch?v=fkS0qmrPN9g",
-      "duration_seconds": 132,
-      "description": "Angry Birds Transformers Galvatron Gameplay Guide - Character : Corporal Pig as Galvatron Angry Birds Transformers by Rovio ...",
-      "query": "Angry Birds Transformers tips strategy characters",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] fkS0qmrPN9g: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "bAcoVAPtXXg",
@@ -172,34 +159,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] bAcoVAPtXXg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
-    },
-    {
-      "id": "PGmVH-bD6FM",
-      "title": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers",
-      "channel": "RedsRabb1t",
-      "url": "https://www.youtube.com/watch?v=PGmVH-bD6FM",
-      "duration_seconds": 30,
-      "description": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers #angrybirds #angrybirdstransformers #rovio ...",
-      "query": "Angry Birds Transformers tips strategy characters",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] PGmVH-bD6FM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
-    },
-    {
-      "id": "0ngKE7biFlY",
-      "title": "How To Get UNLIMITED COINS In Angry Birds Transformers",
-      "channel": "RedsRabb1t",
-      "url": "https://www.youtube.com/watch?v=0ngKE7biFlY",
-      "duration_seconds": 75,
-      "description": "How To Get UNLIMITED COINS In Angry Birds Transformers Stuff I mentioned in the video! :) How To Get FREE GEMS In Angry ...",
-      "query": "Angry Birds Transformers tips strategy characters",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] 0ngKE7biFlY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "gDaXFEmQ1_w",
@@ -208,11 +169,37 @@
       "url": "https://www.youtube.com/watch?v=gDaXFEmQ1_w",
       "duration_seconds": 2515,
       "description": "You all asked, so I delivered. Craziest project I have ever done, and I won't ever do something like this again probably....maybe.",
-      "query": "Angry Birds Transformers boss level guide",
+      "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] gDaXFEmQ1_w: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+    },
+    {
+      "id": "fkS0qmrPN9g",
+      "title": "Angry Birds Transformers Galvatron Gameplay Guide",
+      "channel": "sonicOring",
+      "url": "https://www.youtube.com/watch?v=fkS0qmrPN9g",
+      "duration_seconds": 132,
+      "description": "Angry Birds Transformers Galvatron Gameplay Guide - Character : Corporal Pig as Galvatron Angry Birds Transformers by Rovio ...",
+      "query": "Angry Birds Transformers tips strategy characters",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+    },
+    {
+      "id": "koBiu_m2Pms",
+      "title": "Angry Birds Transformers: Jenga Mode Explained!",
+      "channel": "ZIZUBerry Gameplay",
+      "url": "https://www.youtube.com/watch?v=koBiu_m2Pms",
+      "duration_seconds": 125,
+      "description": "Join me as we dive into the exciting world of Jenga Mode in Angry Birds Transformers! In this video, I'll explain everything you ...",
+      "query": "Angry Birds Transformers tips strategy characters",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "pOE3odTt47U",
@@ -224,8 +211,8 @@
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] pOE3odTt47U: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "uxQcqjzKFYA",
@@ -237,8 +224,8 @@
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] uxQcqjzKFYA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
       "id": "9NODh3mo6Io",
@@ -250,21 +237,34 @@
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] 9NODh3mo6Io: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     },
     {
-      "id": "P3AfIpPVkjQ",
-      "title": "Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica",
-      "channel": "Nighty Knight Gaming",
-      "url": "https://www.youtube.com/watch?v=P3AfIpPVkjQ",
-      "duration_seconds": 415,
-      "description": "In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound & Ironhide. I'll be ...",
+      "id": "3XRxTwxD8To",
+      "title": "Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards",
+      "channel": "ZIZUBerry Gameplay",
+      "url": "https://www.youtube.com/watch?v=3XRxTwxD8To",
+      "duration_seconds": 961,
+      "description": "HAve you unlocked CHALLENGE RUN Yet ? Have you Unlocked and played JUNGLE LOCATION ? Do you know how ...",
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "caption_unavailable",
-      "extractor_error": "ERROR: [youtube] P3AfIpPVkjQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+    },
+    {
+      "id": "NOWSrS7VjMc",
+      "title": "Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.",
+      "channel": "Live Hornet",
+      "url": "https://www.youtube.com/watch?v=NOWSrS7VjMc",
+      "duration_seconds": 2546,
+      "description": "",
+      "query": "Angry Birds Transformers boss level guide",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "blocked_by_youtube",
+      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
     }
   ]
 }
