@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>ABT AI Bot · Vision Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--line:#304158;--text:#edf3fb;--muted:#a8b7ca;--accent:#55c5a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:900px;margin:auto;padding:20px 16px 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:44px;height:44px;border-radius:14px;background:#234b49;display:grid;place-items:center;font-size:24px}
+h1{font-size:21px;margin:0}p{color:var(--muted);line-height:1.5;margin:6px 0 0}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}input,select,button{font:inherit}input[type=file],select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.canvas-wrap{position:relative;overflow:hidden;border-radius:12px;background:#080e18;min-height:180px;display:grid;place-items:center;touch-action:manipulation}
+canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty{padding:45px 15px;text-align:center;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#09231d;font-weight:650}button.secondary{background:#2b3b52;color:var(--text)}button:disabled{opacity:.45}
+#items{padding-left:22px;color:var(--muted);line-height:1.8}.hint{font-size:13px;color:var(--muted)}.status{color:var(--accent);font-size:13px;min-height:20px;margin-top:8px}
+@media(max-width:560px){.controls{grid-template-columns:1fr}main{padding:16px 12px 32px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">🐦</div><div><h1>ABT AI Bot · Vision Lab</h1><p>iPad 截图标注工具 · P0 原型</p></div></header>
+<section class="panel">
+<strong>① 导入游戏截图</strong>
+<p>在游戏中截屏，然后从照片图库或“文件”中选择。图片只在当前浏览器页面处理，不会上传。</p>
+<div style="margin-top:14px"><input id="file" type="file" accept="image/*"></div>
+</section>
+<section class="panel">
+<strong>② 标记画面目标</strong>
+<p>选择类别，然后在截图上点按目标中心。每次点按会记录归一化坐标，方便后续适配不同屏幕尺寸。</p>
+<div class="controls" style="margin:14px 0">
+<div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌人</option><option value="player">玩家角色</option><option value="resource">资源 / 金币</option><option value="obstacle">障碍物</option><option value="ui">界面按钮</option><option value="other">其他</option></select></div>
+<div><label for="note">备注（可选）</label><input id="note" type="text" placeholder="例如：屏幕右侧敌人" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)"></div>
+</div>
+<div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
+<div class="actions"><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div>
+<div class="status" id="status" role="status"></div>
+</section>
+<section class="panel">
+<strong>③ 标记清单</strong><p class="hint">坐标为图片宽高的比例值（0–1），不是设备屏幕绝对坐标。</p>
+<ol id="items"><li>尚无标记</li></ol>
+</section>
+<section class="panel">
+<strong>当前版本说明</strong>
+<p>这是视觉数据采集原型，不会控制游戏，也不会自动识别敌人或自动通关。iOS 不允许普通网页直接读取其他 App 的画面或向游戏注入触摸。下一阶段会基于这些标注数据开发识别与策略模块，并评估 iOS 允许的辅助操作方式。</p>
+</section>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id),file=$('file'),canvas=$('canvas'),ctx=canvas.getContext('2d'),items=$('items');
+let image=null,marks=[];
+const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',obstacle:'#b69cff',ui:'#55c5a1',other:'#e6edf5'};
+function draw(){
+ if(!image)return;
+ const maxW=Math.min($('wrap').clientWidth-2,860),scale=Math.min(1,maxW/image.naturalWidth);
+ canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ marks.forEach((m,i)=>{const x=m.x*canvas.width,y=m.y*canvas.height;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=colors[m.kind]||colors.other;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#101827';ctx.stroke();ctx.fillStyle='#101827';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y)});
+}
+function render(){
+ items.innerHTML='';
+ if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
+ marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌人',player:'玩家角色',resource:'资源',obstacle:'障碍物',ui:'界面按钮',other:'其他'}[m.kind])+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
+ $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;
+ draw();
+}
+file.addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')){$('status').textContent='请选择图片文件。';return}
+ const url=URL.createObjectURL(f);const img=new Image();
+ img.onload=()=>{image=img;marks=[];$('empty').hidden=true;canvas.hidden=false;render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。';URL.revokeObjectURL(url)};
+ img.onerror=()=>{$('status').textContent='图片读取失败，请换一张截图。';URL.revokeObjectURL(url)};
+ img.src=url;
+});
+canvas.addEventListener('click',e=>{
+ if(!image)return;const r=canvas.getBoundingClientRect();
+ const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+ marks.push({kind:$('kind').value,x:Number(x.toFixed(5)),y:Number(y.toFixed(5)),note:$('note').value.trim()});
+ $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
+});
+$('undo').onclick=()=>{marks.pop();render();$('status').textContent='已撤销。'};
+$('clear').onclick=()=>{marks=[];render();$('status').textContent='标记已清空。'};
+$('export').onclick=()=>{
+ const data={project:'abt-ai-bot',schema_version:'1.0',image:{width:image.naturalWidth,height:image.naturalHeight},coordinate_system:'normalized_0_to_1',marks};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
+};
+window.addEventListener('resize',()=>{if(image)draw()});
+})();
+</script>
+</body>
+</html>
