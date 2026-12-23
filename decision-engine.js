@@ -1,1 +1,26 @@
-(()=>{'use strict';const label={danger:'变形躲避危险',projectile:'拦截或躲避来袭弹体',shooter:'压制敌方射手',tnt:'优先攻击 TNT',structure:'攻击关键支撑结构',glass:'评估玻璃结构破坏',wood:'评估木结构破坏',stone:'寻找石结构薄弱点',enemy:'攻击敌方目标',resource:'安全时收集资源',buddy:'评估发动队友',transform:'准备变形'};function rank(marks=[],policy){const counts=k=>marks.filter(m=>m.kind===k).length;const out=[],add=(kind,priority,reason)=>{if(counts(kind))out.push({action:label[kind]||kind,priority,reason})};add('danger',1,'画面标记了即时环境危险；危险接近角色时考虑短暂变形。');add('projectile',2,'检测到来袭弹体；比较拦截与变形规避风险。');add('shooter',3,'存在敌方射手；若持续受到攻击，优先处理威胁源。');add('tnt',4,'标记了 TNT；确认爆炸范围覆盖敌人或结构后再射击。');add('structure',5,'检查支撑点是否能引发连锁坍塌。');add('glass',6,'评估玻璃结构是否构成低成本破坏路径。');add('wood',7,'检查木结构连接点，避免无效连续射击。');add('stone',8,'石结构通常不应盲目优先；寻找替代破坏路径。');add('enemy',9,'攻击可见敌方目标，但优先级低于即时危险。');add('resource',10,'在安全窗口收集资源，避免为奖励承受额外伤害。');add('buddy',11,'目标密集时评估队友技能的范围收益。');if(policy?.policies?.length){const relevant=policy.policies.filter(p=>p.tests>=3&&p.status==='provisional').sort((a,b)=>b.success_rate-a.success_rate||a.avg_damage-b.avg_damage)[0];if(relevant)out.push({action:'参考实测策略：'+relevant.action,priority:12,reason:'同关卡/角色记录 '+relevant.tests+' 次，成功率 '+Math.round(relevant.success_rate*100)+'%，平均受伤 '+relevant.avg_damage+'；仅作参考。'})}return out.sort((a,b)=>a.priority-b.priority).slice(0,8)}window.ABTDecision={rank};})();
+(()=>{'use strict';
+const names={danger:'变形躲避危险',projectile:'拦截或躲避来袭弹体',shooter:'压制敌方射手',tnt:'攻击 TNT',structure:'攻击关键支撑点',glass:'评估玻璃结构',wood:'评估木结构',stone:'寻找石结构薄弱点',enemy:'攻击敌方目标',resource:'收集资源',buddy:'发动队友',transform:'准备变形'};
+const rank=(marks=[],policy)=>{
+ const player=marks.find(m=>m.kind==='player'),out=[];
+ const dist=m=>player?Math.hypot(m.x-player.x,m.y-player.y):1;
+ const add=(kind,base,why)=>marks.filter(m=>m.kind===kind).forEach(m=>{
+  const d=dist(m),ahead=!player||m.x>=player.x,urgent=['danger','projectile','shooter'].includes(kind);
+  const score=base+(urgent&&ahead?Math.max(0,1-d)*3:0)+(urgent&&!ahead?-2:0);
+  out.push({action:names[kind]||kind,priority:Math.max(1,Math.round(10-score)),reason:why+'；'+(player?'与角色距离 '+d.toFixed(2)+'，':'')+(ahead?'位于角色前方':'位于角色后方')+'；标注坐标 x='+m.x.toFixed(3)+', y='+m.y.toFixed(3),target:{x:m.x,y:m.y},confidence:'规则推断，非模型识别'});
+ });
+ add('danger',10,'环境危险优先处理；接近角色时考虑短暂变形');
+ add('projectile',9,'来袭弹体优先评估拦截或规避');
+ add('shooter',7,'持续火力来源应尽早压制');
+ add('tnt',6,'确认爆炸范围覆盖敌人或结构后攻击');
+ add('structure',5,'检查支撑点是否能触发连锁坍塌');
+ add('glass',4,'评估玻璃结构的破坏收益');
+ add('wood',3,'寻找木结构连接点，避免无效连射');
+ add('stone',2,'避免盲打石块，寻找替代破坏路径');
+ add('enemy',2,'可攻击目标；先确认射击窗口');
+ add('resource',1,'仅在安全窗口收集资源');
+ add('buddy',1,'目标密集时评估队友范围收益');
+ if(policy?.policies?.length){const p=policy.policies.filter(x=>x.tests>=3&&x.status==='provisional').sort((a,b)=>b.success_rate-a.success_rate||a.avg_damage-b.avg_damage)[0];if(p)out.push({action:'参考实测策略：'+p.action,priority:8,reason:p.tests+' 次记录，成功率 '+Math.round(p.success_rate*100)+'%，平均受伤 '+p.avg_damage+'；仅供参考',confidence:'有限样本统计'})}
+ return out.sort((a,b)=>a.priority-b.priority).slice(0,8);
+};
+window.ABTDecision={rank};
+})();
