@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dataset/abt-object-dataset.json"
-OUT = ROOT / "dataset/yolo"
+OUT = ROOT / "dataset/labels"
 def main():
     data = json.loads(SOURCE.read_text(encoding="utf-8"))
     images = {x["id"]: x for x in data.get("images", [])}
@@ -36,9 +36,9 @@ def main():
             missing.append(im["file_name"])
     yaml = ["path: ../", "train: images", "val: images", "names:"]
     yaml += [f"  {i}: {cats[cid]}" for cid, i in ids.items()]
-    (OUT / "data.yaml").write_text("\n".join(yaml)+"\n", encoding="utf-8")
-    report = {"images":len(images),"boxes":sum(map(len,labels.values())),"classes":cats,"invalid_annotations":errors,"missing_images":missing,"labels_dir":"dataset/yolo"}
-    (OUT / "validation-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    (ROOT / "dataset/data.yaml").write_text("\n".join(yaml)+"\n", encoding="utf-8")
+    report = {"images":len(images),"boxes":sum(map(len,labels.values())),"classes":cats,"invalid_annotations":errors,"missing_images":missing,"labels_dir":"dataset/labels"}
+    (ROOT / "dataset/validation-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False,indent=2))
     if errors: raise SystemExit("Dataset validation failed; fix invalid annotations.")
 if __name__ == "__main__": main()
