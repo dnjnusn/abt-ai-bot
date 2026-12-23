@@ -82,7 +82,7 @@ GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](
 - 重复失败原因达到阈值时预警
 - 单次失败不触发失败预警
 
-**最近已确认：** Python 模块和静态站点测试 [51369636392](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636392) 成功（17 项）；决策引擎测试 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功；数据校验工作流 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功（本次未提供真实数据集，因此安全跳过转换）。Pages 部署以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。测试通过不等于真实游戏识别或自动操作已通过验收。
+**最近已确认：** Python 模块和静态站点测试 [51369636392](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636392) 成功（17 项）；决策引擎测试 [51369636223](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636223) 成功；数据校验工作流 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功（本次未提供真实数据集，因此安全跳过转换）。Pages 部署以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。测试通过不等于真实游戏识别或自动操作已通过验收。
 
 ## 数据集与模型
 
