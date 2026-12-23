@@ -31,7 +31,7 @@ const rank=(marks=[],policy)=>{
   const nearEnemy=marks.some(e=>['enemy','shooter'].includes(e.kind)&&near(p,e,.16));
   if(nearEnemy)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点与敌方标记接近，可能存在连锁坍塌机会；需核验结构连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'});
  });
- if(policy?.policies?.length){const p=policy.policies.filter(x=>x.tests>=3&&x.status==='provisional').sort((a,b)=>b.success_rate-a.success_rate||a.avg_damage-b.avg_damage)[0];if(p)out.push({action:'参考实测策略：'+p.action,priority:8,reason:p.tests+' 次记录，成功率 '+Math.round(p.success_rate*100)+'%，平均受伤 '+p.avg_damage+'；仅供参考',confidence:'有限样本统计'})}
+ if(policy?.policies?.length){const p=policy.policies.filter(x=>x.tests>=3&&['provisional','validated_candidate'].includes(x.status)).sort((a,b)=>(b.conservative_score??b.success_rate*100)-(a.conservative_score??a.success_rate*100)||a.avg_damage-b.avg_damage)[0];if(p)out.push({action:'参考实测策略：'+p.action,priority:8,reason:p.tests+' 次记录；实际成功率 '+Math.round(p.success_rate*100)+'%；保守估计 '+Math.round((p.conservative_success_rate??p.success_rate)*100)+'%；平均受伤 '+p.avg_damage+'；仅在相同关卡与角色下参考',confidence:p.status==='validated_candidate'?'至少5次样本的候选策略，仍需复测':'小样本候选策略'})}
  const unique=out.filter((x,i,a)=>a.findIndex(y=>y.action===x.action&&y.target?.x===x.target?.x&&y.target?.y===x.target?.y)===i);
  return unique.sort((a,b)=>a.priority-b.priority).slice(0,8);
 };
