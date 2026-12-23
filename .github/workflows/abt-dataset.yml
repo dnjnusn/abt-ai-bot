@@ -1,0 +1,30 @@
+name: ABT dataset validation
+on:
+  push:
+    paths:
+      - 'dataset/**'
+      - 'scripts/convert_yolo.py'
+      - '.github/workflows/abt-dataset.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-and-convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Convert annotations and validate
+        run: |
+          if [ ! -f dataset/abt-object-dataset.json ]; then
+            echo "Add exported abt-object-dataset.json to dataset/ before running."
+            exit 1
+          fi
+          python scripts/convert_yolo.py
+      - name: Upload YOLO labels and validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: abt-yolo-labels
+          path: dataset/yolo/
