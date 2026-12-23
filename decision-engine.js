@@ -19,6 +19,9 @@ const rank=(marks=[],policy)=>{
  add('enemy',2,'可攻击目标；先确认射击窗口');
  add('resource',1,'仅在安全窗口收集资源');
  add('buddy',1,'目标密集时评估队友范围收益');
+ if(player){
+  marks.filter(m=>['danger','projectile'].includes(m.kind)&&dist(m)<.18).forEach(m=>out.push({action:'紧急规避：危险接近角色',priority:1,reason:'危险标记与角色距离 '+dist(m).toFixed(3)+'；建议优先考虑变形或规避，先确认截图标注准确',target:{x:m.x,y:m.y},confidence:'基于人工标注坐标的距离阈值'}));
+ }
  const near=(a,b,r=.12)=>Math.hypot(a.x-b.x,a.y-b.y)<=r;
  marks.filter(m=>m.kind==='tnt').forEach(t=>{
   const hits=marks.filter(m=>['enemy','shooter','structure','wood','glass'].includes(m.kind)&&near(t,m)).length;
@@ -29,7 +32,8 @@ const rank=(marks=[],policy)=>{
   if(nearEnemy)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点与敌方标记接近，可能存在连锁坍塌机会；需核验结构连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'});
  });
  if(policy?.policies?.length){const p=policy.policies.filter(x=>x.tests>=3&&x.status==='provisional').sort((a,b)=>b.success_rate-a.success_rate||a.avg_damage-b.avg_damage)[0];if(p)out.push({action:'参考实测策略：'+p.action,priority:8,reason:p.tests+' 次记录，成功率 '+Math.round(p.success_rate*100)+'%，平均受伤 '+p.avg_damage+'；仅供参考',confidence:'有限样本统计'})}
- return out.sort((a,b)=>a.priority-b.priority).slice(0,8);
+ const unique=out.filter((x,i,a)=>a.findIndex(y=>y.action===x.action&&y.target?.x===x.target?.x&&y.target?.y===x.target?.y)===i);
+ return unique.sort((a,b)=>a.priority-b.priority).slice(0,8);
 };
 window.ABTDecision={rank};
 })();
