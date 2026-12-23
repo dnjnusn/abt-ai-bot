@@ -50,6 +50,14 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <div id="analysis" class="hint" aria-live="polite" style="margin-top:12px">等待截图和标记数据。</div>
 </section>
 <section class="panel">
+<strong>⑤ 自主学习资料库（实验版）</strong>
+<p>系统可定期搜索 ABT 教学视频，并收集公开视频可访问的字幕。收集结果会保存到项目资料库；无字幕视频只保存标题和链接，不会假装已经看懂。</p>
+<div id="learningStatus" class="hint" style="margin-top:10px">正在读取学习资料库……</div>
+<div id="learningVideos" class="hint" style="margin-top:10px"></div>
+<div class="actions"><a href="https://github.com/dnjnusn/abt-ai-bot/actions/workflows/abt-learning.yml" target="_blank" rel="noopener">运行自主学习任务</a><a href="./docs/learning-library.md" target="_blank" rel="noopener">打开完整学习资料</a></div>
+<p class="hint">目前第一阶段只做视频发现与字幕收集；还没有自动理解画面、训练识别模型或控制游戏。</p>
+</section>
+<section class="panel">
 <strong>当前版本说明</strong>
 <p>本版本使用人工标注模拟游戏视觉输入。建议标记：玩家、敌方猪/射手、TNT、玻璃/木/石结构、坠落巨石、来袭弹体、金币/能量、变形按钮和队友按钮。iOS 普通网页不能直接读取其他 App 实时画面或向游戏注入触摸，因此当前提供截图分析与操作建议，不宣称自动控制或自动通关。</p>
 </section>
@@ -177,6 +185,22 @@ canvas.addEventListener('click',e=>{
  if(hit)candidates=candidates.filter(b=>b!==hit);
  $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
 });
+async function loadLearningLibrary(){
+ const status=$('learningStatus'),list=$('learningVideos');
+ try{
+  const response=await fetch('./docs/learning-library.json?ts='+Date.now());
+  if(!response.ok)throw new Error('资料库尚未生成，先运行一次自主学习任务。');
+  const data=await response.json();
+  status.textContent='资料库更新时间：'+new Date(data.generated_at).toLocaleString()+'；视频 '+data.count+' 条；已收集字幕 '+data.videos.filter(v=>v.captions_available).length+' 条。';
+  list.innerHTML='';
+  data.videos.slice(0,8).forEach(v=>{
+   const p=document.createElement('p'),a=document.createElement('a');
+   a.href=v.url;a.target='_blank';a.rel='noopener';a.textContent=v.title;
+   p.appendChild(a);p.appendChild(document.createTextNode(' · '+(v.captions_available?'已取得字幕':'暂无字幕')+' · '+v.channel));
+   list.appendChild(p);
+  });
+ }catch(err){status.textContent=err.message;list.textContent='首次运行完成后，这里会自动显示搜集到的教学视频。'}
+}
 $('analyze').onclick=analyzeScene;$('scan').onclick=scanCandidates;$('clearCandidates').onclick=()=>{candidates=[];render();$('status').textContent='候选框已隐藏。'};
 $('undo').onclick=()=>{marks.pop();render();$('status').textContent='已撤销。'};
 $('clear').onclick=()=>{marks=[];render();$('status').textContent='标记已清空。'};
@@ -197,6 +221,7 @@ $('export').onclick=()=>{
  a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
 };
 window.addEventListener('resize',()=>{if(image)draw()});
+loadLearningLibrary();
 })();
 </script>
 </body>
