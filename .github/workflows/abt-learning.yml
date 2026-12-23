@@ -1,5 +1,9 @@
 name: ABT autonomous learning
 on:
+  push:
+    paths:
+      - '.github/workflows/abt-learning.yml'
+      - 'scripts/learn_from_videos.py'
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
