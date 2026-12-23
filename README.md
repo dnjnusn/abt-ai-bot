@@ -70,9 +70,8 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](https://github.com/dnjnusn/abt-ai-bot/actions)。
 
 当前自动化测试覆盖：
-- 视频学习：视频 ID 校验、标准链接生成、VTT 时间戳/标签/重复行清洗、空字幕
 - 静态站点：六个核心页面存在性检查、页面内本地 href/src 资源完整性检查
-- YOLO 数据转换：合法导出、越界框拒绝、缺失图片检测、重复文件名/标签文件名冲突、重复图片 ID、路径穿越拒绝
+- YOLO 数据转换：合法 COCO/原生 YOLO 导出、原生导出不要求 COCO image ID、越界框拒绝、缺失图片检测、重复文件名/标签文件名冲突、重复 COCO 图片 ID、路径穿越拒绝
 - 官方资料采集：HTTPS 域名白名单、拒绝伪造域名、拒绝非 HTTPS 链接、阻止跨域重定向
 - 视频学习：校验 YouTube 视频 ID、规范化视频链接、搜索超时隔离、字幕清洗
 - 空输入、非法坐标的安全处理
@@ -83,7 +82,7 @@ GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](
 - 重复失败原因达到阈值时预警
 - 单次失败不触发失败预警
 
-**最近已确认：** 决策引擎测试 [51367687129](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367687129) 成功；Python 数据转换测试 [51367704445](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367704445) 成功；数据校验工作流 [51367694588](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367694588) 成功。当前仓库尚未提供 `dataset/abt-object-dataset.json` 和 `dataset/images/`，因此数据校验工作流本次只确认“无数据时安全跳过”，并未执行真实数据集转换。测试通过不等于真实游戏识别或自动操作已通过验收。Pages 最新部署状态请以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。
+**最近已确认：** Python 模块和静态站点测试 [51369636392](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636392) 成功（17 项）；决策引擎测试 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功；数据校验工作流 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功（本次未提供真实数据集，因此安全跳过转换）。Pages 部署以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。测试通过不等于真实游戏识别或自动操作已通过验收。
 
 ## 数据集与模型
 
