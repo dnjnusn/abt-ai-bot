@@ -58,4 +58,3 @@ jobs:
           done
           echo "Could not push learning library after 3 attempts."
           exit 1
-          fi
