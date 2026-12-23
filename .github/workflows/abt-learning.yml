@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/abt-learning.yml'
       - 'scripts/learn_from_videos.py'
+      - 'scripts/collect_official_sources.py'
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
