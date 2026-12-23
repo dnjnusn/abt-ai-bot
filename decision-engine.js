@@ -19,6 +19,15 @@ const rank=(marks=[],policy)=>{
  add('enemy',2,'可攻击目标；先确认射击窗口');
  add('resource',1,'仅在安全窗口收集资源');
  add('buddy',1,'目标密集时评估队友范围收益');
+ const near=(a,b,r=.12)=>Math.hypot(a.x-b.x,a.y-b.y)<=r;
+ marks.filter(m=>m.kind==='tnt').forEach(t=>{
+  const hits=marks.filter(m=>['enemy','shooter','structure','wood','glass'].includes(m.kind)&&near(t,m)).length;
+  if(hits)out.push({action:'优先引爆 TNT（连锁收益候选）',priority:Math.max(1,2-hits),reason:'TNT 周围 '+hits+' 个可关联目标标记；需人工确认爆炸范围与遮挡',target:{x:t.x,y:t.y},confidence:'坐标邻近启发式，非物理模拟'});
+ });
+ marks.filter(m=>m.kind==='structure').forEach(p=>{
+  const nearEnemy=marks.some(e=>['enemy','shooter'].includes(e.kind)&&near(p,e,.16));
+  if(nearEnemy)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点与敌方标记接近，可能存在连锁坍塌机会；需核验结构连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'});
+ });
  if(policy?.policies?.length){const p=policy.policies.filter(x=>x.tests>=3&&x.status==='provisional').sort((a,b)=>b.success_rate-a.success_rate||a.avg_damage-b.avg_damage)[0];if(p)out.push({action:'参考实测策略：'+p.action,priority:8,reason:p.tests+' 次记录，成功率 '+Math.round(p.success_rate*100)+'%，平均受伤 '+p.avg_damage+'；仅供参考',confidence:'有限样本统计'})}
  return out.sort((a,b)=>a.priority-b.priority).slice(0,8);
 };
