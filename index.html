@@ -41,6 +41,13 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <strong>③ 标记清单</strong><p class="hint">坐标为图片宽高的比例值（0–1），不是设备屏幕绝对坐标。</p>
 <ol id="items"><li>尚无标记</li></ol>
 </section>
+
+<section class="panel">
+<strong>④ 战术分析（规则引擎 P1）</strong>
+<p>先标记一个玩家角色和至少一个敌人，再运行分析。系统会计算相对距离并给出目标优先级；这是基于人工标注的规则分析，不是自动视觉识别。</p>
+<div class="actions"><button id="analyze" disabled>分析当前画面</button></div>
+<div id="analysis" class="hint" aria-live="polite" style="margin-top:12px">等待截图和标记数据。</div>
+</section>
 <section class="panel">
 <strong>当前版本说明</strong>
 <p>这是视觉数据采集原型，不会控制游戏，也不会自动识别敌人或自动通关。iOS 不允许普通网页直接读取其他 App 的画面或向游戏注入触摸。下一阶段会基于这些标注数据开发识别与策略模块，并评估 iOS 允许的辅助操作方式。</p>
@@ -64,6 +71,30 @@ function render(){
  marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌人',player:'玩家角色',resource:'资源',obstacle:'障碍物',ui:'界面按钮',other:'其他'}[m.kind])+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
  $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;
  draw();
+ $('analyze').disabled=!marks.length;
+}
+function analyzeScene(){
+ const player=marks.find(m=>m.kind==='player');
+ const enemies=marks.filter(m=>m.kind==='enemy');
+ const resources=marks.filter(m=>m.kind==='resource');
+ const out=$('analysis');
+ if(!player){out.textContent='请先把目标类别切换为“玩家角色”，在截图中点按玩家位置。';return}
+ if(!enemies.length){out.textContent='已找到玩家位置，但还没有敌人标记。请标记至少一个敌人。';return}
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const ranked=enemies.map((e,i)=>({e,i,d:dist(player,e)})).sort((a,b)=>a.d-b.d);
+ const target=ranked[0],resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
+ const dx=target.e.x-player.x,dy=target.e.y-player.y;
+ const angle=(Math.atan2(-dy,dx)*180/Math.PI+360)%360;
+ out.innerHTML='';
+ const lines=[
+ '玩家 → 最近敌人：#'+(target.i+1),
+ '相对坐标：Δx='+dx.toFixed(3)+'，Δy='+dy.toFixed(3),
+ '归一化距离：'+target.d.toFixed(3),
+ '屏幕方向角：'+angle.toFixed(1)+'°（右为 0°，上为 90°）',
+ '建议：优先检查最近敌人；实际射击角度还需结合游戏弹道、重力和障碍物校准。'
+ ];
+ if(resource)lines.push('最近资源距离：'+resource.d.toFixed(3)+'（资源标记序号 '+(resources.indexOf(resource.r)+1)+'）');
+ lines.forEach(t=>{const p=document.createElement('p');p.textContent=t;out.appendChild(p)});
 }
 file.addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -79,6 +110,7 @@ canvas.addEventListener('click',e=>{
  marks.push({kind:$('kind').value,x:Number(x.toFixed(5)),y:Number(y.toFixed(5)),note:$('note').value.trim()});
  $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
 });
+$('analyze').onclick=analyzeScene;
 $('undo').onclick=()=>{marks.pop();render();$('status').textContent='已撤销。'};
 $('clear').onclick=()=>{marks=[];render();$('status').textContent='标记已清空。'};
 $('export').onclick=()=>{
