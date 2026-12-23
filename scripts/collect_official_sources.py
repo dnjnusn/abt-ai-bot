@@ -1,16 +1,39 @@
 #!/usr/bin/env python3
-"""Collect public Rovio support articles for ABT; never downloads or republishes video."""
+"""Collect public Rovio support articles; never downloads or republishes video."""
 from __future__ import annotations
 import json, re
 from datetime import datetime, timezone
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
-from urllib.request import Request, urlopen
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/"
 ALLOWED = "roviosupport.helpshift.com"
 OUT = Path(__file__).resolve().parents[1] / "docs"
+
+
+def is_allowed_url(url):
+    try:
+        parsed = urlparse(url)
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname == ALLOWED
+            and parsed.port in (None, 443)
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
+
+
+class SafeRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urljoin(req.full_url, newurl)
+        if not is_allowed_url(target):
+            raise ValueError("Blocked redirect outside the official HTTPS source.")
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
 
 class PageParser(HTMLParser):
     def __init__(self):
@@ -19,6 +42,7 @@ class PageParser(HTMLParser):
         self.in_link = False
         self.link_text = []
         self.skip = 0
+
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag in ("script", "style", "noscript"):
@@ -27,15 +51,17 @@ class PageParser(HTMLParser):
             self.in_link = True
             self.link_href = attrs["href"]
             self.link_text = []
+
     def handle_endtag(self, tag):
         if tag in ("script", "style", "noscript") and self.skip:
             self.skip -= 1
         if tag == "a" and self.in_link:
             title = " ".join(" ".join(self.link_text).split())
             url = urljoin(ROOT, self.link_href)
-            if title and urlparse(url).netloc == ALLOWED:
+            if title and is_allowed_url(url):
                 self.links.append((title, url))
             self.in_link = False
+
     def handle_data(self, data):
         if self.skip:
             return
@@ -45,10 +71,14 @@ class PageParser(HTMLParser):
             if self.in_link:
                 self.link_text.append(value)
 
+
 def fetch(url):
+    if not is_allowed_url(url):
+        raise ValueError("Blocked non-official or non-HTTPS source URL.")
     req = Request(url, headers={"User-Agent": "ABT-AI-Bot-Research/1.0"})
-    with urlopen(req, timeout=25) as response:
+    with build_opener(SafeRedirectHandler()).open(req, timeout=25) as response:
         return response.read().decode("utf-8", "replace")
+
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -90,6 +120,7 @@ def main():
         lines += [f"## {item['title']}", "", f"- 来源：{item['url']}", f"- 状态：{item['status']}", "", item.get("text", item.get("error", ""))[:4000], ""]
     (OUT / "official-learning-library.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"Official support pages collected: {payload['article_count']}; failed: {len(articles)-payload['article_count']}")
+
 
 if __name__ == "__main__":
     main()
