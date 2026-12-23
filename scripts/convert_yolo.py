@@ -66,11 +66,14 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
         seen_names.add(name)
         seen_stems.add(stem)
         labels[name] = []
-        image_id = image.get("id")
-        if image_id is None or image_id in by_id:
-            errors.append(f"Missing or duplicate image id: {image_id}")
-        else:
-            by_id[image_id] = name
+        # The browser's native YOLO export identifies labels by file_name;
+        # COCO exports instead require unique numeric image IDs.
+        if not native:
+            image_id = image.get("id")
+            if image_id is None or image_id in by_id:
+                errors.append(f"Missing or duplicate image id: {image_id}")
+            else:
+                by_id[image_id] = name
         try:
             if int(image["width"]) <= 0 or int(image["height"]) <= 0:
                 raise ValueError()
