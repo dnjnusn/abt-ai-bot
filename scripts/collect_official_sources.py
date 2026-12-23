@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Collect public Rovio support articles for ABT; never downloads or republishes video."""
+from __future__ import annotations
+import json, re
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
+from urllib.request import Request, urlopen
+from pathlib import Path
+
+ROOT = "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/"
+ALLOWED = "roviosupport.helpshift.com"
+OUT = Path(__file__).resolve().parents[1] / "docs"
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links, self.text = [], []
+        self.in_link = False
+        self.link_text = []
+        self.skip = 0
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("script", "style", "noscript"):
+            self.skip += 1
+        if tag == "a" and attrs.get("href"):
+            self.in_link = True
+            self.link_href = attrs["href"]
+            self.link_text = []
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "noscript") and self.skip:
+            self.skip -= 1
+        if tag == "a" and self.in_link:
+            title = " ".join(" ".join(self.link_text).split())
+            url = urljoin(ROOT, self.link_href)
+            if title and urlparse(url).netloc == ALLOWED:
+                self.links.append((title, url))
+            self.in_link = False
+    def handle_data(self, data):
+        if self.skip:
+            return
+        value = " ".join(data.split())
+        if value:
+            self.text.append(value)
+            if self.in_link:
+                self.link_text.append(value)
+
+def fetch(url):
+    req = Request(url, headers={"User-Agent": "ABT-AI-Bot-Research/1.0"})
+    with urlopen(req, timeout=25) as response:
+        return response.read().decode("utf-8", "replace")
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    urls = [ROOT]
+    seen, articles = set(), []
+    while urls and len(articles) < 30:
+        url = urls.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        try:
+            html = fetch(url)
+        except Exception as exc:
+            articles.append({"url": url, "status": "fetch_failed", "error": str(exc)[:240]})
+            continue
+        parser = PageParser()
+        parser.feed(html)
+        title = next((t for t, u in parser.links if u == url), "")
+        body = re.sub(r"\\s+", " ", " ".join(parser.text)).strip()
+        articles.append({
+            "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
+            "url": url, "status": "collected", "text": body[:12000],
+        })
+        for label, link in parser.links:
+            low = (label + " " + link).lower()
+            if any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate")) and link not in seen and link not in urls:
+                urls.append(link)
+    payload = {
+        "project": "ABT AI Bot",
+        "source_policy": "Official Rovio support pages only; source text is reference material, not visual training labels.",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "source_root": ROOT,
+        "article_count": sum(a["status"] == "collected" for a in articles),
+        "articles": articles,
+    }
+    (OUT / "official-learning-library.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    lines = ["# ABT 官方资料学习库", "", f"- 更新时间：{payload['generated_at']}", f"- 成功读取页面：{payload['article_count']}", "- 来源限定：Rovio 官方帮助中心。", "- 注意：官方文字资料用于学习规则，不会自动生成目标检测框或视觉训练标签。", ""]
+    for item in articles:
+        lines += [f"## {item['title']}", "", f"- 来源：{item['url']}", f"- 状态：{item['status']}", "", item.get("text", item.get("error", ""))[:4000], ""]
+    (OUT / "official-learning-library.md").write_text("\\n".join(lines), encoding="utf-8")
+    print(f"Official support pages collected: {payload['article_count']}; failed: {len(articles)-payload['article_count']}")
+
+if __name__ == "__main__":
+    main()
