@@ -30,11 +30,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     missing = []
     for iid, im in images.items():
-        name = Path(im["file_name"]).stem + ".txt"
+        file_name = Path(im["file_name"]).name
+        name = Path(file_name).stem + ".txt"
         (OUT / name).write_text("".join(f"{c} {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n" for c,x,y,w,h in labels[iid]), encoding="utf-8")
-        if not (ROOT / "dataset/images" / im["file_name"]).is_file():
+        if not (ROOT / "dataset/images" / file_name).is_file():
             missing.append(im["file_name"])
-    yaml = ["path: ../", "train: images", "val: images", "names:"]
+    yaml = ["path: .", "train: images", "val: images", "names:"]
     yaml += [f"  {i}: {cats[cid]}" for cid, i in ids.items()]
     (ROOT / "dataset/data.yaml").write_text("\n".join(yaml)+"\n", encoding="utf-8")
     report = {"images":len(images),"boxes":sum(map(len,labels.values())),"classes":cats,"invalid_annotations":errors,"missing_images":missing,"labels_dir":"dataset/labels"}
