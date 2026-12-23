@@ -26,6 +26,24 @@ class ConvertYoloTests(unittest.TestCase):
             self.assertTrue(report["valid"])
             self.assertEqual((root / "labels/shot.txt").read_text().strip(), "1 0.500000 0.500000 0.200000 0.300000")
 
+    def test_native_yolo_export_accepts_images_without_coco_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "format": "YOLOv8 detection labels",
+                "class_names": ["enemy", "tnt"],
+                "images": [{"file_name": "shot.png", "width": 100, "height": 100}],
+                "labels_by_image": {"shot.png": "1 0.5 0.5 0.2 0.3"}
+            })
+            report = convert(source, root)
+            self.assertTrue(report["valid"])
+            self.assertEqual(report["images"], 1)
+            self.assertEqual(report["boxes"], 1)
+            self.assertEqual(
+                (root / "labels/shot.txt").read_text().strip(),
+                "1 0.500000 0.500000 0.200000 0.300000",
+            )
+
     def test_invalid_box_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
