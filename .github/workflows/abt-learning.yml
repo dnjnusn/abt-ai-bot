@@ -31,7 +31,7 @@ jobs:
           deno --version
       - name: Search tutorials and collect available captions
         run: python scripts/learn_from_videos.py
-      - name: Save learning library
+      - name: Collect official Rovio support knowledge\n        run: python scripts/collect_official_sources.py\n      - name: Save learning library
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
