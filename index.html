@@ -69,7 +69,7 @@ function draw(){
 function render(){
  items.innerHTML='';
  if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
- marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他'}[m.kind])+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
+ marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他',obstacle:'旧版障碍物',ui:'旧版界面按钮'}[m.kind]||'旧版标记')+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
  $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;
  draw();
  $('analyze').disabled=!marks.length;
@@ -126,7 +126,7 @@ $('import').addEventListener('change',async e=>{
   const data=JSON.parse(await f.text());
   if(!data.image||!Array.isArray(data.marks))throw new Error('格式不正确');
   if(image&&(data.image.width!==image.naturalWidth||data.image.height!==image.naturalHeight))throw new Error('截图尺寸不匹配，请导入对应截图的标注文件');
-  marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
+  marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other','obstacle','ui'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
   render();$('status').textContent='已导入 '+marks.length+' 个有效标记。';
  }catch(err){$('status').textContent='导入失败：'+err.message}
  e.target.value='';
