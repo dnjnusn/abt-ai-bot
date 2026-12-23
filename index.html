@@ -78,19 +78,23 @@ function render(){
 }
 function scanCandidates(){
  if(!image)return;
- const w=240,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
+ const w=300,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
  const off=document.createElement('canvas');off.width=w;off.height=h;
  const oc=off.getContext('2d',{willReadFrequently:true});oc.drawImage(image,0,0,w,h);
- const px=oc.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h),seen=new Uint8Array(w*h);
- for(let i=0;i<w*h;i++){
-  const k=i*4,r=px[k],g=px[k+1],b=px[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-  const sat=hi?(hi-lo)/hi:0,lum=(r+g+b)/765;
-  const vivid=sat>.28&&lum>.12&&lum<.96;
-  const warm=(r>105&&g>45&&g<205&&b<125&&r>g*1.12);
-  const cool=(b>105&&b>r*1.12&&b>g*1.05);
-  if(vivid||warm||cool)mask[i]=1;
+ const px=oc.getImageData(0,0,w,h).data,lum=new Float32Array(w*h),mask=new Uint8Array(w*h),seen=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++){const k=i*4;lum[i]=(px[k]*.299+px[k+1]*.587+px[k+2]*.114)/255;}
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x,k=i*4,r=px[k],g=px[k+1],b=px[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+  const sat=hi?(hi-lo)/hi:0,L=lum[i];
+  const vivid=sat>.22&&L>.07&&L<.98;
+  const warm=r>g*1.08&&g>b*1.12&&r>45&&L<.88;
+  const cool=b>r*1.12&&b>g*1.04&&b>45&&L<.9;
+  // 深色木石：低饱和暗部若与周围有明显明暗边界，也纳入候选
+  const edge=Math.max(Math.abs(L-lum[i-1]),Math.abs(L-lum[i+1]),Math.abs(L-lum[i-w]),Math.abs(L-lum[i+w]));
+  const darkMaterial=L<.48&&sat<.48&&edge>.075;
+  if(vivid||warm||cool||darkMaterial)mask[i]=1;
  }
- // 一轮 8 邻域膨胀，连接抗锯齿造成的小间隙
+ // 小范围膨胀连接材质纹理与边缘
  const grown=new Uint8Array(mask);
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
   const i=y*w+x;if(mask[i])continue;
@@ -109,24 +113,22 @@ function scanCandidates(){
    }
   }
   const bw=maxX-minX+1,bh=maxY-minY+1,area=bw*bh,ratio=bw/bh,fill=count/area;
-  if(area>=Math.max(18,w*h*.0007)&&area<w*h*.22&&bw>=4&&bh>=4&&ratio>.2&&ratio<5&&fill>.13){
+  if(area>=Math.max(20,w*h*.00045)&&area<w*h*.18&&bw>=4&&bh>=4&&ratio>.18&&ratio<5.5&&fill>.09){
    found.push({x:minX/w,y:minY/h,w:bw/w,h:bh/h,pixels:count,area});
   }
  }
- // 合并高度重叠的框，降低重复候选
- found.sort((a,b)=>b.pixels-a.pixels);
- candidates=[];
+ found.sort((a,b)=>b.pixels-a.pixels);candidates=[];
  for(const b of found){
   const overlap=candidates.some(a=>{
    const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));
    const iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-   return ix*iy/Math.min(a.w*a.h,b.w*b.h)>.55;
+   return ix*iy/Math.min(a.w*a.h,b.w*b.h)>.5;
   });
   if(!overlap)candidates.push(b);
-  if(candidates.length>=30)break;
+  if(candidates.length>=40)break;
  }
  render();
- $('status').textContent='改进扫描完成：找到 '+candidates.length+' 个候选区域。点击黄色框可按当前类别直接标记；仍需人工确认。';
+ $('status').textContent='材质增强扫描完成：找到 '+candidates.length+' 个候选区域（包含暗色低饱和边缘）。木块、石块仍需人工确认，背景纹理也可能误检。';
 }
 function analyzeScene(){
  const player=marks.find(m=>m.kind==='player');
