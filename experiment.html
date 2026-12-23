@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABT 实战验证记录</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#101827;color:#edf3fb;font:16px -apple-system,sans-serif}main{max-width:760px;margin:auto;padding:20px}section{background:#182438;border:1px solid #304158;border-radius:14px;padding:16px;margin:12px 0}h1{font-size:22px}p,small{color:#a8b7ca}label{display:block;margin:10px 0 5px;color:#a8b7ca}input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #304158;background:#101a2a;color:#fff;font:inherit}button{padding:11px 15px;border:0;border-radius:9px;background:#55c5a1;color:#09231d;font-weight:700;margin:8px 6px 0 0}button.alt{background:#304158;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.grid{grid-template-columns:1fr}}li{margin:9px 0;line-height:1.5}
+</style>
+<main><h1>🐦 ABT 实战验证记录</h1><p>把“猜测的战术”变成“有数据支持的战术”。记录保存在本机浏览器，不上传。</p>
+<section><div class="grid">
+<div><label>关卡 / 场景</label><input id="level" placeholder="例如：森林 2-3"></div>
+<div><label>使用角色</label><input id="character" placeholder="例如：红鸟 / 擎天柱"></div>
+<div><label>测试动作</label><select id="action"><option>射击敌人</option><option>攻击 TNT</option><option>攻击支撑点</option><option>变形躲避</option><option>拦截导弹</option><option>收集能量</option><option>发动队友</option><option>其他</option></select></div>
+<div><label>结果</label><select id="result"><option>成功</option><option>部分成功</option><option>失败</option><option>无法判断</option></select></div>
+<div><label>生命损失</label><input id="damage" type="number" min="0" max="5" value="0"></div>
+<div><label>额外收益（金币/能量/击猪）</label><input id="reward" placeholder="例如：金币 +20"></div>
+</div><label>观察 / 失败原因</label><textarea id="notes" rows="3" placeholder="例如：先打 TNT 一次摧毁两层木架；变形太晚仍然受伤。"></textarea>
+<button id="save">保存本次测试</button><button class="alt" id="export">导出全部记录 JSON</button><button class="alt" id="clear">清空本机记录</button>
+</section><section><b id="summary">已记录 0 次测试</b><ol id="logs"><li>暂无记录</li></ol></section>
+<section><b>验证规则</b><ol><li>同一关卡、同一角色，尽量只改变一个动作。</li><li>每种动作至少测试 3 次，再判断是否值得保留。</li><li>优先比较通关/存活，其次比较奖励；不要只看单次击杀数。</li><li>失败也要记录。没有实测数据的策略仍标记为“待验证”。</li></ol></section>
+<a href="./index.html" style="color:#55c5a1">← 返回 Vision Lab</a></main>
+<script>
+(()=>{const $=id=>document.getElementById(id),key='abt-field-tests-v1';let rows=[];try{rows=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+function draw(){$('summary').textContent='已记录 '+rows.length+' 次测试';$('logs').innerHTML='';rows.slice().reverse().forEach((r,i)=>{const li=document.createElement('li');li.textContent=[r.level||'未填关卡',r.character||'未填角色',r.action,r.result,'受伤 '+r.damage,r.reward,r.notes].filter(Boolean).join(' · ');$('logs').append(li)});if(!rows.length)$('logs').innerHTML='<li>暂无记录</li>'}
+$('save').onclick=()=>{rows.push(Object.fromEntries(['level','character','action','result','damage','reward','notes'].map(k=>[k,$(k).value])));localStorage.setItem(key,JSON.stringify(rows));$('notes').value='';draw()};
+$('export').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({project:'ABT AI Bot',exported_at:new Date().toISOString(),tests:rows},null,2)],{type:'application/json'}));a.href=u;a.download='abt-field-tests.json';a.click();URL.revokeObjectURL(u)};
+$('clear').onclick=()=>{if(confirm('确定清空本机全部测试记录？')){rows=[];localStorage.removeItem(key);draw()}};draw()})();
+</script></html>
