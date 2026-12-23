@@ -64,8 +64,13 @@ def main() -> None:
         if len(videos) >= MAX_TOTAL:
             break
 
+    blocked = False
     for video in videos:
         vid = video["id"]
+        if blocked:
+            video["extractor_error"] = "Skipped: YouTube requested sign-in after bot detection."
+            video["learning_status"] = "blocked_by_youtube"
+            continue
         opts = [
             "--ignore-errors", "--no-abort-on-error", "--skip-download",
             "--write-subs", "--write-auto-subs",
@@ -78,7 +83,12 @@ def main() -> None:
             _stdout, stderr, code = run_ytdlp(opts)
         except subprocess.TimeoutExpired:
             stderr, code = "Timed out while extracting captions", 124
-        video["extractor_error"] = (stderr or "")[-500:] if code else ""
+        error_text = stderr or ""
+        video["extractor_error"] = error_text[-500:] if code else ""
+        if "Sign in to confirm" in error_text or "not a bot" in error_text.lower():
+            blocked = True
+            video["learning_status"] = "blocked_by_youtube"
+            continue
         captions = sorted(OUT.glob(f"{vid}*.vtt"))
         if captions:
             transcript = clean_vtt(captions[0])
@@ -95,7 +105,7 @@ def main() -> None:
         "method": "YouTube search metadata plus available public subtitles; no paid AI API",
         "count": len(videos),
         "caption_count": sum(v["captions_available"] for v in videos),
-        "failed_caption_count": sum(v["learning_status"] == "caption_unavailable" for v in videos),
+        "failed_caption_count": sum(v["learning_status"] in ("caption_unavailable", "blocked_by_youtube") for v in videos),
         "videos": videos,
     }
     (OUT / "learning-library.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
