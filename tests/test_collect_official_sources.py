@@ -27,7 +27,7 @@ class OfficialSourceSecurityTests(unittest.TestCase):
             '<a href="http://roviosupport.helpshift.com/insecure">HTTP link</a>'
         )
         self.assertEqual(len(parser.links), 1)
-        self.assertEqual(parser.links[0][1], ROOT.rstrip("/") + "/hc/en/article")
+        self.assertEqual(parser.links[0][1], "https://" + ALLOWED + "/hc/en/article")
 
     def test_redirect_cannot_leave_official_host(self):
         handler = SafeRedirectHandler()
