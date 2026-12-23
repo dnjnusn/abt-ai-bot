@@ -78,28 +78,55 @@ function render(){
 }
 function scanCandidates(){
  if(!image)return;
- const w=120,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
+ const w=240,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
  const off=document.createElement('canvas');off.width=w;off.height=h;
  const oc=off.getContext('2d',{willReadFrequently:true});oc.drawImage(image,0,0,w,h);
- const data=oc.getImageData(0,0,w,h).data,active=new Uint8Array(w*h),seen=new Uint8Array(w*h);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const k=(y*w+x)*4,r=data[k],g=data[k+1],b=data[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
-  const sat=hi?((hi-lo)/hi):0,lum=(r+g+b)/765;
-  if(sat>.34&&lum>.16&&lum<.94)active[y*w+x]=1;
+ const px=oc.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h),seen=new Uint8Array(w*h);
+ for(let i=0;i<w*h;i++){
+  const k=i*4,r=px[k],g=px[k+1],b=px[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+  const sat=hi?(hi-lo)/hi:0,lum=(r+g+b)/765;
+  const vivid=sat>.28&&lum>.12&&lum<.96;
+  const warm=(r>105&&g>45&&g<205&&b<125&&r>g*1.12);
+  const cool=(b>105&&b>r*1.12&&b>g*1.05);
+  if(vivid||warm||cool)mask[i]=1;
+ }
+ // 一轮 8 邻域膨胀，连接抗锯齿造成的小间隙
+ const grown=new Uint8Array(mask);
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  const i=y*w+x;if(mask[i])continue;
+  if(mask[i-w-1]||mask[i-w]||mask[i-w+1]||mask[i-1]||mask[i+1]||mask[i+w-1]||mask[i+w]||mask[i+w+1])grown[i]=1;
  }
  const found=[],queue=new Int32Array(w*h);
- for(let p=0;p<active.length;p++){
-  if(!active[p]||seen[p])continue;
-  let head=0,tail=0,minX=w,minY=h,maxX=0,maxY=0,count=0;queue[tail++]=p;seen[p]=1;
-  while(head<tail){const q=queue[head++],x=q%w,y=(q/w)|0;count++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
-   const ns=[x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1];
-   for(const n of ns)if(n>=0&&active[n]&&!seen[n]){seen[n]=1;queue[tail++]=n}
+ for(let p=0;p<grown.length;p++){
+  if(!grown[p]||seen[p])continue;
+  let head=0,tail=0,minX=w,minY=h,maxX=0,maxY=0,count=0;
+  queue[tail++]=p;seen[p]=1;
+  while(head<tail){
+   const q=queue[head++],x=q%w,y=(q/w)|0;count++;
+   if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+   for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
+    const n=yy*w+xx;if(grown[n]&&!seen[n]){seen[n]=1;queue[tail++]=n}
+   }
   }
-  const bw=maxX-minX+1,bh=maxY-minY+1,ratio=bw/bh;
-  if(count>=5&&bw>=2&&bh>=2&&ratio>.22&&ratio<4.5&&count/(bw*bh)>.12)found.push({x:minX/w,y:minY/h,w:bw/w,h:bh/h,pixels:count});
+  const bw=maxX-minX+1,bh=maxY-minY+1,area=bw*bh,ratio=bw/bh,fill=count/area;
+  if(area>=Math.max(18,w*h*.0007)&&area<w*h*.22&&bw>=4&&bh>=4&&ratio>.2&&ratio<5&&fill>.13){
+   found.push({x:minX/w,y:minY/h,w:bw/w,h:bh/h,pixels:count,area});
+  }
  }
- candidates=found.sort((a,b)=>b.pixels-a.pixels).slice(0,24);
- render();$('status').textContent='扫描完成：找到 '+candidates.length+' 个彩色区域候选。黄色框仅供人工核对，不代表已识别出敌人或 TNT。';
+ // 合并高度重叠的框，降低重复候选
+ found.sort((a,b)=>b.pixels-a.pixels);
+ candidates=[];
+ for(const b of found){
+  const overlap=candidates.some(a=>{
+   const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));
+   const iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+   return ix*iy/Math.min(a.w*a.h,b.w*b.h)>.55;
+  });
+  if(!overlap)candidates.push(b);
+  if(candidates.length>=30)break;
+ }
+ render();
+ $('status').textContent='改进扫描完成：找到 '+candidates.length+' 个候选区域。点击黄色框可按当前类别直接标记；仍需人工确认。';
 }
 function analyzeScene(){
  const player=marks.find(m=>m.kind==='player');
@@ -139,9 +166,13 @@ file.addEventListener('change',e=>{
  img.src=url;
 });
 canvas.addEventListener('click',e=>{
- if(!image)return;const r=canvas.getBoundingClientRect();
+ if(!image)return;
+ const r=canvas.getBoundingClientRect();
  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
- marks.push({kind:$('kind').value,x:Number(x.toFixed(5)),y:Number(y.toFixed(5)),note:$('note').value.trim()});
+ const hit=candidates.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+ const point=hit?{x:hit.x+hit.w/2,y:hit.y+hit.h/2}:{x,y};
+ marks.push({kind:$('kind').value,x:Number(point.x.toFixed(5)),y:Number(point.y.toFixed(5)),note:$('note').value.trim()||(hit?'由候选框人工确认':'手动标记')});
+ if(hit)candidates=candidates.filter(b=>b!==hit);
  $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
 });
 $('analyze').onclick=analyzeScene;$('scan').onclick=scanCandidates;$('clearCandidates').onclick=()=>{candidates=[];render();$('status').textContent='候选框已隐藏。'};
