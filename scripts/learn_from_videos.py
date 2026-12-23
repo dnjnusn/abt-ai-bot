@@ -15,11 +15,11 @@ VIDEO_QUERIES = [
 MAX_PER_QUERY = 8
 MAX_TOTAL = 20
 
-def run_ytdlp(args: list[str]) -> str:
-    p = subprocess.run([sys.executable, "-m", "yt_dlp", *args], capture_output=True, text=True)
+def run_ytdlp(args: list[str]) -> tuple[str, str, int]:
+    p = subprocess.run([sys.executable, "-m", "yt_dlp", *args], capture_output=True, text=True, timeout=180)
     if p.returncode:
-        print((p.stderr or p.stdout)[-1800:], file=sys.stderr)
-    return p.stdout
+        print((p.stderr or p.stdout)[-1200:], file=sys.stderr)
+    return p.stdout, p.stderr, p.returncode
 
 def clean_vtt(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="ignore")
@@ -40,7 +40,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     seen, videos = set(), []
     for query in VIDEO_QUERIES:
-        raw = run_ytdlp(["--flat-playlist", "--dump-single-json", f"ytsearch{MAX_PER_QUERY}:{query}"])
+        raw, _err, _code = run_ytdlp(["--flat-playlist", "--dump-single-json", "--no-warnings", f"ytsearch{MAX_PER_QUERY}:{query}"])
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
@@ -67,12 +67,18 @@ def main() -> None:
     for video in videos:
         vid = video["id"]
         opts = [
-            "--skip-download", "--write-subs", "--write-auto-subs",
+            "--ignore-errors", "--no-abort-on-error", "--skip-download",
+            "--write-subs", "--write-auto-subs",
             "--sub-langs", "en.*,zh.*,zh-Hans.*,zh-CN.*",
             "--sub-format", "vtt/best", "--output", str(OUT / f"{vid}.%(ext)s"),
-            "--no-warnings", video["url"],
+            "--retries", "2", "--extractor-retries", "2",
+            "--sleep-requests", "1", "--no-warnings", video["url"],
         ]
-        run_ytdlp(opts)
+        try:
+            _stdout, stderr, code = run_ytdlp(opts)
+        except subprocess.TimeoutExpired:
+            stderr, code = "Timed out while extracting captions", 124
+        video["extractor_error"] = (stderr or "")[-500:] if code else ""
         captions = sorted(OUT.glob(f"{vid}*.vtt"))
         if captions:
             transcript = clean_vtt(captions[0])
@@ -80,12 +86,16 @@ def main() -> None:
                 video["captions_available"] = True
                 video["transcript_excerpt"] = transcript[:5000]
                 video["learning_status"] = "caption_collected"
+        if not video["captions_available"]:
+            video["learning_status"] = "caption_unavailable"
 
     payload = {
         "project": "ABT AI Bot",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "method": "YouTube search metadata plus available public subtitles; no paid AI API",
         "count": len(videos),
+        "caption_count": sum(v["captions_available"] for v in videos),
+        "failed_caption_count": sum(v["learning_status"] == "caption_unavailable" for v in videos),
         "videos": videos,
     }
     (OUT / "learning-library.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -93,7 +103,9 @@ def main() -> None:
         "# ABT AI Bot · 自主学习资料库", "",
         f"- 更新时间：{payload['generated_at']}",
         f"- 收录视频：{len(videos)} 条",
+        f"- 成功收集字幕：{payload['caption_count']} 条；字幕不可用/提取失败：{payload['failed_caption_count']} 条",
         "- 获取方式：公开视频搜索结果 + 可访问的英文/中文字幕；没有字幕的视频只保存基本资料。",
+        "- 单条视频提取失败会跳过并记录，不会中断整批任务。",
         "- 注意：收录不代表已理解或验证视频内容；自动字幕可能有错误，游戏策略必须用真实截图/实测验证。", "",
         "## 视频目录", "",
     ]
@@ -103,13 +115,13 @@ def main() -> None:
             f"- 频道：{v['channel']}",
             f"- 视频：[打开观看]({v['url']})",
             f"- 时长（秒）：{v['duration_seconds'] if v['duration_seconds'] is not None else '未知'}",
-            f"- 字幕状态：{'已收集字幕' if v['captions_available'] else '未取得字幕'}",
+            f"- 字幕状态：{'已收集字幕' if v['captions_available'] else '未取得字幕/提取失败'}",
             f"- 搜索主题：{v['query']}", "",
         ]
         if v["transcript_excerpt"]:
             lines += ["**字幕摘录：**", "", v["transcript_excerpt"][:1400], ""]
     (OUT / "learning-library.md").write_text("\n".join(lines), encoding="utf-8")
-    print(f"Collected {len(videos)} videos; captions: {sum(v['captions_available'] for v in videos)}")
+    print(f"Collected {len(videos)} videos; captions: {payload['caption_count']}; unavailable: {payload['failed_caption_count']}")
 
 if __name__ == "__main__":
     main()
