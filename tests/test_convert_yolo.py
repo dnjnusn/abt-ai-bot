@@ -116,8 +116,7 @@ class ConvertYoloTests(unittest.TestCase):
                 "images": [
                     {"id": 1, "file_name": "one.png", "width": 10, "height": 10},
                     {"id": 1, "file_name": "two.png", "width": 10, "height": 10}
-                ],
-                "labels_by_image": {}
+                ]
             }), encoding="utf-8")
             with self.assertRaises(ValueError):
                 convert(source, root)
