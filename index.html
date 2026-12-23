@@ -34,9 +34,9 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <div><label for="note">备注（可选）</label><input id="note" type="text" placeholder="例如：屏幕右侧敌人" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)"></div>
 </div>
 <div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
-<div class="actions"><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div>
+<div class="actions"><button id="scan" disabled>扫描彩色目标候选</button><button id="clearCandidates" class="secondary" disabled>隐藏候选框</button><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div>
 <div style="margin-top:12px"><label for="import">导入之前导出的标注 JSON</label><input id="import" type="file" accept="application/json,.json"></div>
-<div class="status" id="status" role="status"></div>
+<p class="hint">候选框是本地颜色/连通区域启发式检测，不是 AI 物体识别；可能把特效、背景或 UI 当成目标。请人工确认后再标记。</p><div class="status" id="status" role="status"></div>
 </section>
 <section class="panel">
 <strong>③ 标记清单</strong><p class="hint">坐标为图片宽高的比例值（0–1），不是设备屏幕绝对坐标。</p>
@@ -57,22 +57,49 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <script>
 (()=> {
 const $=id=>document.getElementById(id),file=$('file'),canvas=$('canvas'),ctx=canvas.getContext('2d'),items=$('items');
-let image=null,marks=[];const STORE='abt-vision-labels-v1';
+let image=null,marks=[],candidates=[];const STORE='abt-vision-labels-v1';
 const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',structure:'#b69cff',tnt:'#ff9f43',glass:'#8be9fd',wood:'#c9955b',stone:'#9aa5b1',danger:'#ff4d6d',shooter:'#ff7aa2',projectile:'#ffcc00',transform:'#55c5a1',buddy:'#c792ea',other:'#e6edf5'};
 function draw(){
  if(!image)return;
  const maxW=Math.min($('wrap').clientWidth-2,860),scale=Math.min(1,maxW/image.naturalWidth);
  canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);
  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ candidates.forEach((b,i)=>{const x=b.x*canvas.width,y=b.y*canvas.height,w=b.w*canvas.width,h=b.h*canvas.height;ctx.save();ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,w,h);ctx.fillStyle='#ffe066';ctx.font='bold 11px sans-serif';ctx.fillText('候选 '+(i+1),x+3,Math.max(12,y-4));ctx.restore()});
  marks.forEach((m,i)=>{const x=m.x*canvas.width,y=m.y*canvas.height;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=colors[m.kind]||colors.other;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#101827';ctx.stroke();ctx.fillStyle='#101827';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y)});
 }
 function render(){
  items.innerHTML='';
  if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
  marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他',obstacle:'旧版障碍物',ui:'旧版界面按钮'}[m.kind]||'旧版标记')+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
- $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;
+ $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;$('scan').disabled=!image;$('clearCandidates').disabled=!candidates.length;
+ if(image){try{localStorage.setItem(STORE,JSON.stringify({width:image.naturalWidth,height:image.naturalHeight,marks}))}catch(e){}}
  draw();
  $('analyze').disabled=!marks.length;
+}
+function scanCandidates(){
+ if(!image)return;
+ const w=120,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
+ const off=document.createElement('canvas');off.width=w;off.height=h;
+ const oc=off.getContext('2d',{willReadFrequently:true});oc.drawImage(image,0,0,w,h);
+ const data=oc.getImageData(0,0,w,h).data,active=new Uint8Array(w*h),seen=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const k=(y*w+x)*4,r=data[k],g=data[k+1],b=data[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+  const sat=hi?((hi-lo)/hi):0,lum=(r+g+b)/765;
+  if(sat>.34&&lum>.16&&lum<.94)active[y*w+x]=1;
+ }
+ const found=[],queue=new Int32Array(w*h);
+ for(let p=0;p<active.length;p++){
+  if(!active[p]||seen[p])continue;
+  let head=0,tail=0,minX=w,minY=h,maxX=0,maxY=0,count=0;queue[tail++]=p;seen[p]=1;
+  while(head<tail){const q=queue[head++],x=q%w,y=(q/w)|0;count++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+   const ns=[x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1];
+   for(const n of ns)if(n>=0&&active[n]&&!seen[n]){seen[n]=1;queue[tail++]=n}
+  }
+  const bw=maxX-minX+1,bh=maxY-minY+1,ratio=bw/bh;
+  if(count>=5&&bw>=2&&bh>=2&&ratio>.22&&ratio<4.5&&count/(bw*bh)>.12)found.push({x:minX/w,y:minY/h,w:bw/w,h:bh/h,pixels:count});
+ }
+ candidates=found.sort((a,b)=>b.pixels-a.pixels).slice(0,24);
+ render();$('status').textContent='扫描完成：找到 '+candidates.length+' 个彩色区域候选。黄色框仅供人工核对，不代表已识别出敌人或 TNT。';
 }
 function analyzeScene(){
  const player=marks.find(m=>m.kind==='player');
@@ -103,7 +130,7 @@ file.addEventListener('change',e=>{
  if(!f.type.startsWith('image/')){$('status').textContent='请选择图片文件。';return}
  const url=URL.createObjectURL(f);const img=new Image();
  img.onload=()=>{
- image=img;marks=[];$('empty').hidden=true;canvas.hidden=false;
+ image=img;marks=[];candidates=[];$('empty').hidden=true;canvas.hidden=false;
  try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.width===img.naturalWidth&&saved.height===img.naturalHeight&&Array.isArray(saved.marks))marks=saved.marks}
  catch(e){}
  render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':'');URL.revokeObjectURL(url)
@@ -117,7 +144,7 @@ canvas.addEventListener('click',e=>{
  marks.push({kind:$('kind').value,x:Number(x.toFixed(5)),y:Number(y.toFixed(5)),note:$('note').value.trim()});
  $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
 });
-$('analyze').onclick=analyzeScene;
+$('analyze').onclick=analyzeScene;$('scan').onclick=scanCandidates;$('clearCandidates').onclick=()=>{candidates=[];render();$('status').textContent='候选框已隐藏。'};
 $('undo').onclick=()=>{marks.pop();render();$('status').textContent='已撤销。'};
 $('clear').onclick=()=>{marks=[];render();$('status').textContent='标记已清空。'};
 $('import').addEventListener('change',async e=>{
