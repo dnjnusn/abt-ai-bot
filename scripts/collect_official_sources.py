@@ -67,7 +67,7 @@ def main():
         parser = PageParser()
         parser.feed(html)
         title = next((t for t, u in parser.links if u == url), "")
-        body = re.sub(r"\\s+", " ", " ".join(parser.text)).strip()
+        body = re.sub(r"\s+", " ", " ".join(parser.text)).strip()
         articles.append({
             "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
             "url": url, "status": "collected", "text": body[:12000],
@@ -88,7 +88,7 @@ def main():
     lines = ["# ABT 官方资料学习库", "", f"- 更新时间：{payload['generated_at']}", f"- 成功读取页面：{payload['article_count']}", "- 来源限定：Rovio 官方帮助中心。", "- 注意：官方文字资料用于学习规则，不会自动生成目标检测框或视觉训练标签。", ""]
     for item in articles:
         lines += [f"## {item['title']}", "", f"- 来源：{item['url']}", f"- 状态：{item['status']}", "", item.get("text", item.get("error", ""))[:4000], ""]
-    (OUT / "official-learning-library.md").write_text("\\n".join(lines), encoding="utf-8")
+    (OUT / "official-learning-library.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"Official support pages collected: {payload['article_count']}; failed: {len(articles)-payload['article_count']}")
 
 if __name__ == "__main__":
