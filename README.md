@@ -70,7 +70,7 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](https://github.com/dnjnusn/abt-ai-bot/actions)。
 
 当前自动化测试覆盖：
-- YOLO 数据转换：合法导出、越界框拒绝、缺失图片检测、重名文件检测
+- YOLO 数据转换：合法导出、越界框拒绝、缺失图片检测、重复文件名/标签文件名冲突、重复图片 ID、路径穿越拒绝
 - 空输入、非法坐标的安全处理
 - 紧急危险优先级
 - TNT 邻近目标候选
