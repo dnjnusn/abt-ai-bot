@@ -27,4 +27,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: abt-yolo-labels
-          path: dataset/yolo/
+          path: |
+            dataset/labels/
+            dataset/data.yaml
+            dataset/validation-report.json
