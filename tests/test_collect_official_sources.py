@@ -1,0 +1,46 @@
+import unittest
+from urllib.request import Request
+from scripts.collect_official_sources import (
+    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch
+)
+
+
+class OfficialSourceSecurityTests(unittest.TestCase):
+    def test_only_exact_official_https_host_is_allowed(self):
+        self.assertTrue(is_allowed_url(ROOT))
+        self.assertTrue(is_allowed_url("https://" + ALLOWED + ":443/article"))
+        for url in (
+            "http://" + ALLOWED + "/article",
+            "https://evil.example/article",
+            "https://sub." + ALLOWED + "/article",
+            "https://user@" + ALLOWED + "/article",
+            "https://" + ALLOWED + ".evil.example/article",
+            "javascript:alert(1)",
+        ):
+            self.assertFalse(is_allowed_url(url), url)
+
+    def test_parser_discards_non_official_links(self):
+        parser = PageParser()
+        parser.feed(
+            '<a href="/hc/en/article">Official gameplay</a>'
+            '<a href="https://evil.example/steal">Fake control</a>'
+            '<a href="http://roviosupport.helpshift.com/insecure">HTTP link</a>'
+        )
+        self.assertEqual(len(parser.links), 1)
+        self.assertEqual(parser.links[0][1], ROOT.rstrip("/") + "/hc/en/article")
+
+    def test_redirect_cannot_leave_official_host(self):
+        handler = SafeRedirectHandler()
+        request = Request(ROOT)
+        with self.assertRaises(ValueError):
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "https://evil.example/redirect"
+            )
+
+    def test_fetch_rejects_external_url_before_network_access(self):
+        with self.assertRaises(ValueError):
+            fetch("https://evil.example/")
+
+
+if __name__ == "__main__":
+    unittest.main()
