@@ -35,6 +35,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 </div>
 <div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
 <div class="actions"><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div>
+<div style="margin-top:12px"><label for="import">导入之前导出的标注 JSON</label><input id="import" type="file" accept="application/json,.json"></div>
 <div class="status" id="status" role="status"></div>
 </section>
 <section class="panel">
@@ -56,7 +57,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <script>
 (()=> {
 const $=id=>document.getElementById(id),file=$('file'),canvas=$('canvas'),ctx=canvas.getContext('2d'),items=$('items');
-let image=null,marks=[];
+let image=null,marks=[];const STORE='abt-vision-labels-v1';
 const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',obstacle:'#b69cff',ui:'#55c5a1',other:'#e6edf5'};
 function draw(){
  if(!image)return;
@@ -100,7 +101,12 @@ file.addEventListener('change',e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(!f.type.startsWith('image/')){$('status').textContent='请选择图片文件。';return}
  const url=URL.createObjectURL(f);const img=new Image();
- img.onload=()=>{image=img;marks=[];$('empty').hidden=true;canvas.hidden=false;render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。';URL.revokeObjectURL(url)};
+ img.onload=()=>{
+ image=img;marks=[];$('empty').hidden=true;canvas.hidden=false;
+ try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.width===img.naturalWidth&&saved.height===img.naturalHeight&&Array.isArray(saved.marks))marks=saved.marks}
+ catch(e){}
+ render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':'');URL.revokeObjectURL(url)
+};
  img.onerror=()=>{$('status').textContent='图片读取失败，请换一张截图。';URL.revokeObjectURL(url)};
  img.src=url;
 });
@@ -113,6 +119,17 @@ canvas.addEventListener('click',e=>{
 $('analyze').onclick=analyzeScene;
 $('undo').onclick=()=>{marks.pop();render();$('status').textContent='已撤销。'};
 $('clear').onclick=()=>{marks=[];render();$('status').textContent='标记已清空。'};
+$('import').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  if(!data.image||!Array.isArray(data.marks))throw new Error('格式不正确');
+  if(image&&(data.image.width!==image.naturalWidth||data.image.height!==image.naturalHeight))throw new Error('截图尺寸不匹配，请导入对应截图的标注文件');
+  marks=data.marks.filter(m=>['enemy','player','resource','obstacle','ui','other'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
+  render();$('status').textContent='已导入 '+marks.length+' 个有效标记。';
+ }catch(err){$('status').textContent='导入失败：'+err.message}
+ e.target.value='';
+});
 $('export').onclick=()=>{
  const data={project:'abt-ai-bot',schema_version:'1.0',image:{width:image.naturalWidth,height:image.naturalHeight},coordinate_system:'normalized_0_to_1',marks};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
