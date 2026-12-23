@@ -70,8 +70,10 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](https://github.com/dnjnusn/abt-ai-bot/actions)。
 
 当前自动化测试覆盖：
+- 视频学习：视频 ID 校验、标准链接生成、VTT 时间戳/标签/重复行清洗、空字幕
 - YOLO 数据转换：合法导出、越界框拒绝、缺失图片检测、重复文件名/标签文件名冲突、重复图片 ID、路径穿越拒绝
 - 官方资料采集：HTTPS 域名白名单、拒绝伪造域名、拒绝非 HTTPS 链接、阻止跨域重定向
+- 视频学习：校验 YouTube 视频 ID、规范化视频链接、搜索超时隔离、字幕清洗
 - 空输入、非法坐标的安全处理
 - 紧急危险优先级
 - TNT 邻近目标候选
