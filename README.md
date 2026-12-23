@@ -46,7 +46,8 @@ abt-ai-bot/
 │   ├── learn_from_videos.py        # 搜索公开视频元数据与可访问字幕
 │   └── convert_yolo.py             # 将标注导出转换为 YOLO 数据集
 ├── tests/
-│   └── decision-engine.test.js     # Node 内置测试，无第三方测试依赖
+│   ├── decision-engine.test.js     # Node 内置测试，无第三方测试依赖
+│   └── test_convert_yolo.py         # Python 标准库数据转换回归测试
 ├── docs/
 │   ├── learning-library.json/.md  # 视频资料索引；字幕可用性以实际记录为准
 │   ├── official-learning-library.json/.md
@@ -63,11 +64,13 @@ abt-ai-bot/
 
 ```bash
 node --test
+python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](https://github.com/dnjnusn/abt-ai-bot/actions)。
 
 当前自动化测试覆盖：
+- YOLO 数据转换：合法导出、越界框拒绝、缺失图片检测、重名文件检测
 - 空输入、非法坐标的安全处理
 - 紧急危险优先级
 - TNT 邻近目标候选
@@ -76,7 +79,7 @@ GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](
 - 重复失败原因达到阈值时预警
 - 单次失败不触发失败预警
 
-**最近已确认：** 决策引擎测试运行 [51366994076](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51366994076) 成功（提交 `adc73958`）。这只证明当前自动化测试通过，不等于真实游戏识别或自动操作已通过验收。Pages 最新提交的部署状态请以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。
+**最近已确认：** 决策引擎测试 [51367687129](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367687129) 成功；Python 数据转换测试 [51367704445](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367704445) 成功；数据校验工作流 [51367694588](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51367694588) 成功。当前仓库尚未提供 `dataset/abt-object-dataset.json` 和 `dataset/images/`，因此数据校验工作流本次只确认“无数据时安全跳过”，并未执行真实数据集转换。测试通过不等于真实游戏识别或自动操作已通过验收。Pages 最新部署状态请以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。
 
 ## 数据集与模型
 
