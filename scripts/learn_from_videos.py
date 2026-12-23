@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect public ABT tutorial videos and available captions into a local learning library."""
+"""Collect public ABT tutorial metadata and accessible captions; no video downloads."""
 from __future__ import annotations
 import json, re, subprocess, sys
 from datetime import datetime, timezone
@@ -14,12 +14,21 @@ VIDEO_QUERIES = [
 ]
 MAX_PER_QUERY = 8
 MAX_TOTAL = 20
+VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def canonical_video_url(video_id: str) -> str | None:
+    if not isinstance(video_id, str) or not VIDEO_ID_RE.fullmatch(video_id):
+        return None
+    return f"https://www.youtube.com/watch?v={video_id}"
+
 
 def run_ytdlp(args: list[str]) -> tuple[str, str, int]:
     p = subprocess.run([sys.executable, "-m", "yt_dlp", *args], capture_output=True, text=True, timeout=180)
     if p.returncode:
         print((p.stderr or p.stdout)[-1200:], file=sys.stderr)
     return p.stdout, p.stderr, p.returncode
+
 
 def clean_vtt(path: Path) -> str:
     text = path.read_text(encoding="utf-8", errors="ignore")
@@ -36,24 +45,34 @@ def clean_vtt(path: Path) -> str:
             seen.add(line)
     return " ".join(lines)
 
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     seen, videos = set(), []
     for query in VIDEO_QUERIES:
-        raw, _err, _code = run_ytdlp(["--flat-playlist", "--dump-single-json", "--no-warnings", f"ytsearch{MAX_PER_QUERY}:{query}"])
+        try:
+            raw, _err, _code = run_ytdlp(["--flat-playlist", "--dump-single-json", "--no-warnings", f"ytsearch{MAX_PER_QUERY}:{query}"])
+        except subprocess.TimeoutExpired:
+            print(f"Search timed out: {query}", file=sys.stderr)
+            continue
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
             continue
+        if not isinstance(data, dict):
+            continue
         for item in data.get("entries") or []:
+            if not isinstance(item, dict):
+                continue
             vid = item.get("id")
-            if not vid or vid in seen:
+            url = canonical_video_url(vid)
+            if not url or vid in seen:
                 continue
             seen.add(vid)
             videos.append({
                 "id": vid, "title": item.get("title") or "Untitled",
                 "channel": item.get("channel") or item.get("uploader") or "Unknown",
-                "url": item.get("url") if str(item.get("url", "")).startswith("http") else f"https://www.youtube.com/watch?v={vid}",
+                "url": url,
                 "duration_seconds": item.get("duration"),
                 "description": (item.get("description") or "")[:700],
                 "query": query, "captions_available": False, "transcript_excerpt": "",
