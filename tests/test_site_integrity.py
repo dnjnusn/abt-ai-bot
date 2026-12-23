@@ -1,0 +1,48 @@
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = (
+    "index.html", "dataset.html", "prepare.html",
+    "prelabel.html", "video-frame.html", "experiment.html",
+)
+
+
+class AssetParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.references = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        for key in ("src", "href"):
+            value = attrs.get(key, "").strip()
+            if value:
+                self.references.append(value)
+
+
+class StaticSiteIntegrityTests(unittest.TestCase):
+    def test_expected_pages_exist(self):
+        for page in PAGES:
+            with self.subTest(page=page):
+                self.assertTrue((ROOT / page).is_file(), page)
+
+    def test_local_assets_and_links_resolve(self):
+        missing = []
+        for page in PAGES:
+            parser = AssetParser()
+            parser.feed((ROOT / page).read_text(encoding="utf-8"))
+            for ref in parser.references:
+                parsed = urlparse(ref)
+                if parsed.scheme or parsed.netloc or ref.startswith(("#", "data:")):
+                    continue
+                path = (ROOT / page).parent / parsed.path
+                if parsed.path and not path.resolve().is_file():
+                    missing.append(f"{page}: {ref}")
+        self.assertEqual(missing, [], "Missing local assets/links:\n" + "\n".join(missing))
+
+
+if __name__ == "__main__":
+    unittest.main()
