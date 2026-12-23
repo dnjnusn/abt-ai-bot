@@ -58,6 +58,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <p class="hint">目前第一阶段只做视频发现与字幕收集；还没有自动理解画面、训练识别模型或控制游戏。</p>
 </section>
 <section class="panel">
+<section class="panel"><strong>⑥ 自主战术决策引擎（实验版）</strong><p>读取当前画面标注，可选导入实战策略 JSON，输出行动优先级和依据。</p><label for="policyFile">导入实战策略 JSON（可选）</label><input id="policyFile" type="file" accept="application/json,.json"><div class="actions"><button id="decide" disabled>生成战术决策</button></div><div id="decision" class="hint" aria-live="polite">请先导入截图并标记目标。</div></section>
 <strong>当前版本说明</strong>
 <p>本版本使用人工标注模拟游戏视觉输入。建议标记：玩家、敌方猪/射手、TNT、玻璃/木/石结构、坠落巨石、来袭弹体、金币/能量、变形按钮和队友按钮。iOS 普通网页不能直接读取其他 App 实时画面或向游戏注入触摸，因此当前提供截图分析与操作建议，不宣称自动控制或自动通关。</p>
 </section>
