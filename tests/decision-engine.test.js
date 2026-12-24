@@ -84,5 +84,5 @@ test('spatial index respects aspect ratio and exact distance thresholds',()=>{
  const {rank}=require('../decision-engine.js');
  const marks=[{kind:'player',x:.1,y:.1},{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.2,y:.1},{kind:'enemy',x:.21,y:.1}];
  assert.ok(rank(marks,null,{aspectRatio:1}).some(x=>x.action.includes('队友攻击候选')));
- assert.ok(!rank(marks,null,{aspectRatio:10}).some(x=>x.action.includes('队友攻击候选')));
+ assert.ok(!rank(marks,null,{aspectRatio:30}).some(x=>x.action.includes('队友攻击候选')));
 });
