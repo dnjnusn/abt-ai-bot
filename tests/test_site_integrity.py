@@ -49,6 +49,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("feedback_summary", source)
         self.assertIn("AI反馈审计", source)
         self.assertIn("必须是数组", source)
+        self.assertIn("高于当前支持版本4", source)
+        self.assertIn("schema_version:4", source)
+        self.assertIn("源版本 ", source)
 
     def test_field_test_backup_and_restore_are_available(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
