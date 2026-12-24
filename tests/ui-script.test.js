@@ -14,7 +14,7 @@ test('experiment page compares actions only within identical level, character an
  const html=fs.readFileSync('experiment.html','utf8');
  assert.match(html,/id="tacticCompare"/);
  assert.match(html,/filter\(\(\[,a\]\)=>a\.n>=3\)/);
- assert.match(html,/context\+'｜'\+r\.character\+'｜'\+\(r\.weapon\|\|'未指定武器'\)/);
+ assert.match(html,/const context=\[r\.level,r\.character,r\.weapon\|\|'未指定武器'\]\.join\('｜'\)/);
  assert.match(html,/Wilson 保守成功率下界/);
 });
 test('experiment page links weapon calibration with field results',()=>{
