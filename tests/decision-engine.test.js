@@ -62,3 +62,27 @@ test('TNT chain graph detects connected explosive clusters and affected targets'
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
 
 test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.equal(r.reliability,'波动较大：建议继续校准')});
+
+test('spatial indexing preserves TNT chains, nearby threats, and buddy clusters',()=>{
+ const {rank}=require('../decision-engine.js');
+ const marks=[
+  {kind:'player',x:.05,y:.5},
+  {kind:'buddy',x:.02,y:.9},
+  {kind:'enemy',x:.55,y:.5},
+  {kind:'shooter',x:.62,y:.52},
+  {kind:'tnt',x:.4,y:.5},
+  {kind:'tnt',x:.51,y:.51},
+  {kind:'wood',x:.57,y:.55},
+  {kind:'structure',x:.59,y:.5}
+ ];
+ const out=rank(marks,null,{aspectRatio:1});
+ assert.ok(out.some(x=>x.action.includes('队友攻击候选')));
+ assert.ok(out.some(x=>x.action.includes('TNT 连锁路径')));
+ assert.ok(out.some(x=>x.action.includes('检查敌方附近支撑结构')));
+});
+test('spatial index respects aspect ratio and exact distance thresholds',()=>{
+ const {rank}=require('../decision-engine.js');
+ const marks=[{kind:'player',x:.1,y:.1},{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.2,y:.1},{kind:'enemy',x:.21,y:.1}];
+ assert.ok(rank(marks,null,{aspectRatio:1}).some(x=>x.action.includes('队友攻击候选')));
+ assert.ok(!rank(marks,null,{aspectRatio:10}).some(x=>x.action.includes('队友攻击候选')));
+});
