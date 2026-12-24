@@ -42,6 +42,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertEqual(example["image"], {"width": 512, "height": 512})
         self.assertGreaterEqual(len(example["marks"]), 5)
         self.assertIn("do not use as training data", example["source"]["rights"])
+        second = json.loads((ROOT / "examples/public-gameplay-beach-assault.json").read_text(encoding="utf-8"))
+        self.assertEqual(second["image"], {"width": 600, "height": 450})
+        self.assertEqual(len(second["marks"]), 7)
 
     def test_expected_pages_exist(self):
         for page in PAGES:
