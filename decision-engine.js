@@ -24,6 +24,16 @@ function rank(input=[],policy,context={}){
  const add=(kind,base,why)=>marks.filter(m=>m.kind===kind).forEach(m=>{const d=dist(m),ahead=!player||m.x>=player.x,urgent=['danger','projectile','shooter'].includes(kind);if(player&&!ahead&&!urgent)return;const proximity=urgent?Math.max(0,1-d)*3:Math.max(0,1-d)*1.5,score=base+(ahead?proximity:0)+(urgent&&!ahead?-2:0);out.push({action:names[kind]||kind,priority:Math.max(1,Math.round(10-score)),reason:why+'；'+(player?'与角色距离 '+d.toFixed(2)+'，':'')+(ahead?'位于角色前方':'位于角色后方')+'；'+(urgent&&d<.18?'高风险近距离目标；':'')+'标注坐标 x='+m.x.toFixed(3)+', y='+m.y.toFixed(3),target:{x:m.x,y:m.y},confidence:'规则推断，非模型识别'})});
  [['danger',10,'环境危险优先处理'],['projectile',9,'来袭弹体优先评估拦截或规避'],['shooter',7,'持续火力来源应尽早压制'],['tnt',6,'确认爆炸范围覆盖敌人或结构后攻击'],['structure',5,'检查支撑点是否能触发连锁坍塌'],['glass',4,'评估玻璃结构的破坏收益'],['wood',3,'寻找木结构连接点，避免无效连射'],['stone',2,'避免盲打石块，寻找替代破坏路径'],['enemy',2,'可攻击目标；先确认射击窗口'],['resource',1,'仅在安全窗口收集资源'],['buddy',1,'目标密集时评估队友范围收益']].forEach(([k,b,w])=>add(k,b,w));
  if(player)marks.filter(m=>['danger','projectile'].includes(m.kind)&&dist(m)<.18).forEach(m=>out.push({action:'紧急规避：危险接近角色',priority:0,reason:'危险标记与角色距离 '+dist(m).toFixed(3)+'；先确认截图标注准确',target:{x:m.x,y:m.y},confidence:'人工标注坐标距离阈值'}));
+ const threats=marks.filter(m=>['danger','projectile','shooter'].includes(m.kind)&&(!player||dist(m)<.28));
+ if(marks.some(m=>m.kind==='transform')){
+  const imminent=threats.some(m=>['danger','projectile'].includes(m.kind)&&dist(m)<.18);
+  out.push({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
+ }
+ if(marks.some(m=>m.kind==='buddy')){
+  const targets=marks.filter(m=>['enemy','shooter'].includes(m.kind)),cluster=targets.find(a=>targets.filter(b=>b!==a&&distance(a,b)<=.16).length>=1);
+  if(cluster)out.push({action:'队友攻击候选：优先检查密集目标区',priority:3,reason:'至少两个敌方目标标记相距不超过画面归一化阈值 0.16；请确认队友技能范围、冷却和遮挡后再发动。',target:{x:cluster.x,y:cluster.y},confidence:'目标点邻近启发式；未模拟技能范围'});
+ }
+
  const near=(a,b,r=.12)=>distance(a,b)<=r;
  marks.filter(m=>m.kind==='tnt'&&(!player||m.x>=player.x)).forEach(t=>{const hits=marks.filter(m=>['enemy','shooter','structure','wood','glass'].includes(m.kind)&&(!player||m.x>=player.x)&&near(t,m)).length;if(hits)out.push({action:'优先引爆 TNT（连锁收益候选）',priority:Math.max(1,2-hits),reason:'TNT 周围 '+hits+' 个关联目标标记；需人工确认爆炸范围与遮挡',target:{x:t.x,y:t.y},confidence:'坐标邻近启发式，非物理模拟'})});
  marks.filter(m=>m.kind==='structure'&&(!player||m.x>=player.x)).forEach(p=>{if(marks.some(e=>['enemy','shooter'].includes(e.kind)&&(!player||e.x>=player.x)&&near(p,e,.16)))out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
