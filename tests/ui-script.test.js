@@ -12,7 +12,7 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
 
 test('experiment page links weapon calibration with field results',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
- const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
  assert.ok(scripts.length>0,'expected experiment inline script');
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
  for(const id of ['weapon','calibrationStats','save','policy'])assert.match(html,new RegExp('id="'+id+'"'));
