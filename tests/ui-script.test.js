@@ -169,3 +169,10 @@ test('ONNX evaluation sweeps confidence thresholds against fixed human labels (r
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
+test('mission review captures structured failure causes for strategy analysis',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ for(const snippet of ['id="failure"','瞄准偏差','弹道估计偏差','TNT 连锁判断错误',"state.failure=safe($('failure').value,120)","failure:state.failure","$('failure').addEventListener('change'"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
+});
