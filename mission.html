@@ -22,12 +22,17 @@ const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const safe=(v,max=300)=>String(v??'').slice(0,max);
 function render(){
  for(const k of ['level','character','weapon','objective','notes'])$(k).value=state[k]||'';
- const items=state.items,action=$('actualAction'),previous=state.actualAction||'';let hasPrevious=false;action.replaceChildren(new Option('选择实际执行动作',''));items.forEach(x=>{action.add(new Option(x.action,x.action));hasPrevious||=x.action===previous});action.value=hasPrevious?previous:'';$('result').value=state.result==='未记录'?'成功':state.result;$('failure').value=state.failure||'';$('damage').value=state.damage??0;$('review').value=state.review||'';
+ const items=state.items,action=$('actualAction'),previous=state.actualAction||'',tasks=$('tasks');let hasPrevious=false;
+ action.replaceChildren(new Option('选择实际执行动作',''));tasks.replaceChildren();
+ items.forEach((x,i)=>{
+  action.add(new Option(x.action,x.action));hasPrevious||=x.action===previous;
+  if($('hideDone').checked&&x.done)return;
+  const box=document.createElement('div');box.className='task';const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!!x.done;check.onchange=()=>{state.items[i].done=check.checked;save()};const body=document.createElement('div'),title=document.createElement('b');title.textContent=x.action;const detail=document.createElement('p');detail.textContent=(x.reason||'人工添加')+(x.confidence?'｜'+x.confidence:'');body.append(title,detail);label.append(check,body);box.append(label);tasks.append(box)
+ });
+ action.value=hasPrevious?previous:'';$('result').value=state.result==='未记录'?'成功':state.result;$('failure').value=state.failure||'';$('damage').value=state.damage??0;$('review').value=state.review||'';
  const done=items.reduce((n,x)=>n+!!x.done,0),total=items.length;$('progressText').textContent='完成 '+done+' / '+total+'（'+(total?Math.round(done/total*100):0)+'%）';$('progressBar').value=total?done/total:0;
- $('tasks').replaceChildren();
- if(!state.items.length)$('tasks').textContent='尚无任务。导入战术决策或建立任务清单。';
- items.forEach((x,i)=>{if($('hideDone').checked&&x.done)return;const box=document.createElement('div');box.className='task';const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!!x.done;check.onchange=()=>{state.items[i].done=check.checked;save()};const body=document.createElement('div'),title=document.createElement('b');title.textContent=x.action;const detail=document.createElement('p');detail.textContent=(x.reason||'人工添加')+(x.confidence?'｜'+x.confidence:'');body.append(title,detail);label.append(check,body);box.append(label);$('tasks').append(box)});
- $('export').disabled=!state.items.length;
+ if(!total)tasks.textContent='尚无任务。导入战术决策或建立任务清单。';
+ $('export').disabled=!total;
 }
 function sync(){for(const k of ['level','character','weapon','objective','notes'])state[k]=safe($(k).value);state.actualAction=safe($('actualAction').value,160);state.damage=Math.max(0,Math.min(5,Number($('damage').value)||0));state.result=$('result').value;state.failure=safe($('failure').value,120);state.review=safe($('review').value,3000)}
 $('file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.project!=='ABT AI Bot')throw Error('不是 ABT AI Bot 文件');if(d.schema==='abt-mission-v1'&&Array.isArray(d.items)){state={...state,...Object.fromEntries(['level','character','weapon','objective','notes','actualAction','result','failure','review'].filter(k=>typeof d[k]==='string').map(k=>[k,safe(d[k],k==='review'?3000:300)])),damage:Math.max(0,Math.min(5,Number(d.damage)||0)),items:d.items.filter(x=>x&&typeof x.action==='string').map(x=>({action:safe(x.action,160),reason:safe(x.reason,500),confidence:safe(x.confidence,120),done:!!x.done}))};save();$('importInfo').textContent='已恢复任务报告：'+state.items.length+' 条任务，完成 '+state.items.filter(x=>x.done).length+' 条。'}else if(Array.isArray(d.decisions)){state.items=d.decisions.filter(x=>x&&typeof x.action==='string').map(x=>({action:safe(x.action,160),reason:safe(x.reason,500),confidence:safe(x.confidence,120),done:false}));if(d.image)state.notes='导入截图尺寸：'+d.image.width+'×'+d.image.height;save();$('importInfo').textContent='已导入 '+state.items.length+' 条建议；请检查后再执行。'}else throw Error('不支持的 ABT 文件格式');}catch(err){$('importInfo').textContent='导入失败：'+err.message}e.target.value=''};
