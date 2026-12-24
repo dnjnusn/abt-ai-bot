@@ -28,3 +28,4 @@ test('AI feedback summary rejects low samples and malformed metrics',()=>{const 
 
 test('ignores offensive targets behind the automatically advancing player',()=>{const r=rank([{kind:'player',x:.6,y:.5},{kind:'enemy',x:.2,y:.5},{kind:'enemy',x:.8,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'resource',x:.1,y:.5}]);const targets=r.filter(x=>x.target);assert.deepEqual(targets.map(x=>x.target.x),[.8]);});
 test('keeps rear urgent hazards visible for safety',()=>{const r=rank([{kind:'player',x:.6,y:.5},{kind:'projectile',x:.4,y:.5}]);assert.ok(r.some(x=>x.action==='拦截或躲避来袭弹体'));});
+\ntest('aspect ratio corrects tactical distance for wide screenshots',()=>{const marks=[{kind:'player',x:.2,y:.5},{kind:'danger',x:.3,y:.5}];const square=rank(marks,null,{aspectRatio:1});const wide=rank(marks,null,{aspectRatio:2});assert.ok(wide[0].reason.includes('距离 0.20'));assert.ok(square[0].reason.includes('距离 0.10'));});\n
