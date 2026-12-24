@@ -8,7 +8,7 @@ function solveBallisticAngles(dx,dy,speed,gravity){
  const low=toDeg(Math.atan((v2-root)/(gravity*dx))),high=toDeg(Math.atan((v2+root)/(gravity*dx)));
  return {low,high,discriminant:disc};
 }
-function rank(input=[],policy,context={}){
+function summarizeCalibration(samples=[],context={}){\n const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();\n if(!character||!weapon||!Array.isArray(samples))return null;\n const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);\n if(rows.length<3)return null;\n const median=key=>{const a=rows.map(x=>x[key]).sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};\n return {character,weapon,evidence_count:rows.length,speed:median('speed'),gravity:median('gravity')};\n}\nfunction rank(input=[],policy,context={}){
  const marks=(Array.isArray(input)?input:[]).filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
  const distance=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
@@ -44,6 +44,6 @@ function rank(input=[],policy,context={}){
  if(level&&character&&Array.isArray(policy?.failure_summary))policy.failure_summary.filter(g=>g&&g.level===level&&g.character===character&&Array.isArray(g.causes)).forEach(g=>g.causes.filter(c=>c&&typeof c.cause==='string'&&c.cause.trim()&&Number.isInteger(c.count)&&c.count>=2).forEach(c=>out.push({action:'失败预警：'+g.action+'｜'+c.cause,priority:2,reason:'相同关卡与角色下，该动作出现 '+c.count+' 次「'+c.cause+'」；累计失败/部分成功 '+g.total+' 次。先调整执行方式并继续验证，不自动禁用动作。',confidence:'重复失败证据阈值≥2'})));
  return out.filter((x,i,a)=>a.findIndex(y=>y.action===x.action&&y.target?.x===x.target?.x&&y.target?.y===x.target?.y)===i).sort((a,b)=>a.priority-b.priority).slice(0,8);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles};
-if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles};
+if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles,summarizeCalibration};
+if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles,summarizeCalibration};
 })();
