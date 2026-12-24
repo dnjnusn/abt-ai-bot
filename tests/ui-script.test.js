@@ -263,7 +263,7 @@ test('dataset prelabel import validates format, limits, boxes and reports skippe
 });
 test('experiment failure display includes the denominator and labels cause shares correctly',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
- for(const snippet of ["attempts=rows.filter","failureTotal+'/'+attempts","占失败记录"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ["let attempts=0;rows.forEach","failureTotal+'/'+attempts","占失败记录"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
