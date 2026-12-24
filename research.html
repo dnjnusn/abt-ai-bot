@@ -23,6 +23,7 @@ button{border:0;border-radius:9px;padding:10px 13px;background:var(--accent);col
 </div>
 <div class="panel"><h2>素材准入规则</h2><p class="muted">必须逐项核实游戏匹配、训练许可、许可证明、来源证明、署名、文件哈希和审核日期。任何一项缺失都不会进入训练集。</p><div class="actions"><button id="refresh">重新读取资料</button><button class="alt" id="export">导出情报目录 JSON</button></div><p id="status" class="muted">正在读取仓库资料…</p></div>
 <section><h2>公开研究来源</h2><div id="list"></div></section>
+<section class="panel"><h2>分类知识索引</h2><p class="muted">自动按角色、武器、关卡、TNT建筑、变形载具、资源、玩法操作和账号存档分类。属于关键词检索索引，不等于视频语义理解。</p><p><a href="./docs/research-knowledge.md" style="color:#55c5a1">打开分类知识索引</a> · <a href="./docs/research-knowledge.json" style="color:#55c5a1">下载 JSON 数据</a></p></section>
 <section class="panel"><h2>后续自动流程</h2><p class="muted">公开来源索引 → 许可审核 → 合格素材登记 → 本地/授权素材标注 → 数据集质量检查 → Colab 训练 → 独立截图评估。未获授权的公开视频仅保留链接和元数据，不下载视频、不抽帧、不训练。</p></section>
 </main>
 <script>
