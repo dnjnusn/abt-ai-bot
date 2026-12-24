@@ -10,13 +10,13 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "23 4 * * 1"
-permissions:
-  contents: write
 concurrency:
   group: abt-learning-main
   cancel-in-progress: false
 jobs:
   collect-learning-material:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
