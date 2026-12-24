@@ -6,7 +6,8 @@
     "Only assets individually verified as Angry Birds Transformers may be used for ABT visual training.",
     "General Angry Birds, Transformers character art, gameplay from other games, and unlabeled screenshots are not ABT detection ground truth.",
     "Every asset requires an HTTPS source URL, direct asset URL, exact-game confirmation, verified license, attribution, and SHA-256.",
-    "Current verified ABT training asset count is zero. Public references are not silently copied into the training set."
+    "Current verified ABT training asset count is zero. Public references are not silently copied into the training set.",
+    "Research references may include exact-game videos and store listings, but are not downloadable training assets. Do not extract video frames or train on screenshots unless the rights holder or asset license explicitly permits it."
   ],
   "research_references": [
     {
@@ -36,6 +37,41 @@
       "license_reported": "Not established by listing",
       "scope": "Exact game screenshots listed; asset-level reuse license not established",
       "decision": "do_not_download_or_train_until_license_verified"
+    },
+    {
+      "title": "Angry Birds Transformers official gameplay walkthrough by PacmanG3",
+      "url": "https://www.youtube.com/watch?v=LM1oYhu8MBs",
+      "license_reported": "YouTube standard platform terms; no training/reuse license verified",
+      "scope": "Exact ABT gameplay video; useful for scene taxonomy and research only",
+      "decision": "metadata_reference_only_do_not_download_or_train_without_permission"
+    },
+    {
+      "title": "Angry Birds Transformers Android gameplay walkthrough by gocalibergaming",
+      "url": "https://www.youtube.com/watch?v=E90wCFyoDAE",
+      "license_reported": "YouTube standard platform terms; no training/reuse license verified",
+      "scope": "Exact ABT gameplay video; useful for scene taxonomy and research only",
+      "decision": "metadata_reference_only_do_not_download_or_train_without_permission"
+    },
+    {
+      "title": "Angry Birds Transformers Google Play listing",
+      "url": "https://play.google.com/store/apps/details?id=com.rovio.angrybirdstransformers",
+      "license_reported": "Store listing; screenshots remain copyrighted unless separately licensed",
+      "scope": "Official game description and screenshot references",
+      "decision": "metadata_reference_only_not_training_data"
+    },
+    {
+      "title": "Angry Birds Transformers Apple App Store listing",
+      "url": "https://apps.apple.com/us/app/angry-birds-transformers/id869231055",
+      "license_reported": "Store listing; screenshots remain copyrighted unless separately licensed",
+      "scope": "Official iOS/iPadOS game listing and feature reference",
+      "decision": "metadata_reference_only_not_training_data"
+    },
+    {
+      "title": "MobyGames Angry Birds Transformers overview and screenshots",
+      "url": "https://www.mobygames.com/game/125572/angry-birds-transformers/",
+      "license_reported": "Asset-level training license not established",
+      "scope": "Game metadata and screenshot index",
+      "decision": "metadata_reference_only_until_asset_license_verified"
     }
   ]
 }
