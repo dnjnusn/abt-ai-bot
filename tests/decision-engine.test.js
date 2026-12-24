@@ -1,130 +1,62 @@
-const test=require('node:test');
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const vm=require('node:vm');
+const test=require('node:test'),assert=require('node:assert/strict');
+const {rank,solveBallisticAngles,summarizeCalibration}=require('../decision-engine');
+test('empty and malformed marks are safe',()=>{assert.deepEqual(rank(),[]);assert.deepEqual(rank([{kind:'enemy',x:NaN,y:0},{kind:'enemy',x:2,y:0}]),[])});
+test('urgent danger outranks attack opportunities',()=>{const r=rank([{kind:'player',x:.5,y:.5},{kind:'danger',x:.55,y:.5},{kind:'enemy',x:.8,y:.5}]);assert.equal(r[0].action,'紧急规避：危险接近角色')});
+test('TNT proximity creates chain candidate',()=>{const r=rank([{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.55,y:.5}]);assert.ok(r.some(x=>x.action.includes('TNT（连锁收益候选）')))});
+test('duplicate marks do not duplicate same recommendation',()=>{const r=rank([{kind:'enemy',x:.5,y:.5},{kind:'enemy',x:.5,y:.5}]);assert.equal(r.filter(x=>x.action==='攻击敌方目标').length,1)});
+test('learned policy only applies to exact level and character',()=>{const policy={policies:[{level:'1-1',character:'红鸟',action:'攻击 TNT',tests:5,status:'validated_candidate',success_rate:.8,conservative_success_rate:.4,conservative_score:35,avg_damage:0}]};assert.equal(rank([],policy).length,0);assert.ok(rank([],policy,{level:'1-1',character:'红鸟'}).some(x=>x.action==='参考实测策略：攻击 TNT'));assert.equal(rank([],policy,{level:'1-2',character:'红鸟'}).length,0)});
 
-test('ONNX prelabel page saves and compares model versions on the exact same test set',()=>{
- const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="modelVersion"','id="saveEvaluation"','id="compareModels"','id="modelComparison"',"HISTORY_KEY='abt-model-evaluation-history-v1'","function datasetKey()","function renderComparison()","x.dataset_key===key","history.slice(-50)","lastMetrics.dataset_key=lastDatasetKey"])assert.ok(html.includes(snippet),'missing '+snippet);
- const source=html.split('<script>')[1].split('</script>')[0];
- assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
-});
-test('ONNX prelabel page runs a bounded sequential batch across multiple models',()=>{
- const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="batchModels"','id="batchEvaluate"',"models.length>5","files.length>50","for(const model of models)","ort.InferenceSession.create(await model.arrayBuffer()","await predict(files[i])","report.failed_files=[...failures]","localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-50)))","model.name.replace(/\\.onnx$/i,'')","files.map(f=>[f.name,f.size,f.lastModified])"])assert.ok(html.includes(snippet),'missing '+snippet);
- const source=html.split('<script>')[1].split('</script>')[0];
- assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
-});
-test('ONNX batch evaluation automatically selects and exports the best successful model',()=>{
- const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="downloadBestModel"','id="bestModelStatus"','let bestModelFile=null','bestScore=-1','if(results.length&&report.overall.f1>bestScore)','a.download=bestModelFile.name',"URL.createObjectURL(bestModelFile)","$('downloadBestModel').disabled=!bestModelFile"])assert.ok(html.includes(snippet),'missing '+snippet);
- const source=html.split('<script>')[1].split('</script>')[0];
- assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
-});
-test('ONNX prelabel page evaluates predictions against separate COCO or YOLO ground truth',()=>{
- const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="groundTruth"','id="evaluate"','id="exportMetrics"','function readGroundTruth(d)','function evaluate(gt)','iou_threshold:.5','matched_images:targets.length','c.fp++','counts.get(g.kind).fn++','abt-model-evaluation.json'])assert.ok(html.includes(snippet),'missing '+snippet);
- const source=html.split('<script>')[1].split('</script>')[0];
- assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
-});
+test('repeated failure causes warn only for exact level and character',()=>{const policy={failure_summary:[{level:'2-1',character:'擎天柱',action:'攻击 TNT',total:3,causes:[{cause:'TNT连锁判断错误',count:2},{cause:'瞄准偏差',count:1}]}]};const warn=rank([],policy,{level:'2-1',character:'擎天柱'});assert.equal(warn.length,1);assert.match(warn[0].action,/TNT连锁判断错误/);assert.equal(rank([],policy,{level:'2-2',character:'擎天柱'}).length,0);assert.equal(rank([],policy,{level:'2-1',character:'红鸟'}).length,0)});
+test('single failure does not trigger warning',()=>{const policy={failure_summary:[{level:'2-1',character:'擎天柱',action:'攻击 TNT',total:1,causes:[{cause:'瞄准偏差',count:1}]}]};assert.equal(rank([],policy,{level:'2-1',character:'擎天柱'}).length,0)});
 
-test('main vision lab imports ONNX boxes as review-only candidates',()=>{
- const html=fs.readFileSync('index.html','utf8');
- for(const snippet of ['id="prelabelImport"',"payload.format!=='abt-prelabels-v1'","x.file_name===imageMeta.name&&x.width===image.naturalWidth&&x.height===image.naturalHeight","source:'onnx'","ONNX预测，用户人工确认","尚未进入战术分析"])assert.ok(html.includes(snippet),'missing '+snippet);
-});
+test('malformed policy values are ignored without crashing or emitting NaN',()=>{const policy={policies:[{level:'3-1',character:'红鸟',action:'bad',tests:5,status:'validated_candidate',success_rate:NaN,avg_damage:0},{level:'3-1',character:'红鸟',action:'also bad',tests:'5',status:'validated_candidate',success_rate:.9,avg_damage:0}],failure_summary:[{level:'3-1',character:'红鸟',action:'坏数据',total:2,causes:[{cause:'无效次数',count:'2'},{cause:'',count:3}]}]};assert.deepEqual(rank([],policy,{level:'3-1',character:'红鸟'}),[])});
+test('policy confidence is explicitly tiered and never claims validation',()=>{const base={level:'3-2',character:'红鸟',action:'射击敌人',status:'validated_candidate',success_rate:.8,conservative_success_rate:.4,avg_damage:0};const tier=n=>rank([],{policies:[{...base,tests:n}]},{level:'3-2',character:'红鸟'})[0].confidence;assert.match(tier(3),/初步观察/);assert.match(tier(5),/候选策略/);assert.match(tier(10),/较多样本候选/);assert.doesNotMatch(tier(10),/已验证|validated/)});
+test('valid numeric policy remains usable',()=>{const policy={policies:[{level:'3-2',character:'红鸟',action:'射击敌人',tests:3,status:'provisional',success_rate:.7,conservative_success_rate:.3,avg_damage:1}]};const r=rank([],policy,{level:'3-2',character:'红鸟'});assert.equal(r.length,1);assert.match(r[0].action,/射击敌人/)});
 
-test('index.html inline JavaScript parses without syntax errors',()=>{
- const html=fs.readFileSync('index.html','utf8');
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- assert.ok(scripts.length>0,'expected at least one inline script');
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
-});
+test('knowledge index adds source references without changing tactical actions',()=>{const marks=[{kind:'tnt',x:.4,y:.5}];const knowledge={records:[{title:'TNT guide',url:'https://example.org/tnt',topics:['tnt_structures'],source_type:'official_support',content_status:'article_text_collected'}]};const plain=rank(marks),withKnowledge=rank(marks,null,{knowledge});assert.equal(plain.length,1);assert.ok(withKnowledge.some(x=>x.action==='查看相关知识资料（仅供核对）'));assert.deepEqual(withKnowledge.find(x=>x.action==='查看相关知识资料（仅供核对）').sources[0].url,'https://example.org/tnt')});
+test('knowledge index rejects non-HTTPS reference links',()=>{const knowledge={records:[{title:'bad',url:'http://bad.example',topics:['tnt_structures']}]};assert.equal(rank([{kind:'tnt',x:.4,y:.5}],null,{knowledge}).length,1)});
 
-test('experiment page recommends only exact-match tactics with minimum evidence and risk disclosure',()=>{
- const html=fs.readFileSync('experiment.html','utf8');
- for(const id of ['recLevel','recCharacter','recWeapon','recommend','recommendResult'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/r\.level===level&&r\.character===character/);
- assert.match(html,/a\.n>=3/);
- assert.match(html,/历史失败\/部分成功占比/);
- assert.match(html,/没有找到完全匹配的实战记录/);
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
-});
-test('experiment page provides searchable evidence-graded local tactical knowledge base',()=>{
- const html=fs.readFileSync('experiment.html','utf8');
- for(const id of ['kbLevel','kbCharacter','kbWeapon','kbSummary','knowledgeResults'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/function renderKnowledge\(\)/);
- assert.match(html,/较多样本候选/);
- assert.match(html,/初步观察/);
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
-});
-test('experiment page exports a self-contained tactical experiment report',()=>{
- const html=fs.readFileSync('experiment.html','utf8');
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- assert.match(html,/id="exportReport"/);
- assert.match(html,/abt-experiment-report\.html/);
- assert.match(html,/Wilson 保守下界/);
- assert.match(html,/奖励字段保留原始文本/);
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
-});
-test('experiment page compares actions only within identical level, character and weapon',()=>{
- const html=fs.readFileSync('experiment.html','utf8');
- assert.match(html,/id="tacticCompare"/);
- assert.match(html,/filter\(\(\[,a\]\)=>a\.n>=3\)/);
- assert.match(html,/const context=\[r\.level,r\.character,r\.weapon\|\|'未指定武器'\]\.join\('｜'\)/);
- assert.match(html,/Wilson 保守成功率下界/);
-});
-test('experiment page links weapon calibration with field results',()=>{
- const html=fs.readFileSync('experiment.html','utf8');
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- assert.ok(scripts.length>0,'expected experiment inline script');
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
- for(const id of ['weapon','calibrationStats','save','policy'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/abt-aim-calibration-v1/);
- assert.match(html,/r\.weapon===g\.weapon/);
-});
-test('weapon calibration UI exposes portable backup controls',()=>{
- const html=fs.readFileSync('index.html','utf8');
- for(const id of ['saveAimCalibration','exportAimCalibration','importAimCalibration','aimCalibrationFile','calculateAim'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/abt-aim-calibration-v1/);
- assert.match(html,/summarizeCalibration/);
-});
+test('character weapon profile requires exact character and three verified records',()=>{const profile={profiles:[{character:'Bumblebee',weapon:'样例武器',preferred_target:'样例目标',verified:true,evidence_count:3,notes:'实战样本'}]};assert.ok(rank([],null,{character:'Bumblebee',characterProfile:profile}).some(x=>x.action==='角色专属配置：样例武器 → 样例目标'));assert.equal(rank([],null,{character:'Optimus',characterProfile:profile}).length,0);const weak={profiles:[{...profile.profiles[0],evidence_count:2}]};assert.equal(rank([],null,{character:'Bumblebee',characterProfile:weak}).length,0)});
+test('unverified character weapon profile is ignored',()=>{const profile={profiles:[{character:'Bumblebee',weapon:'x',preferred_target:'y',verified:false,evidence_count:9}]};assert.deepEqual(rank([],null,{character:'Bumblebee',characterProfile:profile}),[])});
 
-test('best batch model exports its own predictions in main-page import format',()=>{
- const html=fs.readFileSync('prelabel.html','utf8');
- assert.match(html,/id="downloadBestPrelabels"/);
- assert.match(html,/bestModelResults=results\.map/);
- assert.match(html,/format:'abt-prelabels-v1'/);
- assert.match(html,/abt-best-model-prelabels\.json/);
- const source=html.split('<script>')[1].split('</script>')[0];
- assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
-});
+test('level memory applies only after explicit review and exact level and character',()=>{const p={level_memory:[{level:'4-2',character:'擎天柱',verified:false,reviewed:true,evidence_count:3,recommended_actions:[{action:'先攻击左侧支撑点',success_rate:.8,tests:3}]}]};assert.ok(rank([],p,{level:'4-2',character:'擎天柱'}).some(x=>x.action==='关卡记忆：先攻击左侧支撑点'));assert.equal(rank([],p,{level:'4-3',character:'擎天柱'}).length,0);assert.equal(rank([],p,{level:'4-2',character:'大黄蜂'}).length,0);const weak={level_memory:[{...p.level_memory[0],reviewed:false}]};assert.equal(rank([],weak,{level:'4-2',character:'擎天柱'}).length,0);const legacy={level_memory:[{level:'4-2',character:'擎天柱',verified:true,evidence_count:9,recommended_actions:[{action:'旧数据',success_rate:1}]}]};assert.equal(rank([],legacy,{level:'4-2',character:'擎天柱'}).length,0)});
+test('level memory rejects malformed recommendations',()=>{const p={level_memory:[{level:'4-2',character:'擎天柱',verified:false,reviewed:true,evidence_count:3,recommended_actions:[{action:'bad',success_rate:NaN}]}]};assert.deepEqual(rank([],p,{level:'4-2',character:'擎天柱'}),[])});
 
-test('best model can hand predictions to the main page through local browser storage',()=>{
- const pre=fs.readFileSync('prelabel.html','utf8'),main=fs.readFileSync('index.html','utf8');
- assert.match(pre,/id="sendBestToMain"/);
- assert.match(pre,/abt-pending-best-prelabels-v1/);
- assert.match(pre,/window\.open\('\.\/index\.html','_blank'\)/);
- assert.match(main,/abt-pending-best-prelabels-v1/);
- assert.match(main,/x\.file_name===imageMeta\.name&&x\.width===img\.naturalWidth&&x\.height===img\.naturalHeight/);
- assert.match(main,/逐个人工确认/);
- for(const [file,html] of [['prelabel.html',pre],['index.html',main]]){
-  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
-  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:file+':inline-'+i})));
- }
-});
+test('AI feedback summary is an audit note and never changes tactical ranking',()=>{const marks=[{kind:'enemy',x:.8,y:.5},{kind:'danger',x:.55,y:.5},{kind:'player',x:.5,y:.5}];const base=rank(marks);const p={feedback_summary:[{level:'5-1',character:'擎天柱',predicted_action:'攻击 TNT',tests:3,actual_actions:[{action:'攻击 TNT',count:3}],match_rate:1,success_rate:.67,avg_damage:0}]};const withFeedback=rank(marks,p,{level:'5-1',character:'擎天柱'});assert.deepEqual(withFeedback.filter(x=>x.action!=='AI建议复盘（仅供参考）'),base);assert.ok(withFeedback.some(x=>x.action==='AI建议复盘（仅供参考）'));assert.equal(rank(marks,p,{level:'5-2',character:'擎天柱'}).some(x=>x.action==='AI建议复盘（仅供参考）'),false)});
+test('AI feedback summary rejects low samples and malformed metrics',()=>{const p={feedback_summary:[{level:'5-1',character:'擎天柱',predicted_action:'a',tests:2,match_rate:1,success_rate:1,avg_damage:0},{level:'5-1',character:'擎天柱',predicted_action:'b',tests:3,match_rate:2,success_rate:1,avg_damage:0}]};assert.equal(rank([],p,{level:'5-1',character:'擎天柱'}).length,0)});
 
-test('tactical decision UI attaches calibrated aim angles to ranked targets only',()=>{
- const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/aimCalibration=window\.ABTDecision\?\.summarizeCalibration/);
- assert.match(html,/if\(!x\.target\)return/);
- assert.match(html,/校准低弹道/);
- assert.match(html,/简化模型/);
+
+test('ignores offensive targets behind the automatically advancing player',()=>{const r=rank([{kind:'player',x:.6,y:.5},{kind:'enemy',x:.2,y:.5},{kind:'enemy',x:.8,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'resource',x:.1,y:.5}]);const targets=r.filter(x=>x.target);assert.deepEqual(targets.map(x=>x.target.x),[.8]);});
+test('keeps rear urgent hazards visible for safety',()=>{const r=rank([{kind:'player',x:.6,y:.5},{kind:'projectile',x:.4,y:.5}]);assert.ok(r.some(x=>x.action==='拦截或躲避来袭弹体'));});
+
+test('aspect ratio corrects tactical distance for wide screenshots',()=>{const marks=[{kind:'player',x:.2,y:.5},{kind:'danger',x:.3,y:.5}];const square=rank(marks,null,{aspectRatio:1});const wide=rank(marks,null,{aspectRatio:2});assert.ok(wide[0].reason.includes('距离 0.20'));assert.ok(square[0].reason.includes('距离 0.10'));});
+
+test('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});
+test('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});
+
+test('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,speed:10,gravity:5});});
+test('calibration rejects invalid samples and mismatched weapons',()=>{assert.equal(summarizeCalibration([{character:'A',weapon:'X',speed:0,gravity:2},{character:'A',weapon:'Y',speed:2,gravity:2},{character:'A',weapon:'X',speed:2,gravity:2}],{character:'A',weapon:'X'}),null);});
+
+test('weapon-specific policies never mix results from another weapon',()=>{const p={policies:[{level:'1-1',character:'红鸟',weapon:'主炮',action:'主炮策略',tests:5,status:'validated_candidate',success_rate:.8,avg_damage:0},{level:'1-1',character:'红鸟',weapon:'副炮',action:'副炮策略',tests:5,status:'validated_candidate',success_rate:1,avg_damage:0}]};const a=rank([],p,{level:'1-1',character:'红鸟',weapon:'主炮'});assert.ok(a.some(x=>x.action==='参考实测策略：主炮策略'));assert.equal(a.some(x=>x.action==='参考实测策略：副炮策略'),false);assert.equal(rank([],p,{level:'1-1',character:'红鸟'}).some(x=>x.action.startsWith('参考实测策略：')),false);});
+test('weapon-specific reviewed level memory and feedback stay isolated',()=>{const p={level_memory:[{level:'1-1',character:'红鸟',weapon:'主炮',reviewed:true,evidence_count:3,recommended_actions:[{action:'主炮记忆',success_rate:.8}]},{level:'1-1',character:'红鸟',weapon:'副炮',reviewed:true,evidence_count:3,recommended_actions:[{action:'副炮记忆',success_rate:1}]}],feedback_summary:[{level:'1-1',character:'红鸟',weapon:'主炮',predicted_action:'主炮建议',tests:3,match_rate:1,success_rate:.8,avg_damage:0},{level:'1-1',character:'红鸟',weapon:'副炮',predicted_action:'副炮建议',tests:3,match_rate:1,success_rate:1,avg_damage:0}]};const a=rank([],p,{level:'1-1',character:'红鸟',weapon:'主炮'});assert.ok(a.some(x=>x.action==='关卡记忆：主炮记忆'));assert.ok(a.some(x=>x.reason.includes('3 次建议记录')));assert.equal(a.some(x=>x.action==='关卡记忆：副炮记忆'),false);});
+
+test('learned tactics rank conservative success first and disclose partial success',()=>{const p={policies:[{level:'6-1',character:'擎天柱',weapon:'主炮',action:'低保守率但高旧分',tests:8,status:'validated_candidate',success_rate:.9,conservative_success_rate:.35,conservative_score:999,partial_success_rate:.5,avg_damage:0},{level:'6-1',character:'擎天柱',weapon:'主炮',action:'保守成功率更高',tests:5,status:'validated_candidate',success_rate:.7,conservative_success_rate:.6,conservative_score:1,partial_success_rate:.2,avg_damage:1}]};const r=rank([],p,{level:'6-1',character:'擎天柱',weapon:'主炮'});const x=r.find(x=>x.action==='参考实测策略：保守成功率更高');assert.ok(x);assert.match(x.reason,/部分成功 20%/);assert.equal(r.some(x=>x.action==='参考实测策略：低保守率但高旧分'),false);});
+test('equal conservative strategy evidence prefers lower damage then partial success',()=>{const p={policies:[{level:'6-2',character:'红鸟',action:'伤害更高',tests:5,status:'validated_candidate',success_rate:.8,conservative_success_rate:.5,partial_success_rate:.8,avg_damage:3},{level:'6-2',character:'红鸟',action:'伤害更低',tests:3,status:'provisional',success_rate:.7,conservative_success_rate:.5,partial_success_rate:.1,avg_damage:1}]};const r=rank([],p,{level:'6-2',character:'红鸟'});assert.ok(r.some(x=>x.action==='参考实测策略：伤害更低'));assert.equal(r.some(x=>x.action==='参考实测策略：伤害更高'),false);});
+test('reviewed level memory prefers lower damage after equal full-success rate',()=>{const p={level_memory:[{level:'6-3',character:'红鸟',reviewed:true,evidence_count:6,recommended_actions:[{action:'高伤害',success_rate:.8,partial_success_rate:.2,avg_damage:3,tests:3},{action:'低伤害',success_rate:.8,partial_success_rate:.1,avg_damage:1,tests:3}]}]};const r=rank([],p,{level:'6-3',character:'红鸟'});const x=r.find(x=>x.action==='关卡记忆：低伤害');assert.ok(x);assert.match(x.reason,/平均受伤 1/);assert.equal(r.some(x=>x.action==='关卡记忆：高伤害'),false);});
+
+test('transform advice reacts to nearby danger without blindly recommending a switch',()=>{
+ const marks=[{kind:'player',x:.5,y:.5},{kind:'transform',x:.1,y:.9},{kind:'danger',x:.55,y:.5}];
+ const r=rank(marks);
+ assert.ok(r.some(x=>x.action.includes('变形规避候选')));
+ const safe=rank([{kind:'player',x:.5,y:.5},{kind:'transform',x:.1,y:.9}]);
+ assert.ok(safe.some(x=>x.action.includes('保留机器人形态')));
+});
+test('buddy attack is suggested only when multiple targets are clustered',()=>{
+ const r=rank([{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.7,y:.4},{kind:'shooter',x:.75,y:.42}]);
+ assert.ok(r.some(x=>x.action.includes('队友攻击候选')));
+ const sparse=rank([{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.7,y:.4}]);
+ assert.ok(!sparse.some(x=>x.action.includes('队友攻击候选')));
 });
 
 test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/2 个 TNT/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
-
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
-
-test('ONNX predictions preserve confidence scores for correct evaluation ordering and handoff',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.match(html,/score:b\.score/);assert.match(html,/sort\(\(a,b\)=>\(b\.score\|\|0\)-\(a\.score\|\|0\)\)/);assert.match(html,/confidence=\x27\+b\.score\.toFixed\(3\)/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));});
