@@ -221,3 +221,10 @@ test('model evaluation UI exposes macro F1 and class support in summaries and ra
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
+test('YOLO packer reports per-class train and validation coverage and warns about missing validation classes',()=>{
+ const html=fs.readFileSync('prepare.html','utf8');
+ for(const snippet of ["classSplit=classes.map","classesIn[i].forEach(id=>classSplit[id][split]++)","const uncovered=classSplit.filter(x=>!x.val)","Per-class image coverage","验证集缺少类别：","All classes appear in validation."])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
+});
