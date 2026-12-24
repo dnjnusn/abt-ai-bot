@@ -135,3 +135,16 @@ test('mission board tracks completion, filters completed items, and autosaves ed
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
+
+test('dataset quality check reports per-class balance and near-duplicate boxes',()=>{
+ const html=fs.readFileSync('dataset.html','utf8');
+ for(const snippet of ['classCounts=Object.fromEntries(cats.map(k=>[k,0]))','疑似重复框','类别分布：','return{all,issues,classCounts}'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline-script'}));
+});
+test('ONNX evaluation exports class-confusion pairs separately from localization errors',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['const confusion={}','const key=truth.boxes[wrong].kind+\' → \'+p.kind','confusion:Object.entries(confusion)','类别混淆：'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
