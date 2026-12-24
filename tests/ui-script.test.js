@@ -10,6 +10,15 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
 
+test('experiment page provides searchable evidence-graded local tactical knowledge base',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ for(const id of ['kbLevel','kbCharacter','kbWeapon','kbSummary','knowledgeResults'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/function renderKnowledge\(\)/);
+ assert.match(html,/较多样本候选/);
+ assert.match(html,/初步观察/);
+ const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
+});
 test('experiment page exports a self-contained tactical experiment report',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
