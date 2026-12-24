@@ -100,3 +100,17 @@ test('best batch model exports its own predictions in main-page import format',(
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
+test('best model can hand predictions to the main page through local browser storage',()=>{
+ const pre=fs.readFileSync('prelabel.html','utf8'),main=fs.readFileSync('index.html','utf8');
+ assert.match(pre,/id="sendBestToMain"/);
+ assert.match(pre,/abt-pending-best-prelabels-v1/);
+ assert.match(pre,/window\.open\('\.\/index\.html','_blank'\)/);
+ assert.match(main,/abt-pending-best-prelabels-v1/);
+ assert.match(main,/x\.file_name===imageMeta\.name&&x\.width===img\.naturalWidth&&x\.height===img\.naturalHeight/);
+ assert.match(main,/逐个人工确认/);
+ for(const [file,html] of [['prelabel.html',pre],['index.html',main]]){
+  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:file+':inline-'+i})));
+ }
+});
