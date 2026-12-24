@@ -128,3 +128,10 @@ test('ONNX predictions preserve confidence scores for correct evaluation orderin
 test('experiment review breaks AI feedback down by recommendation and actual outcomes',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.ok(html.includes('byAdvice={}'));assert.ok(html.includes('g.match/g.n'));assert.ok(html.includes('常见实际动作'));assert.ok(html.includes('一致率只表示执行一致，不代表建议有效'));const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));});
 
 test('ONNX prelabel releases screenshot object URLs on both image load outcomes',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.ok(html.includes('im.onload=()=>{URL.revokeObjectURL(url);ok()}'));assert.ok(html.includes('im.onerror=()=>{URL.revokeObjectURL(url);no(new Error'));assert.ok(!html.includes('URL.revokeObjectURL(url);return{file_name:file.name'));const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline'}));});
+
+test('mission board tracks completion, filters completed items, and autosaves edits',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","if($('hideDone').checked&&x.done)return","addEventListener('input',()=>{sync();localStorage.setItem(KEY,JSON.stringify(state))})"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
+});
