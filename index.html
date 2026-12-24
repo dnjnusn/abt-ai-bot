@@ -198,13 +198,16 @@ function scanCandidates(){
   }
  }
  found.sort((a,b)=>b.pixels-a.pixels);candidates=[];
+ const cells=Array.from({length:100},()=>[]),seen=new Set;
+ const cellRange=b=>[Math.floor(b.x*10),Math.floor(b.y*10),Math.min(9,Math.floor((b.x+b.w)*10)),Math.min(9,Math.floor((b.y+b.h)*10))];
  for(const b of found){
-  const overlap=candidates.some(a=>{
-   const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x));
-   const iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
-   return ix*iy/Math.min(a.w*a.h,b.w*b.h)>.5;
-  });
-  if(!overlap)candidates.push(b);
+  const [x0,y0,x1,y1]=cellRange(b);seen.clear();let overlap=false;
+  for(let y=y0;y<=y1&&!overlap;y++)for(let x=x0;x<=x1&&!overlap;x++)for(const a of cells[y*10+x])if(!seen.has(a)){
+   seen.add(a);const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+   if(ix*iy/Math.min(a.w*a.h,b.w*b.h)>.5){overlap=true;break}
+  }
+  if(overlap)continue;candidates.push(b);
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)cells[y*10+x].push(b);
   if(candidates.length>=24)break;
  }
  render();
