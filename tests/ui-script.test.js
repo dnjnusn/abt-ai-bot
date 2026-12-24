@@ -302,3 +302,22 @@ test('experiment policy export aggregates failure and recommendation feedback in
 
 test('ONNX evaluation aggregates per-class metrics through a keyed index',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.match(html,/rowByKind=new Map\(\)/);assert.match(html,/rowByKind\.get\(kind\)/);assert.doesNotMatch(html,/rows\.find\(x=>x\.kind===kind\)/);});
 test('experiment calibration grouping validates and aggregates in one pass',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.match(html,/samples\.forEach\(x=>\{if\(!x\|\|typeof x\.character/);assert.doesNotMatch(html,/samples\.filter\(x=>x&&typeof x\.character/);});
+
+test('vision lab finds nearest enemy and resource without sorting full lists',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/enemies\.reduce\(\(best,e,i\)=>/);
+ assert.match(html,/resources\.reduce\(\(best,r\)=>/);
+ assert.doesNotMatch(html,/enemies\.map\(\(e,i\)=>\(\{e,i,d:dist\(player,e\)\}\)\)\.sort/);
+});
+test('mission progress count is accumulated during task rendering',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ assert.match(html,/hasPrevious=false,done=0/);
+ assert.match(html,/done\+=!!x\.done/);
+ assert.doesNotMatch(html,/items\.reduce\(\(n,x\)=>n\+!!x\.done,0\)/);
+});
+test('prelabel per-image evaluation only initializes classes present in that image',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ assert.match(html,/imageClasses=new Set\(\)/);
+ assert.match(html,/imageClasses\.forEach\(kind=>counts\.set/);
+ assert.doesNotMatch(html,/classes=new Set\(\)/);
+});
