@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'decision-engine.js'
+      - 'index.html'
+      - 'experiment.html'
       - 'tests/**'
       - '.github/workflows/abt-tests.yml'
   pull_request:
