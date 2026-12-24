@@ -17,7 +17,7 @@ test('ONNX prelabel page runs a bounded sequential batch across multiple models'
 });
 test('ONNX batch evaluation automatically selects and exports the best successful model',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="downloadBestModel"','id="bestModelStatus"','let bestModelFile=null','bestScore=-1','if(results.length&&report.overall.f1>bestScore)','a.download=bestModelFile.name',"URL.createObjectURL(bestModelFile)","$('downloadBestModel').disabled=!bestModelFile"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="downloadBestModel"','id="bestModelStatus"','let bestModelFile=null','bestScore=-1','if(results.length&&report.overall.f1>bestScore)',"download(bestModelFile.name,bestModelFile)","function download(name,data,type='application/json')","$('downloadBestModel').disabled=!bestModelFile"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
