@@ -131,7 +131,7 @@ test('ONNX prelabel releases screenshot object URLs on both image load outcomes'
 
 test('mission board tracks completion, filters completed items, and autosaves edits',()=>{
  const html=fs.readFileSync('mission.html','utf8');
- for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","if($('hideDone').checked&&x.done)return","addEventListener('input',()=>{sync();localStorage.setItem(KEY,JSON.stringify(state))})"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","if($('hideDone').checked&&x.done)return","addEventListener('input',scheduleSave)"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
@@ -172,7 +172,7 @@ test('ONNX evaluation sweeps confidence thresholds against fixed human labels (r
 
 test('mission review captures structured failure causes for strategy analysis',()=>{
  const html=fs.readFileSync('mission.html','utf8');
- for(const snippet of ['id="failure"','瞄准偏差','弹道估计偏差','TNT 连锁判断错误',"state.failure=safe($('failure').value,120)","failure:state.failure","$('failure').addEventListener('change'"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="failure"','瞄准偏差','弹道估计偏差','TNT 连锁判断错误',"state.failure=safe($('failure').value,120)","failure:state.failure","for(const id of ['actualAction','result','failure'])$(id).addEventListener('change',persist)"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
