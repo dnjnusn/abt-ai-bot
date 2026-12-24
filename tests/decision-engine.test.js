@@ -43,3 +43,17 @@ test('weapon-specific reviewed level memory and feedback stay isolated',()=>{con
 test('learned tactics rank conservative success first and disclose partial success',()=>{const p={policies:[{level:'6-1',character:'擎天柱',weapon:'主炮',action:'低保守率但高旧分',tests:8,status:'validated_candidate',success_rate:.9,conservative_success_rate:.35,conservative_score:999,partial_success_rate:.5,avg_damage:0},{level:'6-1',character:'擎天柱',weapon:'主炮',action:'保守成功率更高',tests:5,status:'validated_candidate',success_rate:.7,conservative_success_rate:.6,conservative_score:1,partial_success_rate:.2,avg_damage:1}]};const r=rank([],p,{level:'6-1',character:'擎天柱',weapon:'主炮'});const x=r.find(x=>x.action==='参考实测策略：保守成功率更高');assert.ok(x);assert.match(x.reason,/部分成功 20%/);assert.equal(r.some(x=>x.action==='参考实测策略：低保守率但高旧分'),false);});
 test('equal conservative strategy evidence prefers lower damage then partial success',()=>{const p={policies:[{level:'6-2',character:'红鸟',action:'伤害更高',tests:5,status:'validated_candidate',success_rate:.8,conservative_success_rate:.5,partial_success_rate:.8,avg_damage:3},{level:'6-2',character:'红鸟',action:'伤害更低',tests:3,status:'provisional',success_rate:.7,conservative_success_rate:.5,partial_success_rate:.1,avg_damage:1}]};const r=rank([],p,{level:'6-2',character:'红鸟'});assert.ok(r.some(x=>x.action==='参考实测策略：伤害更低'));assert.equal(r.some(x=>x.action==='参考实测策略：伤害更高'),false);});
 test('reviewed level memory prefers lower damage after equal full-success rate',()=>{const p={level_memory:[{level:'6-3',character:'红鸟',reviewed:true,evidence_count:6,recommended_actions:[{action:'高伤害',success_rate:.8,partial_success_rate:.2,avg_damage:3,tests:3},{action:'低伤害',success_rate:.8,partial_success_rate:.1,avg_damage:1,tests:3}]}]};const r=rank([],p,{level:'6-3',character:'红鸟'});const x=r.find(x=>x.action==='关卡记忆：低伤害');assert.ok(x);assert.match(x.reason,/平均受伤 1/);assert.equal(r.some(x=>x.action==='关卡记忆：高伤害'),false);});
+
+test('transform advice reacts to nearby danger without blindly recommending a switch',()=>{
+ const marks=[{kind:'player',x:.5,y:.5},{kind:'transform',x:.1,y:.9},{kind:'danger',x:.55,y:.5}];
+ const r=rank(marks);
+ assert.ok(r.some(x=>x.action.includes('变形规避候选')));
+ const safe=rank([{kind:'player',x:.5,y:.5},{kind:'transform',x:.1,y:.9}]);
+ assert.ok(safe.some(x=>x.action.includes('保留机器人形态')));
+});
+test('buddy attack is suggested only when multiple targets are clustered',()=>{
+ const r=rank([{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.7,y:.4},{kind:'shooter',x:.75,y:.42}]);
+ assert.ok(r.some(x=>x.action.includes('队友攻击候选')));
+ const sparse=rank([{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.7,y:.4}]);
+ assert.ok(!sparse.some(x=>x.action.includes('队友攻击候选')));
+});
