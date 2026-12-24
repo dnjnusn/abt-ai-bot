@@ -3,7 +3,7 @@ on:
   push:
     paths:
       - 'dataset/**'
-      - 'scripts/convert_yolo.py'
+      - 'scripts/convert_yolo.py'\n      - 'scripts/audit_visual_sources.py'\n      - 'tests/test_visual_sources.py'\n      - 'dataset/visual-sources.json'
       - 'tests/test_convert_yolo.py'
       - '.github/workflows/abt-dataset.yml'
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check whether a dataset was supplied
+      - name: Run dataset and visual-source safety tests\n        run: python -m unittest tests.test_visual_sources -v\n      - name: Audit visual source licenses and ABT relevance\n        run: python scripts/audit_visual_sources.py\n      - name: Upload visual source audit\n        uses: actions/upload-artifact@v4\n        with:\n          name: abt-visual-source-audit\n          path: dataset/visual-source-audit.json\n      - name: Check whether a dataset was supplied
         id: input
         run: |
           if [ -f dataset/abt-object-dataset.json ]; then
