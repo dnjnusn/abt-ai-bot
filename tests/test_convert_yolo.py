@@ -44,6 +44,20 @@ class ConvertYoloTests(unittest.TestCase):
                 "1 0.500000 0.500000 0.200000 0.300000",
             )
 
+    def test_native_yolo_center_box_outside_image_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "class_names": ["enemy"],
+                "images": [{"file_name": "shot.png", "width": 100, "height": 100}],
+                "labels_by_image": {"shot.png": "0 0.1 0.5 0.4 0.2"}
+            })
+            with self.assertRaises(ValueError):
+                convert(source, root)
+            report = json.loads((root / "validation-report.json").read_text())
+            self.assertFalse(report["valid"])
+            self.assertEqual(len(report["invalid_annotations"]), 1)
+
     def test_invalid_box_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
