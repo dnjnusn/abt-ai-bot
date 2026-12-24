@@ -28,6 +28,7 @@
 - [ONNX 自动预标注](https://dnjnusn.github.io/abt-ai-bot/prelabel.html)
 - [视频本地抽帧](https://dnjnusn.github.io/abt-ai-bot/video-frame.html)
 - [实战验证与失败记录](https://dnjnusn.github.io/abt-ai-bot/experiment.html)
+- [自动素材情报中心](https://dnjnusn.github.io/abt-ai-bot/research.html)
 
 ## 项目目录
 
@@ -40,6 +41,7 @@ abt-ai-bot/
 ├── prepare.html                   # 本地数据集校验、train/val拆分与ZIP打包
 ├── prelabel.html                  # ONNX Runtime Web 本地自动预标注
 ├── video-frame.html               # 本地视频抽帧
+├── research.html                   # 自动素材情报中心
 ├── abt_train_colab.ipynb           # 免费优先 YOLO 训练 Notebook
 ├── scripts/
 │   ├── collect_official_sources.py # 收集 Rovio 官方公开帮助资料
