@@ -211,13 +211,13 @@ function scanCandidates(){
  $('status').textContent='扫描完成：找到 '+candidates.length+' 个候选区域。候选清单已显示在扫描按钮下方；选择目标类别后，可直接点每行“标记为…”，不必在图片上找小框。';
 }
 function analyzeScene(){
- const byKind={};let player;
- marks.forEach(m=>{(byKind[m.kind]||(byKind[m.kind]=[])).push(m);if(m.kind==='player'&&!player)player=m});
+ const byKind={},enemies=[];let player;
+ marks.forEach(m=>{(byKind[m.kind]||(byKind[m.kind]=[])).push(m);if(m.kind==='player'&&!player)player=m;if(m.kind==='enemy'||m.kind==='shooter')enemies.push(m)});
  const out=$('analysis');
  if(!player){out.textContent='请先标记玩家角色。';return}
  const aspectRatio=image?image.naturalWidth/image.naturalHeight:1;
  const dist=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
- let nearest=null,resource=null,enemyIndex=0;marks.forEach(m=>{if(m.kind==='enemy'||m.kind==='shooter'){const d=dist(player,m);if(!nearest||d<nearest.d)nearest={e:m,i:enemyIndex,d};enemyIndex++}else if(m.kind==='resource'){const d=dist(player,m);if(!resource||d<resource.d)resource={r:m,d}}});const tnt=byKind.tnt||[],glass=byKind.glass||[],wood=byKind.wood||[],stone=byKind.stone||[],danger=byKind.danger||[],shots=byKind.projectile||[];
+ const nearest=enemies.reduce((best,e,i)=>{const d=dist(player,e);return !best||d<best.d?{e,i,d}:best},null),tnt=byKind.tnt||[],glass=byKind.glass||[],wood=byKind.wood||[],stone=byKind.stone||[],danger=byKind.danger||[],shots=byKind.projectile||[],resource=(byKind.resource||[]).reduce((best,r)=>{const d=dist(player,r);return !best||d<best.d?{r,d}:best},null);
  out.innerHTML='';
  const lines=['角色自动向右移动：无需规划左右移动，只需判断射击与变形时机。'];
  if(nearest){const dx=nearest.e.x-player.x,dy=nearest.e.y-player.y,angle=(Math.atan2(-dy,dx*aspectRatio)*180/Math.PI+360)%360;lines.push('最近敌人：标记目标 #'+(nearest.i+1)+'，归一化距离 '+nearest.d.toFixed(3)+'，画面方向角 '+angle.toFixed(1)+'°（右 0°、上 90°）。');}
