@@ -341,3 +341,17 @@ test('experiment aggregates AI feedback during the primary records pass',()=>{
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));
 });
+
+test('aim target selection is linear and does not sort target arrays',()=>{
+ const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
+ assert.match(block,/marks\.reduce\(\(best,m\)=>/);assert.doesNotMatch(block,/targets\.sort/);
+});
+test('decision feedback metrics share one aggregation pass',()=>{
+ const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(feedback.length)'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
+ assert.match(block,/let total=0,matches=0,success=0,partial=0,damage=0/);assert.doesNotMatch(block,/feedback\.reduce/);
+});
+test('experiment level memory groups use indexed context lookup',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ assert.match(html,/memoryByContext=new Map\(\)/);assert.match(html,/memoryByContext\.get\(key\)/);
+ assert.doesNotMatch(html,/acc\.find\(x=>x\.level===g\.level/);
+});
