@@ -97,6 +97,14 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("partial_success_rate", source)
         self.assertIn("部分成功 '+feedback.partial", source)
 
+    def test_experiment_quality_gates_exclude_incomplete_and_indeterminate_trials(self):
+        source = (ROOT / "experiment.html").read_text(encoding="utf-8")
+        self.assertIn("关卡、角色和实际动作必须填写", source)
+        self.assertIn("生命损失必须是0到5的整数", source)
+        self.assertIn("Number.isInteger(Number(r.damage??0))", source)
+        self.assertIn("r.result!=='无法判断'", source)
+        self.assertIn("window.__abtSaving", source)
+
     def test_field_test_backup_and_restore_are_available(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
         self.assertIn("backupKey", source)
