@@ -299,3 +299,6 @@ test('experiment policy export aggregates failure and recommendation feedback in
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
+
+test('ONNX evaluation aggregates per-class metrics through a keyed index',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.match(html,/rowByKind=new Map\(\)/);assert.match(html,/rowByKind\.get\(kind\)/);assert.doesNotMatch(html,/rows\.find\(x=>x\.kind===kind\)/);});
+test('experiment calibration grouping validates and aggregates in one pass',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.match(html,/samples\.forEach\(x=>\{if\(!x\|\|typeof x\.character/);assert.doesNotMatch(html,/samples\.filter\(x=>x&&typeof x\.character/);});
