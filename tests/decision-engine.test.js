@@ -30,4 +30,6 @@ test('ignores offensive targets behind the automatically advancing player',()=>{
 test('keeps rear urgent hazards visible for safety',()=>{const r=rank([{kind:'player',x:.6,y:.5},{kind:'projectile',x:.4,y:.5}]);assert.ok(r.some(x=>x.action==='拦截或躲避来袭弹体'));});
 
 test('aspect ratio corrects tactical distance for wide screenshots',()=>{const marks=[{kind:'player',x:.2,y:.5},{kind:'danger',x:.3,y:.5}];const square=rank(marks,null,{aspectRatio:1});const wide=rank(marks,null,{aspectRatio:2});assert.ok(wide[0].reason.includes('距离 0.20'));assert.ok(square[0].reason.includes('距离 0.10'));});
-\ntest('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});\ntest('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});\n
+
+test('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});
+test('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});
