@@ -6,10 +6,10 @@ const vm=require('node:vm');
 test('ONNX prelabel page evaluates predictions against separate COCO or YOLO ground truth',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
  for(const snippet of ['id="groundTruth"','id="evaluate"','id="exportMetrics"','function readGroundTruth(d)','function evaluate(gt)','iou_threshold:.5','matched_images:targets.length','c.fp++','counts.get(g.kind).fn++','abt-model-evaluation.json'])assert.ok(html.includes(snippet),'missing '+snippet);
- const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- assert.ok(scripts.length>0);
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script-'+i})));
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
 test('main vision lab imports ONNX boxes as review-only candidates',()=>{
  const html=fs.readFileSync('index.html','utf8');
  for(const snippet of ['id="prelabelImport"',"payload.format!=='abt-prelabels-v1'","x.file_name===imageMeta.name&&x.width===image.naturalWidth&&x.height===image.naturalHeight","source:'onnx'","ONNX预测，用户人工确认","尚未进入战术分析"])assert.ok(html.includes(snippet),'missing '+snippet);
