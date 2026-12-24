@@ -26,7 +26,7 @@ class AssetParser(HTMLParser):
 class StaticSiteIntegrityTests(unittest.TestCase):
     def test_main_page_has_no_literal_newline_escape(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertNotIn("\\\\n", source)
+        self.assertNotIn("\\n", source)
 
     def test_expected_pages_exist(self):
         for page in PAGES:
