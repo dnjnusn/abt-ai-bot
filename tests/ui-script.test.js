@@ -279,7 +279,7 @@ test('decision engine validates and indexes marks in one pass',()=>{
  const source=fs.readFileSync('decision-engine.js','utf8');
  assert.match(source,/const marks=\[\],byKind=new Map\(\)/);
  assert.match(source,/\(Array\.isArray\(input\)\?input:\[\]\)\.forEach\(m=>\{/);
- assert.match(source,/targets=\[\],hostiles=\[\],tnts=\[\]/);
+ assert.match(source,/targets=\[\],hostiles=\[\],tnts=\[\]/);assert.match(source,/distanceCache=new WeakMap\(\)/);assert.match(source,/distanceCache\.get\(m\)/);
  assert.doesNotMatch(source,/const marks=\(Array\.isArray\(input\)\?input:\[\]\)\.filter/);
  assert.doesNotMatch(source,/\['enemy','shooter','structure','wood','glass'\]\.flatMap\(of\)/);
 });
@@ -378,10 +378,11 @@ test('experiment newest-first logs avoid allocating a reversed copy',()=>{
 
 
 test('prelabel NMS rejects non-overlapping boxes before IoU calculation',()=>{const html=fs.readFileSync('prelabel.html','utf8');const nms=html.slice(html.indexOf('function nms('),html.indexOf('async function predict'));assert.match(nms,/x\.x<b\.x\+b\.w&&x\.x\+x\.w>b\.x&&x\.y<b\.y\+b\.h&&x\.y\+x\.h>b\.y&&iou\(x,b\)>limit/);});
-test('experiment recommendation scans records once without allocating matched rows',()=>{const html=fs.readFileSync('experiment.html','utf8'),start=html.indexOf("$('recommend').onclick"),end=html.indexOf("$('save').onclick",start),block=html.slice(start,end);assert.match(block,/let matched=0;const actions=\{\};rows\.forEach/);assert.doesNotMatch(block,/rows\.filter/);assert.doesNotMatch(block,/matched\.length/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
+test('experiment recommendation scans records once without allocating matched rows',()=>{const html=fs.readFileSync('experiment.html','utf8'),start=html.indexOf("$('recommend').onclick"),end=html.indexOf("$('save').onclick",start),block=html.slice(start,end);assert.match(block,/let matched=0;const actions=\{\};Object\.entries\(contexts\)\.forEach/);assert.match(block,/g\.causes\|\|\{\}/);assert.doesNotMatch(block,/rows\.forEach/);assert.doesNotMatch(block,/rows\.filter/);assert.doesNotMatch(block,/matched\.length/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
 
 
-test('prelabel NMS partitions classes and spatially indexes dense candidates',()=>{const html=fs.readFileSync('prelabel.html','utf8'),nms=html.slice(html.indexOf('function nms('),html.indexOf('async function predict'));assert.match(nms,/groups=new Map\(\)/);assert.match(nms,/groups\.get\(b\.kind\)/);assert.match(nms,/cell=\.05,side=21/);assert.match(nms,/g\.boxes\.length===64/);assert.match(nms,/new Set/);});
+test('experiment recommendation reuses draw aggregates and failure causes',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.match(html,/a\.causes\|\|\(a\.causes=\{\}\)/);assert.match(html,/Object\.entries\(contexts\)\.forEach/);assert.doesNotMatch(html,/\$\('recommend'\)\.onclick=\(\)=>\{[\s\S]*?rows\.forEach/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));});
+test('prelabel NMS partitions classes and spatially indexes dense candidates',()=>{const html=fs.readFileSync('prelabel.html','utf8'),nms=html.slice(html.indexOf('function nms('),html.indexOf('async function predict'));assert.match(nms,/groups=new Map\(\)/);assert.match(nms,/groups\.get\(b\.kind\)/);assert.match(nms,/cell=\.05,side=21/);assert.match(nms,/g\.boxes\.length===64/);assert.match(nms,/seen=new Set/);assert.match(nms,/seen\.clear\(\)/);assert.doesNotMatch(nms,/const seen=new Set/);});
 test('scene analysis avoids duplicate enemy and resource arrays',()=>{const html=fs.readFileSync('index.html','utf8'),start=html.indexOf('function analyzeScene()'),end=html.indexOf("file.addEventListener",start),block=html.slice(start,end);assert.match(block,/enemies=\[\]/);assert.doesNotMatch(block,/resources=\[\]/);assert.match(block,/byKind\.resource\|\|\[\]/);});
 
 
