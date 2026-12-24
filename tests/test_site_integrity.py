@@ -53,3 +53,14 @@ if __name__ == "__main__":
         self.assertIn("feedback_summary", source)
         self.assertIn("AI反馈审计", source)
         self.assertIn("必须是数组", source)
+
+    def test_field_test_backup_and_restore_are_available(self):
+        source = (ROOT / "experiment.html").read_text(encoding="utf-8")
+        self.assertIn("backupKey", source)
+        self.assertIn("导入前已自动备份", source)
+        self.assertIn("恢复上次自动备份", source)
+        self.assertIn("单次最多导入10000条记录", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
