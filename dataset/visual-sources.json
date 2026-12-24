@@ -1,0 +1,41 @@
+{
+  "project": "ABT AI Bot",
+  "schema_version": 1,
+  "assets": [],
+  "notes": [
+    "Only assets individually verified as Angry Birds Transformers may be used for ABT visual training.",
+    "General Angry Birds, Transformers character art, gameplay from other games, and unlabeled screenshots are not ABT detection ground truth.",
+    "Every asset requires an HTTPS source URL, direct asset URL, exact-game confirmation, verified license, attribution, and SHA-256.",
+    "Current verified ABT training asset count is zero. Public references are not silently copied into the training set."
+  ],
+  "research_references": [
+    {
+      "title": "Gameplay Images dataset",
+      "url": "https://huggingface.co/datasets/Bingsu/Gameplay_Images",
+      "license_reported": "CC-BY-4.0",
+      "scope": "10 other games; does not include Angry Birds Transformers",
+      "decision": "reference_only_not_abt_training_data"
+    },
+    {
+      "title": "Open Images dataset",
+      "url": "https://github.com/openimages/dataset",
+      "license_reported": "Per-image license metadata; each image must be checked individually",
+      "scope": "General objects, not ABT gameplay",
+      "decision": "possible_generic_pretraining_only_after_individual_license_review"
+    },
+    {
+      "title": "Angry Birds gameplay screenshot",
+      "url": "https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png",
+      "license_reported": "CC-BY-3.0",
+      "scope": "Original Angry Birds, not Angry Birds Transformers",
+      "decision": "reference_only_not_abt_training_data"
+    },
+    {
+      "title": "Angry Birds Transformers game image listing",
+      "url": "https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers",
+      "license_reported": "Not established by listing",
+      "scope": "Exact game screenshots listed; asset-level reuse license not established",
+      "decision": "do_not_download_or_train_until_license_verified"
+    }
+  ]
+}
