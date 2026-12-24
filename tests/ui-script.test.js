@@ -200,3 +200,10 @@ test('experiment failure options are unique',()=>{
 });
 
 test('experiment analytics shows cause share across failed and partial runs',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.ok(html.includes('failureTotal=Object.values(failures).reduce'));assert.ok(html.includes("Math.round(n/failureTotal*100)"));const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
+
+test('ONNX evaluation reports macro F1 and per-class support to expose class imbalance',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ["support:c.tp+c.fn","predictions:c.tp+c.fp","macro:{precision:macro('precision'),recall:macro('recall'),f1:macro('f1'),supported_classes:supported.length}","macro_f1:report.macro.f1","b.macro_f1-a.macro_f1","宏 F1"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
