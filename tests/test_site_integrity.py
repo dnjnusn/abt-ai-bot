@@ -91,6 +91,12 @@ class StaticSiteIntegrityTests(unittest.TestCase):
             workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
             self.assertIn("permissions:\n  contents: read", workflow)
 
+    def test_experiment_metrics_distinguish_full_and_partial_success(self):
+        source = (ROOT / "experiment.html").read_text(encoding="utf-8")
+        self.assertIn("完全成功率", source)
+        self.assertIn("partial_success_rate", source)
+        self.assertIn("部分成功 '+feedback.partial", source)
+
     def test_field_test_backup_and_restore_are_available(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
         self.assertIn("backupKey", source)
