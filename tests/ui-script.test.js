@@ -90,3 +90,13 @@ test('weapon calibration UI exposes portable backup controls',()=>{
  assert.match(html,/abt-aim-calibration-v1/);
  assert.match(html,/summarizeCalibration/);
 });
+
+test('best batch model exports its own predictions in main-page import format',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ assert.match(html,/id="downloadBestPrelabels"/);
+ assert.match(html,/bestModelResults=results\.map/);
+ assert.match(html,/format:'abt-prelabels-v1'/);
+ assert.match(html,/abt-best-model-prelabels\.json/);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
