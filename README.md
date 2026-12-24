@@ -29,13 +29,14 @@
 - [视频本地抽帧](https://dnjnusn.github.io/abt-ai-bot/video-frame.html)
 - [实战验证与失败记录](https://dnjnusn.github.io/abt-ai-bot/experiment.html)
 - [自动素材情报中心](https://dnjnusn.github.io/abt-ai-bot/research.html)
+- [角色武器配置模板](https://github.com/dnjnusn/abt-ai-bot/blob/main/docs/character-profiles.template.json)
 
 ## 项目目录
 
 ```text
 abt-ai-bot/
 ├── index.html                    # P0：截图标注与战术分析主界面
-├── decision-engine.js             # 规则决策、实测策略与重复失败预警
+├── decision-engine.js             # 规则决策、知识索引、角色武器实测配置与失败预警
 ├── experiment.html                # 实战记录、策略导出、失败原因汇总
 ├── dataset.html                   # 截图框选、COCO/YOLO标注导出
 ├── prepare.html                   # 本地数据集校验、train/val拆分与ZIP打包
@@ -82,6 +83,7 @@ GitHub Actions 会在相关代码变更时自动运行测试。查看 [Actions](
 - 重复建议去重
 - 实测策略严格匹配关卡与角色
 - 重复失败原因达到阈值时预警
+- 角色武器配置必须精确匹配角色、标记 verified=true 且至少3条实战证据
 - 单次失败不触发失败预警
 
 **最近已确认：** Python 模块和静态站点测试 [51369636392](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636392) 成功（18 项）；决策引擎测试 [51369636223](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369636223) 成功；数据校验工作流 [51369637136](https://github.com/dnjnusn/abt-ai-bot/actions/runs/51369637136) 成功（本次未提供真实数据集，因此安全跳过转换）。Pages 部署以 [Pages workflow](https://github.com/dnjnusn/abt-ai-bot/actions/workflows/pages/pages-build-deployment) 为准。测试通过不等于真实游戏识别或自动操作已通过验收。
