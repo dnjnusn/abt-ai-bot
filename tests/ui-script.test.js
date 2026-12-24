@@ -162,3 +162,10 @@ test('YOLO packer retains valid background-only images in train/validation split
  const source=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n');
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
 });
+
+test('ONNX evaluation sweeps confidence thresholds against fixed human labels',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['id="thresholdSweep"','function evaluate(gt,confidenceThreshold=0)','source.boxes.filter(b=>(Number(b.score)||0)>=confidenceThreshold)','suggested_confidence_threshold=best.threshold','当前标注集上的阈值选择'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
