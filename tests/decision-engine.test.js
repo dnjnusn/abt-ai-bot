@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {rank,solveBallisticAngles}=require('../decision-engine');
+const {rank,solveBallisticAngles,summarizeCalibration}=require('../decision-engine');
 test('empty and malformed marks are safe',()=>{assert.deepEqual(rank(),[]);assert.deepEqual(rank([{kind:'enemy',x:NaN,y:0},{kind:'enemy',x:2,y:0}]),[])});
 test('urgent danger outranks attack opportunities',()=>{const r=rank([{kind:'player',x:.5,y:.5},{kind:'danger',x:.55,y:.5},{kind:'enemy',x:.8,y:.5}]);assert.equal(r[0].action,'紧急规避：危险接近角色')});
 test('TNT proximity creates chain candidate',()=>{const r=rank([{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.55,y:.5}]);assert.ok(r.some(x=>x.action.includes('TNT（连锁收益候选）')))});
@@ -33,3 +33,4 @@ test('aspect ratio corrects tactical distance for wide screenshots',()=>{const m
 
 test('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});
 test('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});
+\ntest('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,speed:10,gravity:5});});\ntest('calibration rejects invalid samples and mismatched weapons',()=>{assert.equal(summarizeCalibration([{character:'A',weapon:'X',speed:0,gravity:2},{character:'A',weapon:'Y',speed:2,gravity:2},{character:'A',weapon:'X',speed:2,gravity:2}],{character:'A',weapon:'X'}),null);});\n
