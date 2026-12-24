@@ -35,7 +35,7 @@ test('main vision lab imports ONNX boxes as review-only candidates',()=>{
 
 test('index.html inline JavaScript parses without syntax errors',()=>{
  const html=fs.readFileSync('index.html','utf8');
-for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
+  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
  assert.ok(scripts.length>0,'expected at least one inline script');
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
@@ -47,7 +47,7 @@ test('experiment page recommends only exact-match tactics with minimum evidence 
  assert.match(html,/a\.n>=3/);
  assert.match(html,/历史失败\/部分成功占比/);
  assert.match(html,/没有找到完全匹配的实战记录/);
- for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
+  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
 });
 test('experiment page provides searchable evidence-graded local tactical knowledge base',()=>{
@@ -165,7 +165,7 @@ test('YOLO packer retains valid background-only images in train/validation split
 
 test('ONNX evaluation sweeps confidence thresholds against fixed human labels (regression)',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['id="thresholdSweep"','function evaluate(gt,confidenceThreshold=0)','source.boxes.filter(b=>(Number(b.score)||0)>=confidenceThreshold)','suggested_confidence_threshold=best.threshold','当前标注集上的阈值选择'])assert.ok(html.includes(snippet),'missing '+snippet);
+  for(const snippet of ['id="thresholdSweep"','function evaluate(gt,confidenceThreshold=0)',"source.boxes.filter(b=>(Number(b.score)||0)>=(typeof confidenceThreshold==='number'?confidenceThreshold:(confidenceThreshold[b.kind]??0)))",'class_threshold_sweep=classRows','suggested_confidence_threshold=best.threshold','当前标注集上的阈值选择'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
