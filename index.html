@@ -243,8 +243,10 @@ $('export').onclick=()=>{
  a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
 };
 window.addEventListener('resize',()=>{if(image)draw()});
-loadLearningLibrary();\nfetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
+loadLearningLibrary();
+fetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
 })();
 </script>
-<script src="./decision-engine.js"></script>\n</body>
+<script src="./decision-engine.js"></script>
+</body>
 </html>
