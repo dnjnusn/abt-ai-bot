@@ -28,7 +28,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <div style="margin-top:14px"><input id="file" type="file" accept="image/*"></div>
 </section>
 <section class="panel">
-<strong>② 标记画面目标</strong>
+<strong>② 标记画面目标</strong><p class="hint">实战示例：<a href="./examples/public-gameplay-annotated.json" target="_blank" rel="noopener">下载已标注的公开截图示例 JSON</a>（512×512；需先打开对应 <a href="https://www.techtudo.com.br/review/angry-birds-transformers.ghtml" target="_blank" rel="noopener">原始截图来源</a> 并导入图片，再导入 JSON）。该示例仅用于演示标注流程，版权许可未核实，不可直接作为训练素材。</p>
 <p>选择类别，然后在截图上点按目标中心。每次点按会记录归一化坐标，方便后续适配不同屏幕尺寸。</p>
 <div class="controls" style="margin:14px 0">
 <div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌方猪 / Eggbot</option><option value="player">玩家角色</option><option value="structure">建筑 / 支撑结构</option><option value="tnt">TNT 炸药箱</option><option value="glass">玻璃结构</option><option value="wood">木结构</option><option value="stone">石结构</option><option value="danger">坠落巨石 / 路面危险</option><option value="shooter">敌方射手</option><option value="projectile">敌方来袭弹体</option><option value="resource">金币 / 能量资源</option><option value="transform">变形按钮</option><option value="buddy">队友攻击按钮</option><option value="other">其他</option></select></div>
