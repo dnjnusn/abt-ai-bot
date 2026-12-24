@@ -22,13 +22,13 @@ const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 const safe=(v,max=300)=>String(v??'').slice(0,max);
 function render(){
  for(const k of ['level','character','weapon','objective','notes'])$(k).value=state[k]||'';
- const items=state.items,action=$('actualAction'),previous=state.actualAction||'',tasks=$('tasks');let hasPrevious=false,done=0;
+ const items=state.items,action=$('actualAction'),previous=state.actualAction||'',tasks=$('tasks'),hideDone=$('hideDone').checked,options=document.createDocumentFragment(),cards=document.createDocumentFragment();let hasPrevious=false,done=0;
  action.replaceChildren(new Option('选择实际执行动作',''));tasks.replaceChildren();
  items.forEach((x,i)=>{
-  action.add(new Option(x.action,x.action));hasPrevious||=x.action===previous;done+=!!x.done;
-  if($('hideDone').checked&&x.done)return;
-  const box=document.createElement('div');box.className='task';const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!!x.done;check.onchange=()=>{state.items[i].done=check.checked;save()};const body=document.createElement('div'),title=document.createElement('b');title.textContent=x.action;const detail=document.createElement('p');detail.textContent=(x.reason||'人工添加')+(x.confidence?'｜'+x.confidence:'');body.append(title,detail);label.append(check,body);box.append(label);tasks.append(box)
- });
+  options.append(new Option(x.action,x.action));hasPrevious||=x.action===previous;done+=!!x.done;
+  if(hideDone&&x.done)return;
+  const box=document.createElement('div');box.className='task';const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=!!x.done;check.onchange=()=>{state.items[i].done=check.checked;save()};const body=document.createElement('div'),title=document.createElement('b');title.textContent=x.action;const detail=document.createElement('p');detail.textContent=(x.reason||'人工添加')+(x.confidence?'｜'+x.confidence:'');body.append(title,detail);label.append(check,body);box.append(label);cards.append(box)
+ });action.append(options);tasks.append(cards);
  action.value=hasPrevious?previous:'';$('result').value=state.result==='未记录'?'成功':state.result;$('failure').value=state.failure||'';$('damage').value=state.damage??0;$('review').value=state.review||'';
  const total=items.length;$('progressText').textContent='完成 '+done+' / '+total+'（'+(total?Math.round(done/total*100):0)+'%）';$('progressBar').value=total?done/total:0;
  if(!total)tasks.textContent='尚无任务。导入战术决策或建立任务清单。';
