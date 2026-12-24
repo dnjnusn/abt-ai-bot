@@ -134,7 +134,7 @@ test('ONNX prelabel releases screenshot object URLs on both image load outcomes'
 
 test('mission board tracks completion, filters completed items, and autosaves edits',()=>{
  const html=fs.readFileSync('mission.html','utf8');
- for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","if($('hideDone').checked&&x.done)return","addEventListener('input',scheduleSave)"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","hideDone=$('hideDone').checked","if(hideDone&&x.done)return","addEventListener('input',scheduleSave)"])assert.ok(html.includes(snippet),'missing '+snippet);
  const render=html.match(/function render\(\)\{[\s\S]*?\n\}/)?.[0]||'';
  assert.equal((render.match(/items\.forEach/g)||[]).length,1,'mission dropdown and task list should share one item pass');
  const source=html.split('<script>')[1].split('</script>')[0];
