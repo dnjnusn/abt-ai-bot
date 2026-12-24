@@ -10,6 +10,15 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
 
+test('experiment page links weapon calibration with field results',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ assert.ok(scripts.length>0,'expected experiment inline script');
+ scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
+ for(const id of ['weapon','calibrationStats','save','policy'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/abt-aim-calibration-v1/);
+ assert.match(html,/r\.weapon===g\.weapon/);
+});
 test('weapon calibration UI exposes portable backup controls',()=>{
  const html=fs.readFileSync('index.html','utf8');
  for(const id of ['saveAimCalibration','exportAimCalibration','importAimCalibration','aimCalibrationFile','calculateAim'])assert.match(html,new RegExp('id="'+id+'"'));
