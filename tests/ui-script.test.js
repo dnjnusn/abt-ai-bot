@@ -331,7 +331,7 @@ test('dataset refresh renders entries and totals boxes in one pass',()=>{
  const html=fs.readFileSync('dataset.html','utf8');
  assert.match(html,/let total=0;\$\('list'\)\.replaceChildren\(\);all\.forEach\(x=>\{total\+=x\.boxes\.length/);
  const refresh=html.slice(html.indexOf('function refresh()'),html.indexOf('function pos('));assert.equal(refresh.includes('all.reduce('),false);
- assert.match(html,/for\(let k=j\+1;k<im\.boxes\.length;k\+\+\)/);
+ assert.match(html,/cells=Array\.from\(\{length:400\}/);
 });
 test('experiment aggregates AI feedback during the primary records pass',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
@@ -367,7 +367,7 @@ test('vision candidate flood fill reuses the grown mask as its visited map',()=>
 test('dataset duplicate-box validation uses spatial cells instead of all-pairs scanning',()=>{const html=fs.readFileSync('dataset.html','utf8'),start=html.indexOf('function checkData()'),end=html.indexOf("$('yolo').onclick",start),block=html.slice(start,end);assert.match(block,/length:400/);assert.match(block,/range=b=>/);assert.match(block,/cells\[y\*20\+x\]/);assert.match(block,/new Set/);assert.match(block,/const item=\{b,i:j\}/);assert.doesNotMatch(block,/for\(let k=j\+1;k<im\.boxes\.length;k\+\+\)/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline'}));});
 test('dataset duplicate-box validation skips disjoint boxes before IoU math',()=>{
  const html=fs.readFileSync('dataset.html','utf8'),start=html.indexOf('function checkData()'),end=html.indexOf("$('yolo').onclick",start),block=html.slice(start,end);
- assert.match(block,/q\.x>=b\.x\+b\.w\|\|q\.x\+q\.w<=b\.x\|\|q\.y>=b\.y\+b\.h\|\|q\.y\+q\.h<=b\.y/);
+ assert.match(block,/q\.b\.x>=b\.x\+b\.w\|\|q\.b\.x\+q\.b\.w<=b\.x\|\|q\.b\.y>=b\.y\+b\.h\|\|q\.b\.y\+q\.b\.h<=b\.y/);
  assert.match(block,/inter=ix\*iy/);
 });
 test('experiment newest-first logs avoid allocating a reversed copy',()=>{
