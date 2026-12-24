@@ -28,6 +28,21 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("\\n", source)
 
+    def test_annotation_history_is_persisted_per_screenshot(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("abt-vision-sessions-v1", source)
+        self.assertIn("sessionId(file,width,height)", source)
+        self.assertIn("保存30份", source)
+        self.assertIn("导出全部历史标注", source)
+        self.assertIn("readSessions().find", source)
+
+    def test_public_gameplay_annotation_example_is_reference_only(self):
+        import json
+        example = json.loads((ROOT / "examples/public-gameplay-annotated.json").read_text(encoding="utf-8"))
+        self.assertEqual(example["image"], {"width": 512, "height": 512})
+        self.assertGreaterEqual(len(example["marks"]), 5)
+        self.assertIn("do not use as training data", example["source"]["rights"])
+
     def test_expected_pages_exist(self):
         for page in PAGES:
             with self.subTest(page=page):
