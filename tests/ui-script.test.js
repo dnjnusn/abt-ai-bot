@@ -355,3 +355,6 @@ test('experiment level memory groups use indexed context lookup',()=>{
  assert.match(html,/memoryByContext=new Map\(\)/);assert.match(html,/memoryByContext\.get\(key\)/);
  assert.doesNotMatch(html,/acc\.find\(x=>x\.level===g\.level/);
 });
+
+
+test('prelabel preview releases each thumbnail object URL after load or failure',()=>{const html=fs.readFileSync('prelabel.html','utf8');const render=html.slice(html.indexOf('function render()'),html.indexOf('let lastMetrics'));assert.match(render,/const url=URL\.createObjectURL\(f\)/);assert.match(render,/im\.onload=\(\)=>\{URL\.revokeObjectURL\(url\)/);assert.match(render,/im\.onerror=\(\)=>URL\.revokeObjectURL\(url\)/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));});
