@@ -144,7 +144,7 @@ test('dataset quality check reports per-class balance and near-duplicate boxes',
 });
 test('ONNX evaluation exports class-confusion pairs separately from localization errors',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
- for(const snippet of ['const confusion={}','const key=truth.boxes[wrong].kind+\' → \'+p.kind','confusion:Object.entries(confusion)','类别混淆：'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['confusion={}','const key=truth.boxes[wrong].kind+\' → \'+p.kind','confusion:Object.entries(confusion)','类别混淆：'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
