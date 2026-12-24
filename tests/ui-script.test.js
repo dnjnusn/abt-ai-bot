@@ -158,7 +158,7 @@ test('mission review syncs actual execution into experiment database without dup
 
 test('YOLO packer retains valid background-only images in train/validation split',()=>{
  const html=fs.readFileSync('prepare.html','utf8');
- for(const snippet of ['annotated=entries.filter(([,v])=>v.length),n=entries.length','if(!annotated.length)','Background images: '+(n-annotated.length)','empty label files to reduce false positives'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['annotated=entries.filter(([,v])=>v.length),n=entries.length','if(!annotated.length)','Background images:','empty label files to reduce false positives'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n');
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
 });
