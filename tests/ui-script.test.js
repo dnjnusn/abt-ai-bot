@@ -214,3 +214,10 @@ test('YOLO packer blocks byte-identical screenshots before train/validation spli
  const source=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).join('\\n');
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
 });
+
+test('model evaluation UI exposes macro F1 and class support in summaries and rankings',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ["pct(lastMetrics.macro.f1)","c.support+' 预测 '+c.predictions","pct(x.macro?.f1||0)","(b.macro?.f1||0)-(a.macro?.f1||0)"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
