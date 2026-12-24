@@ -31,14 +31,15 @@ function rank(input=[],policy,context={}){
  }
  const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];marks.forEach(m=>{if(player&&m.x<player.x)return;if(['enemy','shooter','structure','wood','glass'].includes(m.kind))targets.push(m);if(m.kind==='enemy'||m.kind==='shooter')hostiles.push(m);if(m.kind==='tnt')tnts.push(m)});
  const spatial=(nodes,r)=>{const cells=new Map(),key=(x,y)=>x+','+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];nodes.forEach((m,i)=>{const [x,y]=cell(m),k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});return m=>{const [x,y]=cell(m),found=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(near(m,nodes[i],r))found.push(i);return found}};
+ const hostileNear=spatial(hostiles,.16);
  if(of('buddy').length){
-  const nearbyHostiles=spatial(hostiles,.16),cluster=hostiles.find((a,i)=>nearbyHostiles(a).some(j=>j!==i));
+  const cluster=hostiles.find((a,i)=>hostileNear(a).some(j=>j!==i));
   if(cluster)out.push({action:'队友攻击候选：优先检查密集目标区',priority:3,reason:'至少两个敌方目标标记相距不超过画面归一化阈值 0.16；请确认队友技能范围、冷却和遮挡后再发动。',target:{x:cluster.x,y:cluster.y},confidence:'目标点邻近启发式；未模拟技能范围'});
  }
 
 
  const targetNear=spatial(targets,.12),blastNodes=tnts.concat(targets),blastNear=spatial(blastNodes,.14),blastSeen=new Set();tnts.forEach(t=>{const hits=targetNear(t).length;if(hits)out.push({action:'优先引爆 TNT（连锁收益候选）',priority:Math.max(1,2-hits),reason:'TNT 周围 '+hits+' 个关联目标标记；需人工确认爆炸范围与遮挡',target:{x:t.x,y:t.y},confidence:'坐标邻近启发式，非物理模拟'})});blastNodes.forEach((start,index)=>{if(start.kind!=='tnt'||blastSeen.has(index))return;const queue=[index],component=[];let head=0;blastSeen.add(index);while(head<queue.length){const at=queue[head++],node=blastNodes[at];component.push(node);blastNear(node).forEach(j=>{if(!blastSeen.has(j)){blastSeen.add(j);queue.push(j)}})}const explosives=component.filter(x=>x.kind==='tnt').length,affected=component.filter(x=>['enemy','shooter','structure','wood','glass'].includes(x.kind));if(explosives>=2&&affected.length>=1)out.push({action:'TNT 连锁路径：优先检查引爆起点',priority:1,reason:'邻近连通区域包含 '+explosives+' 个 TNT 与 '+affected.length+' 个潜在受影响目标；请人工核验爆炸半径、遮挡和连接关系。',target:{x:start.x,y:start.y},confidence:'归一化坐标连通图启发式；未进行爆炸物理模拟'})});
- const hostileNear=spatial(hostiles,.16);of('structure').filter(m=>!player||m.x>=player.x).forEach(p=>{if(hostileNear(p).length)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
+ of('structure').filter(m=>!player||m.x>=player.x).forEach(p=>{if(hostileNear(p).length)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
  const level=String(context.level||'').trim(),character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
  const knowledge=context.knowledge;
  const profile=context.characterProfile;
