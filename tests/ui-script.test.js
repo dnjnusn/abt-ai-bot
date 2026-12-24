@@ -374,3 +374,7 @@ test('experiment newest-first logs avoid allocating a reversed copy',()=>{
  assert.match(html,/for\(let i=rows\.length-1;i>=0;i--\)/);assert.doesNotMatch(html,/rows\.slice\(\)\.reverse\(\)/);
  const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));
 });
+
+
+test('prelabel NMS rejects non-overlapping boxes before IoU calculation',()=>{const html=fs.readFileSync('prelabel.html','utf8');const nms=html.slice(html.indexOf('function nms('),html.indexOf('async function predict'));assert.match(nms,/x\.x<b\.x\+b\.w&&x\.x\+x\.w>b\.x&&x\.y<b\.y\+b\.h&&x\.y\+x\.h>b\.y&&iou\(x,b\)>limit/);});
+test('experiment recommendation scans records once without allocating matched rows',()=>{const html=fs.readFileSync('experiment.html','utf8'),start=html.indexOf("$('recommend').onclick"),end=html.indexOf("$('save').onclick",start),block=html.slice(start,end);assert.match(block,/let matched=0;const actions=\{\};rows\.forEach/);assert.doesNotMatch(block,/rows\.filter/);assert.doesNotMatch(block,/matched\.length/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
