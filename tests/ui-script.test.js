@@ -272,3 +272,20 @@ test('experiment failure display includes the denominator and labels cause share
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
+
+test('decision engine validates and indexes marks in one pass',()=>{
+ const source=fs.readFileSync('decision-engine.js','utf8');
+ assert.match(source,/const marks=\[\],byKind=new Map\(\)/);
+ assert.match(source,/\(Array\.isArray\(input\)\?input:\[\]\)\.forEach\(m=>\{/);
+ assert.match(source,/targets=\[\],hostiles=\[\],tnts=\[\]/);
+ assert.doesNotMatch(source,/const marks=\(Array\.isArray\(input\)\?input:\[\]\)\.filter/);
+ assert.doesNotMatch(source,/\['enemy','shooter','structure','wood','glass'\]\.flatMap\(of\)/);
+});
+test('prelabel preview resolves source files through a name index',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ assert.match(html,/fileByName=new Map\(files\.map\(f=>\[f\.name,f\]\)\)/);
+ assert.match(html,/fileByName\.get\(r\.file_name\)/);
+ assert.doesNotMatch(html,/files\.find\(x=>x\.name===r\.file_name\)/);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
