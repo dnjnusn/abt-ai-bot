@@ -38,7 +38,7 @@ def add_record(out, title, url, source_type, text, status):
         "title": str(title)[:240], "url": url, "source_type": source_type,
         "topics": topics, "topic_labels": [LABELS[t] for t in topics],
         "content_status": status,
-        "evidence_excerpt": re.sub(r"\\s+", " ", str(text))[:500],
+        "evidence_excerpt": re.sub(r"\s+", " ", str(text))[:500],
         "training_data": False,
         "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     })
