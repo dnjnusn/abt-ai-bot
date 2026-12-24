@@ -47,7 +47,7 @@ test('experiment page recommends only exact-match tactics with minimum evidence 
  assert.match(html,/a\.n>=3/);
  assert.match(html,/历史失败\/部分成功占比/);
  assert.match(html,/没有找到完全匹配的实战记录/);
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
 });
 test('experiment page provides searchable evidence-graded local tactical knowledge base',()=>{
