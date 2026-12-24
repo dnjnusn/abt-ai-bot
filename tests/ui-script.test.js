@@ -46,7 +46,7 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
 test('experiment page recommends only exact-match tactics with minimum evidence and risk disclosure',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
  for(const id of ['recLevel','recCharacter','recWeapon','recommend','recommendResult'])assert.match(html,new RegExp('id="'+id+'"'));
- assert.match(html,/r\.level!==level\|\|r\.character!==character/);
+ assert.match(html,/l!==level\|\|ch!==character/);assert.match(html,/weapon&&w!==weapon/);
  assert.match(html,/a\.n>=3/);
  assert.match(html,/历史失败\/部分成功占比/);
  assert.match(html,/没有找到完全匹配的实战记录/);
@@ -381,7 +381,7 @@ test('prelabel NMS rejects non-overlapping boxes before IoU calculation',()=>{co
 test('experiment recommendation scans records once without allocating matched rows',()=>{const html=fs.readFileSync('experiment.html','utf8'),start=html.indexOf("$('recommend').onclick"),end=html.indexOf("$('save').onclick",start),block=html.slice(start,end);assert.match(block,/let matched=0;const actions=\{\};Object\.entries\(contexts\)\.forEach/);assert.match(block,/g\.causes\|\|\{\}/);assert.doesNotMatch(block,/rows\.forEach/);assert.doesNotMatch(block,/rows\.filter/);assert.doesNotMatch(block,/matched\.length/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
 
 
-test('experiment recommendation reuses draw aggregates and failure causes',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.match(html,/a\.causes\|\|\(a\.causes=\{\}\)/);assert.match(html,/Object\.entries\(contexts\)\.forEach/);assert.doesNotMatch(html,/\$\('recommend'\)\.onclick=\(\)=>\{[\s\S]*?rows\.forEach/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));});
+test('experiment recommendation reuses draw aggregates and failure causes',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.match(html,/a\.causes\|\|\(a\.causes=\{\}\)/);assert.match(html,/Object\.entries\(contexts\)\.forEach/);const start=html.indexOf("$('recommend').onclick"),end=html.indexOf("$('save').onclick",start),block=html.slice(start,end);assert.doesNotMatch(block,/rows\.forEach/);assert.doesNotMatch(block,/rows\.filter/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));});
 test('prelabel NMS partitions classes and spatially indexes dense candidates',()=>{const html=fs.readFileSync('prelabel.html','utf8'),nms=html.slice(html.indexOf('function nms('),html.indexOf('async function predict'));assert.match(nms,/groups=new Map\(\)/);assert.match(nms,/groups\.get\(b\.kind\)/);assert.match(nms,/cell=\.05,side=21/);assert.match(nms,/g\.boxes\.length===64/);assert.match(nms,/seen=new Set/);assert.match(nms,/seen\.clear\(\)/);assert.doesNotMatch(nms,/const seen=new Set/);});
 test('scene analysis avoids duplicate enemy and resource arrays',()=>{const html=fs.readFileSync('index.html','utf8'),start=html.indexOf('function analyzeScene()'),end=html.indexOf("file.addEventListener",start),block=html.slice(start,end);assert.match(block,/enemies=\[\]/);assert.doesNotMatch(block,/resources=\[\]/);assert.match(block,/byKind\.resource\|\|\[\]/);});
 
