@@ -244,7 +244,7 @@ file.addEventListener('change',e=>{
  try{const pending=JSON.parse(localStorage.getItem('abt-pending-best-prelabels-v1')||'null'),entry=pending?.format==='abt-prelabels-v1'&&Array.isArray(pending.images)?pending.images.find(x=>x.file_name===imageMeta.name&&x.width===img.naturalWidth&&x.height===img.naturalHeight):null;if(entry&&Array.isArray(entry.boxes)&&entry.boxes.length<=5000){const allowed=new Set(['enemy','player','tnt','wood','stone','glass','structure','danger','shooter','projectile','resource','other']);if(entry.boxes.every(b=>b&&allowed.has(b.kind)&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.x>=0&&b.y>=0&&b.w>0&&b.h>0&&b.x+b.w<=1.001&&b.y+b.h<=1.001&&(b.score===undefined||Number.isFinite(b.score)))){candidates=entry.boxes.map(b=>({...b,source:'onnx'}));localStorage.removeItem('abt-pending-best-prelabels-v1');$('status').textContent='已自动接收最佳模型 '+(pending.model||'')+' 的 '+candidates.length+' 个预测框；请逐个人工确认。'}}}catch(e){$('status').textContent='自动接收预测失败：'+e.message}
  const saved=readSessions().find(x=>x&&x.id===imageMeta.id);
  if(saved&&Array.isArray(saved.marks))marks=saved.marks;
- render();$('calculateAim').disabled=false;$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':' 新截图已建立独立记录。');URL.revokeObjectURL(url)
+ render();$('calculateAim').disabled=false;$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':' 新截图已建立独立记录。')+(candidates.some(x=>x.source==='onnx')?' 已自动载入 '+candidates.length+' 个模型预测候选框，请逐个确认。':'');URL.revokeObjectURL(url)
 };
  img.onerror=()=>{$('status').textContent='图片读取失败，请换一张截图。';URL.revokeObjectURL(url)};
  img.src=url;
