@@ -43,11 +43,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                     missing.append(f"{page}: {ref}")
         self.assertEqual(missing, [], "Missing local assets/links:\n" + "\n".join(missing))
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-    def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
+def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("function readPolicy(data)", source)
         self.assertIn("feedback_summary", source)
