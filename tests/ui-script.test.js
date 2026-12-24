@@ -330,7 +330,7 @@ test('prelabel inference progress counts boxes incrementally instead of rescanni
 test('dataset refresh renders entries and totals boxes in one pass',()=>{
  const html=fs.readFileSync('dataset.html','utf8');
  assert.match(html,/let total=0;\$\('list'\)\.replaceChildren\(\);all\.forEach\(x=>\{total\+=x\.boxes\.length/);
- assert.doesNotMatch(html,/all\.reduce\(\(n,x\)=>n\+x\.boxes\.length,0\)/);
+ const refresh=html.slice(html.indexOf('function refresh()'),html.indexOf('function pos('));assert.doesNotMatch(refresh,/all\\.reduce\\(/);
  assert.match(html,/for\(let k=j\+1;k<im\.boxes\.length;k\+\+\)/);
 });
 test('experiment aggregates AI feedback during the primary records pass',()=>{
