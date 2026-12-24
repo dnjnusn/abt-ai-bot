@@ -148,3 +148,10 @@ test('ONNX evaluation exports class-confusion pairs separately from localization
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
+test('mission review syncs actual execution into experiment database without duplicates',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ for(const snippet of ['id="actualAction"',"const key='abt-field-tests-v1'","predicted:safe(state.items[0]?.action||'',100)","localStorage.setItem(key,JSON.stringify([...rows,row]))","相同记录已存在","abt-field-tests-v1-backup-v1"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
+});
