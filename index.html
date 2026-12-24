@@ -161,7 +161,7 @@ function scanCandidates(){
  const w=300,h=Math.max(1,Math.round(image.naturalHeight/image.naturalWidth*w));
  const off=document.createElement('canvas');off.width=w;off.height=h;
  const oc=off.getContext('2d',{willReadFrequently:true});oc.drawImage(image,0,0,w,h);
- const px=oc.getImageData(0,0,w,h).data,lum=new Float32Array(w*h),mask=new Uint8Array(w*h),seen=new Uint8Array(w*h);
+ const px=oc.getImageData(0,0,w,h).data,lum=new Float32Array(w*h),mask=new Uint8Array(w*h);
  for(let i=0;i<w*h;i++){const k=i*4;lum[i]=(px[k]*.299+px[k+1]*.587+px[k+2]*.114)/255;}
  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
   const i=y*w+x,k=i*4,r=px[k],g=px[k+1],b=px[k+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
@@ -182,14 +182,14 @@ function scanCandidates(){
  }
  const found=[],queue=new Int32Array(w*h);
  for(let p=0;p<grown.length;p++){
-  if(!grown[p]||seen[p])continue;
+  if(grown[p]!==1)continue;
   let head=0,tail=0,minX=w,minY=h,maxX=0,maxY=0,count=0;
-  queue[tail++]=p;seen[p]=1;
+  queue[tail++]=p;grown[p]=2;
   while(head<tail){
    const q=queue[head++],x=q%w,y=(q/w)|0;count++;
    if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
    for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++){
-    const n=yy*w+xx;if(grown[n]&&!seen[n]){seen[n]=1;queue[tail++]=n}
+    const n=yy*w+xx;if(grown[n]===1){grown[n]=2;queue[tail++]=n}
    }
   }
   const bw=maxX-minX+1,bh=maxY-minY+1,area=bw*bh,ratio=bw/bh,fill=count/area;
