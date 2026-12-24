@@ -1,6 +1,14 @@
 (()=>{'use strict';
 const names={danger:'变形躲避危险',projectile:'拦截或躲避来袭弹体',shooter:'压制敌方射手',tnt:'攻击 TNT',structure:'攻击关键支撑点',glass:'评估玻璃结构',wood:'评估木结构',stone:'寻找石结构薄弱点',enemy:'攻击敌方目标',resource:'收集资源',buddy:'发动队友',transform:'准备变形'};
-function solveBallisticAngles(dx,dy,speed,gravity){\n if(![dx,dy,speed,gravity].every(Number.isFinite)||dx<=0||speed<=0||gravity<=0)return null;\n const v2=speed*speed,disc=v2*v2-gravity*(gravity*dx*dx+2*dy*v2);\n if(disc<0)return null;\n const root=Math.sqrt(Math.max(0,disc)),toDeg=x=>x*180/Math.PI;\n const low=toDeg(Math.atan((v2-root)/(gravity*dx))),high=toDeg(Math.atan((v2+root)/(gravity*dx)));\n return {low,high,discriminant:disc};\n}\nfunction rank(input=[],policy,context={}){
+function solveBallisticAngles(dx,dy,speed,gravity){
+ if(![dx,dy,speed,gravity].every(Number.isFinite)||dx<=0||speed<=0||gravity<=0)return null;
+ const v2=speed*speed,disc=v2*v2-gravity*(gravity*dx*dx+2*dy*v2);
+ if(disc<0)return null;
+ const root=Math.sqrt(Math.max(0,disc)),toDeg=x=>x*180/Math.PI;
+ const low=toDeg(Math.atan((v2-root)/(gravity*dx))),high=toDeg(Math.atan((v2+root)/(gravity*dx)));
+ return {low,high,discriminant:disc};
+}
+function rank(input=[],policy,context={}){
  const marks=(Array.isArray(input)?input:[]).filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
  const distance=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
@@ -37,5 +45,5 @@ function solveBallisticAngles(dx,dy,speed,gravity){\n if(![dx,dy,speed,gravity].
  return out.filter((x,i,a)=>a.findIndex(y=>y.action===x.action&&y.target?.x===x.target?.x&&y.target?.y===x.target?.y)===i).sort((a,b)=>a.priority-b.priority).slice(0,8);
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles};
-if(typeof window!=='undefined')window.ABTDecision={rank};
+if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles};
 })();
