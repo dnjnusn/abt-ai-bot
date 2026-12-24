@@ -135,13 +135,15 @@ test('ONNX prelabel releases screenshot object URLs on both image load outcomes'
 test('mission board tracks completion, filters completed items, and autosaves edits',()=>{
  const html=fs.readFileSync('mission.html','utf8');
  for(const snippet of ['id="progressText"','id="progressBar"','id="hideDone"',"$('progressBar').value=total?done/total:0","if($('hideDone').checked&&x.done)return","addEventListener('input',scheduleSave)"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const render=html.match(/function render\(\)\{[\s\S]*?\n\}/)?.[0]||'';
+ assert.equal((render.match(/items\.forEach/g)||[]).length,1,'mission dropdown and task list should share one item pass');
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
 
 test('dataset quality check reports per-class balance and near-duplicate boxes',()=>{
  const html=fs.readFileSync('dataset.html','utf8');
- for(const snippet of ['classCounts=Object.fromEntries(cats.map(k=>[k,0]))','疑似重复框','类别分布：','const seen=new Set(),dup=all.map(x=>x.file_name+\'|\'+x.width+\'x\'+x.height).filter(x=>seen.has(x)||!seen.add(x))','return{all,issues,classCounts}'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['classCounts=Object.fromEntries(cats.map(k=>[k,0]))','疑似重复框','类别分布：','const seen=new Set();all.forEach(x=>{const key=x.file_name+\'|\'+x.width+\'x\'+x.height;if(seen.has(key))issues.push(\'疑似重复截图：\'+key);else seen.add(key)})','return{all,issues,classCounts}'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline-script'}));
 });
