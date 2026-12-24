@@ -35,6 +35,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("最多保留30份", source)
         self.assertIn("导出全部历史标注", source)
         self.assertIn("readSessions().find", source)
+        self.assertIn("function importSessionHistory(data)", source)
+        self.assertIn("恢复历史备份", source)
+        self.assertIn("备份中存在无效标记", source)
+        self.assertIn("最多保留30份", source)
 
     def test_public_gameplay_annotation_example_is_reference_only(self):
         import json
