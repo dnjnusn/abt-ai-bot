@@ -41,7 +41,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                 path = (ROOT / page).parent / parsed.path
                 if parsed.path and not path.resolve().is_file():
                     missing.append(f"{page}: {ref}")
-        self.assertEqual(missing, [], "Missing local assets/links:\\n" + "\\n".join(missing))
+        self.assertEqual(missing, [], "Missing local assets/links:\n" + "\n".join(missing))
 
     def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -55,11 +55,11 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_workflow_permissions_follow_least_privilege(self):
         learning = (ROOT / ".github/workflows/abt-learning.yml").read_text(encoding="utf-8")
-        self.assertNotIn("\\npermissions:\\n  contents: write", learning)
-        self.assertIn("collect-learning-material:\\n    permissions:\\n      contents: write", learning)
+        self.assertNotIn("\npermissions:\n  contents: write", learning)
+        self.assertIn("collect-learning-material:\n    permissions:\n      contents: write", learning)
         for name in ("abt-python-tests.yml", "abt-tests.yml", "abt-dataset.yml"):
             workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
-            self.assertIn("permissions:\\n  contents: read", workflow)
+            self.assertIn("permissions:\n  contents: read", workflow)
 
     def test_field_test_backup_and_restore_are_available(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
