@@ -38,7 +38,7 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
   const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
  assert.ok(scripts.length>0,'expected at least one inline script');
  const scene=scripts[0].match(/function analyzeScene\(\)\{[\s\S]*?\n\}/)?.[0]||'';
- assert.ok(scene.includes('const byKind={},enemies=[];'),'scene marks should be indexed once without duplicate resource storage');
+ assert.ok(scene.includes("const byKind={},player=marks.find(m=>m.kind==='player')"),'scene should locate the player before a single aggregation pass');
  assert.ok(!scene.includes('marks.filter'),'scene analysis must not rescan marks by category');
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
@@ -305,8 +305,8 @@ test('experiment calibration grouping validates and aggregates in one pass',()=>
 
 test('vision lab finds nearest enemy and resource without sorting full lists',()=>{
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/enemies\.reduce\(\(best,e,i\)=>/);
- assert.match(html,/\(byKind\.resource\|\|\[\]\)\.reduce\(\(best,r\)=>/);
+ assert.match(html,/if\(m\.kind==='enemy'\|\|m\.kind==='shooter'\)\{const d=dist\(player,m\);if\(!nearest\|\|d<nearest\.d\)nearest=/);
+ assert.match(html,/if\(m\.kind==='resource'\)\{const d=dist\(player,m\);if\(!resource\|\|d<resource\.d\)resource=/);
  assert.doesNotMatch(html,/enemies\.map\(\(e,i\)=>\(\{e,i,d:dist\(player,e\)\}\)\)\.sort/);
 });
 test('mission progress count is accumulated during task rendering',()=>{
