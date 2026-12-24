@@ -235,3 +235,16 @@ test('per-class confidence sweep and dataset imbalance diagnostics are wired and
  for(const snippet of ["类别样本极少：","类别严重失衡：","populated.at(-1)[1]>=populated[0][1]*10"])assert.ok(data.includes(snippet),'missing '+snippet);
  for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
 });
+
+test('mission board can restore its own exported report without losing completion and review state',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ for(const snippet of ["d.schema==='abt-mission-v1'&&Array.isArray(d.items)","done:!!x.done","已恢复任务报告","d.items.filter(x=>x&&typeof x.action==='string')"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
+});
+test('experiment page surfaces repeated failure patterns by exact scenario and action',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ for(const snippet of ['id="failureContexts"',"failureGroups={}", "r.level,r.character,r.weapon||'未指定武器',r.action,r.failure||'未分类'",'filter(([,n])=>n>=2)','重复失败模式'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
+});
