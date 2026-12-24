@@ -358,3 +358,19 @@ test('experiment level memory groups use indexed context lookup',()=>{
 
 
 test('prelabel preview releases each thumbnail object URL after load or failure',()=>{const html=fs.readFileSync('prelabel.html','utf8');const render=html.slice(html.indexOf('function render()'),html.indexOf('let lastMetrics'));assert.match(render,/const url=URL\.createObjectURL\(f\)/);assert.match(render,/im\.onload=\(\)=>\{URL\.revokeObjectURL\(url\)/);assert.match(render,/im\.onerror=\(\)=>URL\.revokeObjectURL\(url\)/);assert.doesNotMatch(html,/id="view"|\.grid img/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));});
+
+
+test('vision candidate flood fill reuses the grown mask as its visited map',()=>{
+ const html=fs.readFileSync('index.html','utf8'),start=html.indexOf('function scanCandidates()'),end=html.indexOf('function analyzeScene()',start),block=html.slice(start,end);
+ assert.match(block,/grown\[p\]!==1/);assert.match(block,/grown\[n\]===1/);assert.doesNotMatch(block,/seen=new Uint8Array/);
+});
+test('dataset duplicate-box validation skips disjoint boxes before IoU math',()=>{
+ const html=fs.readFileSync('dataset.html','utf8'),start=html.indexOf('function checkData()'),end=html.indexOf("$('yolo').onclick",start),block=html.slice(start,end);
+ assert.match(block,/q\.x>=b\.x\+b\.w\|\|q\.x\+q\.w<=b\.x\|\|q\.y>=b\.y\+b\.h\|\|q\.y\+q\.h<=b\.y/);
+ assert.match(block,/inter=ix\*iy/);
+});
+test('experiment newest-first logs avoid allocating a reversed copy',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ assert.match(html,/for\(let i=rows\.length-1;i>=0;i--\)/);assert.doesNotMatch(html,/rows\.slice\(\)\.reverse\(\)/);
+ const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));
+});
