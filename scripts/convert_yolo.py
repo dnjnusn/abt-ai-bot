@@ -30,6 +30,22 @@ def finite_box(values):
     return box
 
 
+def finite_yolo_box(values):
+    """Validate YOLO center-x/center-y/width/height coordinates."""
+    try:
+        box = [float(v) for v in values]
+    except (TypeError, ValueError):
+        return None
+    if len(box) != 4 or not all(math.isfinite(v) for v in box):
+        return None
+    cx, cy, w, h = box
+    if w <= 0 or h <= 0 or min(box) < 0:
+        return None
+    if cx - w / 2 < 0 or cy - h / 2 < 0 or cx + w / 2 > 1.001 or cy + h / 2 > 1.001:
+        return None
+    return box
+
+
 def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     data = json.loads(Path(source).read_text(encoding="utf-8"))
     if not isinstance(data, dict):
@@ -95,7 +111,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                     parts = line.split()
                     if len(parts) != 5:
                         raise ValueError()
-                    cid, box = int(parts[0]), finite_box(parts[1:])
+                    cid, box = int(parts[0]), finite_yolo_box(parts[1:])
                     if cid < 0 or cid >= len(classes) or box is None:
                         raise ValueError()
                     labels[raw_name].append((cid, box[0], box[1], box[2], box[3]))
