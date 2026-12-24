@@ -114,3 +114,11 @@ test('best model can hand predictions to the main page through local browser sto
   scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:file+':inline-'+i})));
  }
 });
+
+test('tactical decision UI attaches calibrated aim angles to ranked targets only',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/aimCalibration=window\.ABTDecision\?\.summarizeCalibration/);
+ assert.match(html,/if\(!x\.target\)return/);
+ assert.match(html,/校准低弹道/);
+ assert.match(html,/简化模型/);
+});
