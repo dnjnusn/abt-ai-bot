@@ -10,6 +10,13 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
 
+test('experiment page compares actions only within identical level, character and weapon',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ assert.match(html,/id="tacticCompare"/);
+ assert.match(html,/filter\(\(\[,a\]\)=>a\.n>=3\)/);
+ assert.match(html,/context\+'｜'\+r\.character\+'｜'\+\(r\.weapon\|\|'未指定武器'\)/);
+ assert.match(html,/Wilson 保守成功率下界/);
+});
 test('experiment page links weapon calibration with field results',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
