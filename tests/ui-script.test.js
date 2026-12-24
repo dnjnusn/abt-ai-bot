@@ -138,7 +138,7 @@ test('mission board tracks completion, filters completed items, and autosaves ed
 
 test('dataset quality check reports per-class balance and near-duplicate boxes',()=>{
  const html=fs.readFileSync('dataset.html','utf8');
- for(const snippet of ['classCounts=Object.fromEntries(cats.map(k=>[k,0]))','疑似重复框','类别分布：','return{all,issues,classCounts}'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['classCounts=Object.fromEntries(cats.map(k=>[k,0]))','疑似重复框','类别分布：','const seen=new Set(),dup=all.map(x=>x.file_name+\'|\'+x.width+\'x\'+x.height).filter(x=>seen.has(x)||!seen.add(x))','return{all,issues,classCounts}'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline-script'}));
 });
