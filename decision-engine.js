@@ -8,7 +8,15 @@ function solveBallisticAngles(dx,dy,speed,gravity){
  const low=toDeg(Math.atan((v2-root)/(gravity*dx))),high=toDeg(Math.atan((v2+root)/(gravity*dx)));
  return {low,high,discriminant:disc};
 }
-function summarizeCalibration(samples=[],context={}){\n const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();\n if(!character||!weapon||!Array.isArray(samples))return null;\n const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);\n if(rows.length<3)return null;\n const median=key=>{const a=rows.map(x=>x[key]).sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};\n return {character,weapon,evidence_count:rows.length,speed:median('speed'),gravity:median('gravity')};\n}\nfunction rank(input=[],policy,context={}){
+function summarizeCalibration(samples=[],context={}){
+ const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
+ if(!character||!weapon||!Array.isArray(samples))return null;
+ const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);
+ if(rows.length<3)return null;
+ const median=key=>{const a=rows.map(x=>x[key]).sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
+ return {character,weapon,evidence_count:rows.length,speed:median('speed'),gravity:median('gravity')};
+}
+function rank(input=[],policy,context={}){
  const marks=(Array.isArray(input)?input:[]).filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
  const distance=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
