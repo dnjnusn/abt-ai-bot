@@ -11,6 +11,10 @@ class VisualSourceAuditTests(unittest.TestCase):
             "game_match": "angry-birds-transformers",
             "license": "CC-BY-4.0",
             "license_verified": True,
+            "training_allowed": True,
+            "license_url": "https://example.org/license",
+            "game_match_evidence_url": "https://example.org/game-proof",
+            "reviewed_at": "2026-12-24",
             "attribution": "Creator / source",
             "sha256": "a" * 64,
         }
@@ -32,6 +36,22 @@ class VisualSourceAuditTests(unittest.TestCase):
     def test_unknown_license_is_not_eligible(self):
         asset = self.valid_asset()
         asset["license"] = "unknown"
+        self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
+
+    def test_training_permission_must_be_explicit(self):
+        asset = self.valid_asset()
+        asset["training_allowed"] = False
+        self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
+
+    def test_license_and_game_evidence_urls_are_required(self):
+        asset = self.valid_asset()
+        asset["license_url"] = "http://example.org/license"
+        asset["game_match_evidence_url"] = ""
+        self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
+
+    def test_review_date_is_required(self):
+        asset = self.valid_asset()
+        asset["reviewed_at"] = "yesterday"
         self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
 
     def test_missing_attribution_or_hash_is_not_eligible(self):
