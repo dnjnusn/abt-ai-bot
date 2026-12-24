@@ -215,7 +215,8 @@ function analyzeScene(){
  const resources=marks.filter(m=>m.kind==='resource');
  const out=$('analysis');
  if(!player){out.textContent='请先标记玩家角色。';return}
- const aspectRatio=image?image.naturalWidth/image.naturalHeight:1;\n const dist=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
+ const aspectRatio=image?image.naturalWidth/image.naturalHeight:1;
+ const dist=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
  const ranked=enemies.map((e,i)=>({e,i,d:dist(player,e)})).sort((a,b)=>a.d-b.d);
  const nearest=ranked[0],tnt=marks.filter(m=>m.kind==='tnt'),glass=marks.filter(m=>m.kind==='glass'),wood=marks.filter(m=>m.kind==='wood'),stone=marks.filter(m=>m.kind==='stone'),danger=marks.filter(m=>m.kind==='danger'),shots=marks.filter(m=>m.kind==='projectile'),resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
  out.innerHTML='';
