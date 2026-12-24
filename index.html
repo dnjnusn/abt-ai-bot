@@ -211,15 +211,14 @@ function scanCandidates(){
  $('status').textContent='扫描完成：找到 '+candidates.length+' 个候选区域。候选清单已显示在扫描按钮下方；选择目标类别后，可直接点每行“标记为…”，不必在图片上找小框。';
 }
 function analyzeScene(){
- const player=marks.find(m=>m.kind==='player');
- const enemies=marks.filter(m=>m.kind==='enemy'||m.kind==='shooter');
- const resources=marks.filter(m=>m.kind==='resource');
+ const byKind={},enemies=[],resources=[];let player;
+ marks.forEach(m=>{(byKind[m.kind]||(byKind[m.kind]=[])).push(m);if(m.kind==='player'&&!player)player=m;if(m.kind==='enemy'||m.kind==='shooter')enemies.push(m);if(m.kind==='resource')resources.push(m)});
  const out=$('analysis');
  if(!player){out.textContent='请先标记玩家角色。';return}
  const aspectRatio=image?image.naturalWidth/image.naturalHeight:1;
  const dist=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y);
  const ranked=enemies.map((e,i)=>({e,i,d:dist(player,e)})).sort((a,b)=>a.d-b.d);
- const nearest=ranked[0],tnt=marks.filter(m=>m.kind==='tnt'),glass=marks.filter(m=>m.kind==='glass'),wood=marks.filter(m=>m.kind==='wood'),stone=marks.filter(m=>m.kind==='stone'),danger=marks.filter(m=>m.kind==='danger'),shots=marks.filter(m=>m.kind==='projectile'),resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
+ const nearest=ranked[0],tnt=byKind.tnt||[],glass=byKind.glass||[],wood=byKind.wood||[],stone=byKind.stone||[],danger=byKind.danger||[],shots=byKind.projectile||[],resource=resources.map(r=>({r,d:dist(player,r)})).sort((a,b)=>a.d-b.d)[0];
  out.innerHTML='';
  const lines=['角色自动向右移动：无需规划左右移动，只需判断射击与变形时机。'];
  if(nearest){const dx=nearest.e.x-player.x,dy=nearest.e.y-player.y,angle=(Math.atan2(-dy,dx*aspectRatio)*180/Math.PI+360)%360;lines.push('最近敌人：标记目标 #'+(nearest.i+1)+'，归一化距离 '+nearest.d.toFixed(3)+'，画面方向角 '+angle.toFixed(1)+'°（右 0°、上 90°）。');}
@@ -230,8 +229,8 @@ function analyzeScene(){
  if(danger.length)lines.push('变形提醒：发现 '+danger.length+' 个坠落巨石/路面危险标记。危险接近角色时，使用右下角变形按钮短暂进入载具形态躲避。');
  if(shots.length)lines.push('敌方火力：发现 '+shots.length+' 个来袭弹体。结合弹体方向和到达时间判断是否需要变形闪避。');
  if(resource)lines.push('最近资源：距离 '+resource.d.toFixed(3)+'。只有在不显著增加受击风险时才考虑优先获取。');
- if(marks.some(m=>m.kind==='transform'))lines.push('已标记变形按钮：注意载具形态不能正常射击，躲避后及时恢复机器人形态。');
- if(marks.some(m=>m.kind==='buddy'))lines.push('已标记队友按钮：若队友功能已解锁且目标密集，可考虑发动协同攻击。');
+ if(byKind.transform?.length)lines.push('已标记变形按钮：注意载具形态不能正常射击，躲避后及时恢复机器人形态。');
+ if(byKind.buddy?.length)lines.push('已标记队友按钮：若队友功能已解锁且目标密集，可考虑发动协同攻击。');
  lines.push('射击执行规则：点击目标所在屏幕位置瞄准/开火；不同角色武器不同，需按当前角色实测弹道校准。本分析不执行点击。');
  lines.forEach(t=>{const p=document.createElement('p');p.textContent=t;out.appendChild(p)});
 }
