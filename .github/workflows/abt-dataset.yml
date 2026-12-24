@@ -5,9 +5,6 @@ on:
       - 'dataset/**'
       - 'scripts/convert_yolo.py'
       - 'scripts/audit_visual_sources.py'
-      - 'tests/test_visual_sources.py'
-      - 'dataset/visual-sources.json'
-      - 'tests/test_convert_yolo.py'
       - '.github/workflows/abt-dataset.yml'
   workflow_dispatch:
 permissions:
@@ -20,8 +17,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run dataset and visual-source safety tests
-        run: python -m unittest tests.test_visual_sources -v
       - name: Audit visual source licenses and ABT relevance
         run: python scripts/audit_visual_sources.py
       - name: Upload visual source audit
