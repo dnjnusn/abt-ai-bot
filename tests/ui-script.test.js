@@ -210,7 +210,7 @@ test('ONNX evaluation reports macro F1 and per-class support to expose class imb
 
 test('YOLO packer blocks byte-identical screenshots before train/validation split',()=>{
  const html=fs.readFileSync('prepare.html','utf8');
- for(const snippet of ['crypto.subtle.digest(\'SHA-256\'','const hashes=new Map()','const prior=hashes.get(hash)','内容完全相同的重复截图','避免训练集/验证集数据泄漏'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['crypto.subtle.digest(\'SHA-256\'','const hashes=new Map()','prior=hashes.get(hash)','内容完全相同的重复截图','避免训练集/验证集数据泄漏'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).join('\n');
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
 });
