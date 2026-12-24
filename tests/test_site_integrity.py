@@ -58,7 +58,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
         self.assertIn("float32 NCHW 三通道输入", source)
         self.assertIn("batch=1", source)
-        self.assertIn("const failures=[]", source)
+        self.assertIn("results=[],failures=[]", source)
         self.assertIn("failures.push(files[i].name", source)
         self.assertIn("所有图片均已处理", source)
 
