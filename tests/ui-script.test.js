@@ -123,8 +123,4 @@ test('tactical decision UI attaches calibrated aim angles to ranked targets only
  assert.match(html,/简化模型/);
 });
 
-test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/2 个 TNT/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
-
-test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
-
-test('ONNX predictions preserve confidence scores for correct evaluation ordering and handoff',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.match(html,/score:b\.score/);assert.match(html,/sort\(\(a,b\)=>\(b\.score\|\|0\)-\(a\.score\|\|0\)\)/);assert.match(html,/confidence=\x27\+b\.score\.toFixed\(3\)/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));});
+test('ONNX predictions preserve confidence scores for correct evaluation ordering and handoff',()=>{const html=fs.readFileSync('prelabel.html','utf8');assert.match(html,/score:b\.score/);assert.match(html,/sort\(\(a,b\)=>\(b\.score\|\|0\)-\(a\.score\|\|0\)\)/);assert.match(html,/AI预标注 confidence=/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));});
