@@ -47,7 +47,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <strong>📚 历史标注自动保存</strong>
 <p>每张截图单独保存，最多保留最近30份。重新导入同一个原始图片文件，会自动恢复对应标记；不同截图不会互相覆盖。清理 Safari 网站数据或更换设备前，请导出备份。</p>
 <div id="sessionHistory" class="hint">正在读取本机记录……</div>
-<div class="actions"><button id="exportHistory" class="secondary">导出全部历史标注</button></div>
+<div class="actions"><button id="exportHistory" class="secondary">导出全部历史标注</button><label class="secondary" for="importHistory" style="display:inline-block;padding:10px 14px;border-radius:8px;cursor:pointer">恢复历史备份</label><input id="importHistory" type="file" accept="application/json,.json" style="display:none"></div>
 <div id="sessionStatus" class="status" role="status"></div>
 </section>
 
@@ -115,6 +115,25 @@ function exportSessionHistory(){
  const sessions=readSessions();if(!sessions.length){$('sessionStatus').textContent='没有可导出的历史记录。';return}
  const blob=new Blob([JSON.stringify({project:'abt-ai-bot',schema_version:1,sessions},null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abt-annotation-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importSessionHistory(data){
+ if(!data||data.project!=='abt-ai-bot'||data.schema_version!==1||!Array.isArray(data.sessions))throw new Error('不是 ABT AI Bot 历史备份文件');
+ if(data.sessions.length>1000)throw new Error('备份记录过多，拒绝导入');
+ const kinds=new Set(['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other','obstacle','ui']);
+ const imported=[];
+ for(const item of data.sessions){
+  if(!item||typeof item!=='object'||typeof item.id!=='string'||!item.id||typeof item.name!=='string'||!Number.isInteger(item.width)||!Number.isInteger(item.height)||item.width<1||item.height<1||!Array.isArray(item.marks)||item.marks.length>5000)throw new Error('备份中存在无效截图记录');
+  const validMarks=item.marks.every(m=>m&&kinds.has(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(m.note===undefined||typeof m.note==='string'));
+  if(!validMarks)throw new Error('备份中存在无效标记，未导入任何记录');
+  imported.push({...item,marks:item.marks.map(m=>({...m}))});
+ }
+ const merged=new Map();
+ imported.forEach(item=>merged.set(item.id,item));
+ readSessions().forEach(item=>{if(item&&typeof item.id==='string'&&!merged.has(item.id))merged.set(item.id,item)});
+ const sessions=Array.from(merged.values()).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,30);
+ localStorage.setItem(HISTORY,JSON.stringify(sessions));
+ renderSessionHistory();
+ return {imported:imported.length,total:sessions.length};
 }
 function render(){
  items.innerHTML='';
@@ -278,7 +297,14 @@ $('export').onclick=()=>{
  a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
 };
 window.addEventListener('resize',()=>{if(image)draw()});
-$('exportHistory').onclick=exportSessionHistory;renderSessionHistory();loadLearningLibrary();
+$('exportHistory').onclick=exportSessionHistory;
+$('importHistory').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ try{const result=importSessionHistory(JSON.parse(await f.text()));$('sessionStatus').textContent='历史备份恢复成功：导入 '+result.imported+' 份，与本机记录合并后保留 '+result.total+' 份。';}
+ catch(err){$('sessionStatus').textContent='历史备份恢复失败：'+err.message;}
+ e.target.value='';
+});
+renderSessionHistory();loadLearningLibrary();
 fetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
 })();
 </script>
