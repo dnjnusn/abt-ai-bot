@@ -54,6 +54,14 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("148apps.com/angry-birds-transformers/canada-angry-birds-transformers/", page)
         self.assertIn("版权/训练许可未核实", page)
 
+    def test_onnx_prelabel_validates_model_and_continues_batch_after_failures(self):
+        source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
+        self.assertIn("float32 NCHW 三通道输入", source)
+        self.assertIn("batch=1", source)
+        self.assertIn("const failures=[]", source)
+        self.assertIn("failures.push(files[i].name", source)
+        self.assertIn("所有图片均已处理", source)
+
     def test_expected_pages_exist(self):
         for page in PAGES:
             with self.subTest(page=page):
