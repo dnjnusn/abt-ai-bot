@@ -233,5 +233,5 @@ test('per-class confidence sweep and dataset imbalance diagnostics are wired and
  const pre=fs.readFileSync('prelabel.html','utf8'),data=fs.readFileSync('dataset.html','utf8');
  for(const snippet of ["confidenceThreshold[b.kind]??0","class_threshold_sweep=classRows","逐类别独立阈值建议","其他类别阈值保持 0.0"])assert.ok(pre.includes(snippet),'missing '+snippet);
  for(const snippet of ["类别样本极少：","类别严重失衡：","populated.at(-1)[1]>=populated[0][1]*10"])assert.ok(data.includes(snippet),'missing '+snippet);
- for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]).filter(Boolean))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
+ for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
 });
