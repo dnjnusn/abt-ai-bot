@@ -15,6 +15,12 @@ test('ONNX prelabel page runs a bounded sequential batch across multiple models'
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+test('ONNX batch evaluation automatically selects and exports the best successful model',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['id="downloadBestModel"','id="bestModelStatus"','let bestModelFile=null','bestScore=-1','if(results.length&&report.overall.f1>bestScore)','a.download=bestModelFile.name',"URL.createObjectURL(bestModelFile)","$('downloadBestModel').disabled=!bestModelFile"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
 test('ONNX prelabel page evaluates predictions against separate COCO or YOLO ground truth',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
  for(const snippet of ['id="groundTruth"','id="evaluate"','id="exportMetrics"','function readGroundTruth(d)','function evaluate(gt)','iou_threshold:.5','matched_images:targets.length','c.fp++','counts.get(g.kind).fn++','abt-model-evaluation.json'])assert.ok(html.includes(snippet),'missing '+snippet);
