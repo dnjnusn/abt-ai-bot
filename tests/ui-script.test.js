@@ -9,6 +9,12 @@ test('ONNX prelabel page saves and compares model versions on the exact same tes
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+test('ONNX prelabel page runs a bounded sequential batch across multiple models',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['id="batchModels"','id="batchEvaluate"',"models.length>5","files.length>50","for(const model of models)","ort.InferenceSession.create(await model.arrayBuffer()","await predict(files[i])","report.failed_files=[...failures]","localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(-50)))","model.name.replace(/\\.onnx$/i,'')","files.map(f=>[f.name,f.size,f.lastModified])"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
 test('ONNX prelabel page evaluates predictions against separate COCO or YOLO ground truth',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
  for(const snippet of ['id="groundTruth"','id="evaluate"','id="exportMetrics"','function readGroundTruth(d)','function evaluate(gt)','iou_threshold:.5','matched_images:targets.length','c.fp++','counts.get(g.kind).fn++','abt-model-evaluation.json'])assert.ok(html.includes(snippet),'missing '+snippet);
