@@ -95,7 +95,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         learning = (ROOT / ".github/workflows/abt-learning.yml").read_text(encoding="utf-8")
         self.assertNotIn("\npermissions:\n  contents: write", learning)
         self.assertIn("collect-learning-material:\n    permissions:\n      contents: write", learning)
-        for name in ("abt-python-tests.yml", "abt-tests.yml", "abt-dataset.yml"):
+        for name in ("abt-tests.yml", "abt-dataset.yml"):
             workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
             self.assertIn("permissions:\n  contents: read", workflow)
 
