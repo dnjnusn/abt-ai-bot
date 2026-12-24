@@ -11,6 +11,11 @@ function rank(input=[],policy,context={}){
  marks.filter(m=>m.kind==='structure').forEach(p=>{if(marks.some(e=>['enemy','shooter'].includes(e.kind)&&near(p,e,.16)))out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
  const level=String(context.level||'').trim(),character=String(context.character||'').trim();
  const knowledge=context.knowledge;
+ const profile=context.characterProfile;
+ if(character&&profile&&Array.isArray(profile.profiles)){
+  const p=profile.profiles.find(x=>x&&x.character===character&&x.verified===true&&Number.isInteger(x.evidence_count)&&x.evidence_count>=3&&typeof x.weapon==='string'&&x.weapon.trim()&&typeof x.preferred_target==='string'&&x.preferred_target.trim());
+  if(p)out.push({action:'角色专属配置：'+p.weapon+' → '+p.preferred_target,priority:7,reason:'角色 '+character+'；已验证记录 '+p.evidence_count+' 次。'+(typeof p.notes==='string'?' '+p.notes:''),confidence:'用户实战记录；仅在精确角色匹配且至少3条证据时启用'});
+ }
  if(knowledge&&Array.isArray(knowledge.records)){
   const topicMap={enemy:['characters','levels'],shooter:['weapons','characters'],projectile:['weapons'],tnt:['tnt_structures'],structure:['tnt_structures'],glass:['tnt_structures'],wood:['tnt_structures'],stone:['tnt_structures'],transform:['transform_vehicle'],resource:['resources'],buddy:['characters']};
   const wanted=new Set(marks.flatMap(m=>topicMap[m.kind]||[]));
