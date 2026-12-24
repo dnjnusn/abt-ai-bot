@@ -3,6 +3,12 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
+test('ONNX prelabel page saves and compares model versions on the exact same test set',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['id="modelVersion"','id="saveEvaluation"','id="compareModels"','id="modelComparison"',"HISTORY_KEY='abt-model-evaluation-history-v1'","function datasetKey()","function renderComparison()","x.dataset_key===key","history.slice(-50)","lastMetrics.dataset_key=lastDatasetKey"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
+});
 test('ONNX prelabel page evaluates predictions against separate COCO or YOLO ground truth',()=>{
  const html=fs.readFileSync('prelabel.html','utf8');
  for(const snippet of ['id="groundTruth"','id="evaluate"','id="exportMetrics"','function readGroundTruth(d)','function evaluate(gt)','iou_threshold:.5','matched_images:targets.length','c.fp++','counts.get(g.kind).fn++','abt-model-evaluation.json'])assert.ok(html.includes(snippet),'missing '+snippet);
