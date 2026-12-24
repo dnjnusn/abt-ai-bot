@@ -43,6 +43,13 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <strong>③ 标记清单</strong><p class="hint">坐标为图片宽高的比例值（0–1），不是设备屏幕绝对坐标。</p>
 <ol id="items"><li>尚无标记</li></ol>
 </section>
+<section class="panel">
+<strong>📚 历史标注自动保存</strong>
+<p>每张截图单独保存，最多保留最近30份。重新导入同一个原始图片文件，会自动恢复对应标记；不同截图不会互相覆盖。清理 Safari 网站数据或更换设备前，请导出备份。</p>
+<div id="sessionHistory" class="hint">正在读取本机记录……</div>
+<div class="actions"><button id="exportHistory" class="secondary">导出全部历史标注</button></div>
+<div id="sessionStatus" class="status" role="status"></div>
+</section>
 
 <section class="panel">
 <strong>④ ABT 游戏战术分析（规则引擎 P1）</strong>
@@ -72,7 +79,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <script>
 (()=> {
 const $=id=>document.getElementById(id),file=$('file'),canvas=$('canvas'),ctx=canvas.getContext('2d'),items=$('items');
-let image=null,marks=[],candidates=[],policy=null,knowledge=null,characterProfile=null;const STORE='abt-vision-labels-v1';
+let image=null,marks=[],candidates=[],policy=null,knowledge=null,characterProfile=null,imageMeta=null;const STORE='abt-vision-labels-v1',HISTORY='abt-vision-sessions-v1';
 const colors={enemy:'#ff6b6b',player:'#5ca8ff',resource:'#ffd166',structure:'#b69cff',tnt:'#ff9f43',glass:'#8be9fd',wood:'#c9955b',stone:'#9aa5b1',danger:'#ff4d6d',shooter:'#ff7aa2',projectile:'#ffcc00',transform:'#55c5a1',buddy:'#c792ea',other:'#e6edf5'};
 function draw(){
  if(!image)return;
@@ -82,12 +89,39 @@ function draw(){
  candidates.forEach((b,i)=>{const x=b.x*canvas.width,y=b.y*canvas.height,w=b.w*canvas.width,h=b.h*canvas.height;ctx.save();ctx.strokeStyle='#ffe066';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.strokeRect(x,y,w,h);ctx.fillStyle='#ffe066';ctx.font='bold 11px sans-serif';ctx.fillText('候选 '+(i+1),x+3,Math.max(12,y-4));ctx.restore()});
  marks.forEach((m,i)=>{const x=m.x*canvas.width,y=m.y*canvas.height;ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=colors[m.kind]||colors.other;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#101827';ctx.stroke();ctx.fillStyle='#101827';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y)});
 }
+function sessionId(file,width,height){return [file.name,file.size,file.lastModified,width,height].join('|')}
+function readSessions(){try{const value=JSON.parse(localStorage.getItem(HISTORY)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
+function saveSession(){
+ try{
+  const record={id:imageMeta.id,name:imageMeta.name,size:imageMeta.size,lastModified:imageMeta.lastModified,width:image.naturalWidth,height:image.naturalHeight,updated_at:new Date().toISOString(),marks};
+  const sessions=readSessions().filter(x=>x&&x.id!==record.id);sessions.unshift(record);
+  localStorage.setItem(HISTORY,JSON.stringify(sessions.slice(0,30)));
+  localStorage.setItem(STORE,JSON.stringify({width:record.width,height:record.height,marks:record.marks}));
+  renderSessionHistory();
+ }catch(e){$('sessionStatus').textContent='本机保存空间不足；请立即导出标注 JSON。'}
+}
+function renderSessionHistory(){
+ const host=$('sessionHistory');if(!host)return;host.innerHTML='';
+ const sessions=readSessions();
+ if(!sessions.length){host.textContent='暂无历史标注。每次点按都会自动保存到本机。';return}
+ sessions.slice(0,8).forEach(item=>{
+  const p=document.createElement('p');
+  p.textContent=(item.name||'未命名截图')+'｜'+(Array.isArray(item.marks)?item.marks.length:0)+' 个标记｜'+new Date(item.updated_at).toLocaleString();
+  host.appendChild(p);
+ });
+ $('sessionStatus').textContent='已在本机保存 '+sessions.length+' 份截图标注记录（最多保留30份）。';
+}
+function exportSessionHistory(){
+ const sessions=readSessions();if(!sessions.length){$('sessionStatus').textContent='没有可导出的历史记录。';return}
+ const blob=new Blob([JSON.stringify({project:'abt-ai-bot',schema_version:1,sessions},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abt-annotation-history.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function render(){
  items.innerHTML='';
  if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
  marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他',obstacle:'旧版障碍物',ui:'旧版界面按钮'}[m.kind]||'旧版标记')+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
  $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;$('scan').disabled=!image;$('clearCandidates').disabled=!candidates.length;
- if(image){try{localStorage.setItem(STORE,JSON.stringify({width:image.naturalWidth,height:image.naturalHeight,marks}))}catch(e){}}
+ if(image&&imageMeta)saveSession();
  draw();
  $('analyze').disabled=!marks.length;$('decide').disabled=!marks.length;
 }
@@ -174,10 +208,10 @@ file.addEventListener('change',e=>{
  if(!f.type.startsWith('image/')){$('status').textContent='请选择图片文件。';return}
  const url=URL.createObjectURL(f);const img=new Image();
  img.onload=()=>{
- image=img;marks=[];candidates=[];$('empty').hidden=true;canvas.hidden=false;
- try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.width===img.naturalWidth&&saved.height===img.naturalHeight&&Array.isArray(saved.marks))marks=saved.marks}
- catch(e){}
- render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':'');URL.revokeObjectURL(url)
+ image=img;marks=[];candidates=[];imageMeta={id:sessionId(f,img.naturalWidth,img.naturalHeight),name:f.name,size:f.size,lastModified:f.lastModified};$('empty').hidden=true;canvas.hidden=false;
+ const saved=readSessions().find(x=>x&&x.id===imageMeta.id);
+ if(saved&&Array.isArray(saved.marks))marks=saved.marks;
+ render();$('status').textContent='截图已载入：'+img.naturalWidth+' × '+img.naturalHeight+'；图片未上传。'+(marks.length?' 已恢复 '+marks.length+' 个本机标记。':' 新截图已建立独立记录。');URL.revokeObjectURL(url)
 };
  img.onerror=()=>{$('status').textContent='图片读取失败，请换一张截图。';URL.revokeObjectURL(url)};
  img.src=url;
@@ -244,7 +278,7 @@ $('export').onclick=()=>{
  a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
 };
 window.addEventListener('resize',()=>{if(image)draw()});
-loadLearningLibrary();
+$('exportHistory').onclick=exportSessionHistory;renderSessionHistory();loadLearningLibrary();
 fetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
 })();
 </script>
