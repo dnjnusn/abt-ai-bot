@@ -18,13 +18,13 @@ function summarizeCalibration(samples=[],context={}){
 }
 function rank(input=[],policy,context={}){
  const marks=[],byKind=new Map();
- (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;marks.push(m);const group=byKind.get(m.kind)||[];group.push(m);byKind.set(m.kind,group)});
+ (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;marks.push(m);let group=byKind.get(m.kind);if(group)group.push(m);else byKind.set(m.kind,[m])});
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
  const distance=(a,b)=>Math.hypot((a.x-b.x)*aspectRatio,a.y-b.y),of=kind=>byKind.get(kind)||[];
  const player=of('player')[0],distanceCache=new WeakMap(),out=[],dist=m=>{if(!player)return 1;let d=distanceCache.get(m);if(d===undefined){d=distance(m,player);distanceCache.set(m,d)}return d};
  const add=(kind,base,why)=>of(kind).forEach(m=>{const d=dist(m),ahead=!player||m.x>=player.x,urgent=['danger','projectile','shooter'].includes(kind);if(player&&!ahead&&!urgent)return;const proximity=urgent?Math.max(0,1-d)*3:Math.max(0,1-d)*1.5,score=base+(ahead?proximity:0)+(urgent&&!ahead?-2:0);out.push({action:names[kind]||kind,priority:Math.max(1,Math.round(10-score)),reason:why+'；'+(player?'与角色距离 '+d.toFixed(2)+'，':'')+(ahead?'位于角色前方':'位于角色后方')+'；'+(urgent&&d<.18?'高风险近距离目标；':'')+'标注坐标 x='+m.x.toFixed(3)+', y='+m.y.toFixed(3),target:{x:m.x,y:m.y},confidence:'规则推断，非模型识别'})});
  [['danger',10,'环境危险优先处理'],['projectile',9,'来袭弹体优先评估拦截或规避'],['shooter',7,'持续火力来源应尽早压制'],['tnt',6,'确认爆炸范围覆盖敌人或结构后攻击'],['structure',5,'检查支撑点是否能触发连锁坍塌'],['glass',4,'评估玻璃结构的破坏收益'],['wood',3,'寻找木结构连接点，避免无效连射'],['stone',2,'避免盲打石块，寻找替代破坏路径'],['enemy',2,'可攻击目标；先确认射击窗口'],['resource',1,'仅在安全窗口收集资源'],['buddy',1,'目标密集时评估队友范围收益']].forEach(([k,b,w])=>add(k,b,w));
- if(player)['danger','projectile'].flatMap(of).filter(m=>dist(m)<.18).forEach(m=>out.push({action:'紧急规避：危险接近角色',priority:0,reason:'危险标记与角色距离 '+dist(m).toFixed(3)+'；先确认截图标注准确',target:{x:m.x,y:m.y},confidence:'人工标注坐标距离阈值'}));
+ if(player)for(const kind of ['danger','projectile'])for(const m of of(kind)){const d=dist(m);if(d<.18)out.push({action:'紧急规避：危险接近角色',priority:0,reason:'危险标记与角色距离 '+d.toFixed(3)+'；先确认截图标注准确',target:{x:m.x,y:m.y},confidence:'人工标注坐标距离阈值'})}
  if(of('transform').length){
   const imminent=['danger','projectile'].some(k=>of(k).some(m=>dist(m)<.18));
   out.push({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
