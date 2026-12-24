@@ -257,7 +257,7 @@ test('calibrated ballistic angles are visible in tactical decision results',()=>
 });
 test('dataset prelabel import validates format, limits, boxes and reports skipped predictions',()=>{
  const html=fs.readFileSync('dataset.html','utf8');
- for(const snippet of ["payload.format!=='abt-prelabels-v1'","incoming.length>500","im.boxes.length>5000","b.score>1","跳过无效框","所有 AI 框仍需人工核验"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ["payload.format!=='abt-prelabels-v1'","payload.images.length>500","im.boxes.length>5000","b.score>1","跳过无效框","所有 AI 框仍需人工核验"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline-script'}));
 });
