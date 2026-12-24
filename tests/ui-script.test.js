@@ -3,6 +3,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 
+test('main vision lab imports ONNX boxes as review-only candidates',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/id="prelabelImport"/);
+ assert.match(html,/payload\.format!=='abt-prelabels-v1'/);
+ assert.match(html,/x\.file_name===imageMeta\.name&&x\.width===image\.naturalWidth&&x\.height===image\.naturalHeight/);
+ assert.match(html,/source:'onnx'/);
+ assert.match(html,/ONNX预测，用户人工确认/);
+ assert.match(html,/尚未进入战术分析/);
+ const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
+});
 test('index.html inline JavaScript parses without syntax errors',()=>{
  const html=fs.readFileSync('index.html','utf8');
  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
