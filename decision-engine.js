@@ -13,8 +13,8 @@ function summarizeCalibration(samples=[],context={}){
  if(!character||!weapon||!Array.isArray(samples))return null;
  const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);
  if(rows.length<3)return null;
- const median=key=>{const a=rows.map(x=>x[key]).sort((x,y)=>x-y),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
- return {character,weapon,evidence_count:rows.length,speed:median('speed'),gravity:median('gravity')};
+ const median=a=>{const v=[...a].sort((x,y)=>x-y),m=Math.floor(v.length/2);return v.length%2?v[m]:(v[m-1]+v[m])/2},speed=median(rows.map(x=>x.speed)),gravity=median(rows.map(x=>x.gravity)),speed_mad=median(rows.map(x=>Math.abs(x.speed-speed))),gravity_mad=median(rows.map(x=>Math.abs(x.gravity-gravity))),speed_relative_mad=speed_mad/speed,gravity_relative_mad=gravity_mad/gravity;
+ return {character,weapon,evidence_count:rows.length,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,reliability:speed_relative_mad>.15||gravity_relative_mad>.15?'波动较大：建议继续校准':'样本波动较低（仅供参考）'};
 }
 function rank(input=[],policy,context={}){
  const marks=(Array.isArray(input)?input:[]).filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
