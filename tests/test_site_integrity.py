@@ -46,3 +46,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("function readPolicy(data)", source)
+        self.assertIn("feedback_summary", source)
+        self.assertIn("AI反馈审计", source)
+        self.assertIn("必须是数组", source)
