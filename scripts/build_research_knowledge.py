@@ -83,7 +83,7 @@ def build():
             "Training asset count is controlled by the separate per-asset license audit."
         ]
     }
-    (DOCS / "research-knowledge.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (DOCS / "research-knowledge.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     lines = ["# ABT 研究知识索引", "", f"- 更新时间：{payload['generated_at']}",
              f"- 索引记录：{len(records)}", "- 可训练视觉素材：0（以独立授权审核报告为准）",
              "- 方法：公开资料关键词分类；不是AI模型推理或视频内容理解。", ""]
@@ -94,7 +94,7 @@ def build():
         if not rows:
             lines += ["- 暂无匹配资料"]
         lines += [""]
-    (DOCS / "research-knowledge.md").write_text("\\n".join(lines), encoding="utf-8")
+    (DOCS / "research-knowledge.md").write_text(chr(10).join(lines), encoding="utf-8")
     print(f"Research knowledge index: {len(records)} records across {len(TOPICS)} topics")
     return payload
 
