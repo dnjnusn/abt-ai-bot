@@ -248,3 +248,22 @@ test('experiment page surfaces repeated failure patterns by exact scenario and a
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
+
+test('calibrated ballistic angles are visible in tactical decision results',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.ok(html.includes("(x.aim?'｜'+x.aim:'' )")||html.includes("(x.aim?'｜'+x.aim:'')"));
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script'}));
+});
+test('dataset prelabel import validates format, limits, boxes and reports skipped predictions',()=>{
+ const html=fs.readFileSync('dataset.html','utf8');
+ for(const snippet of ["payload.format!=='abt-prelabels-v1'","incoming.length>500","im.boxes.length>5000","b.score>1","跳过无效框","所有 AI 框仍需人工核验"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline-script'}));
+});
+test('experiment failure display includes the denominator and labels cause shares correctly',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ for(const snippet of ["attempts=rows.filter","failureTotal+'/'+attempts","占失败记录"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
+});
