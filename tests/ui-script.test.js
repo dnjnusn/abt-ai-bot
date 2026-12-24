@@ -183,3 +183,18 @@ test('experiment failure taxonomy matches mission review categories',()=>{
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
+
+test('mission sync keeps the selected failure cause instead of overwriting it',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ const match=html.match(/row=\{level:state\.level,[^}]+\}/);
+ assert.ok(match,'mission database row exists');
+ assert.equal((match[0].match(/failure:/g)||[]).length,1,'failure key must occur once');
+ assert.ok(match[0].includes('failure:state.failure'),'selected cause is persisted');
+ assert.ok(!match[0].includes("failure:''"),'selected cause must not be overwritten by empty value');
+});
+test('experiment failure options are unique',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ const block=html.match(/<select id="failure">([\s\S]*?)<\/select>/)?.[1]||'';
+ const labels=[...block.matchAll(/<option(?: value="[^"]*")?>(.*?)<\/option>/g)].map(x=>x[1]);
+ assert.equal(labels.length,new Set(labels).size,'failure labels must not be duplicated');
+});
