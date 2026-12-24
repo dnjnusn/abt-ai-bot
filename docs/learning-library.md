@@ -1,6 +1,6 @@
 # ABT AI Bot · 自主学习资料库
 
-- 更新时间：2026-12-24T12:53:04.330854+00:00
+- 更新时间：2026-12-24T12:54:37.212606+00:00
 - 收录视频：20 条
 - 成功收集字幕：0 条；字幕不可用/提取失败：20 条
 - 获取方式：公开视频搜索结果 + 可访问的英文/中文字幕；没有字幕的视频只保存基本资料。
@@ -41,15 +41,7 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
-### 5. I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...
-
-- 频道：ColdStoner
-- 视频：[打开观看](https://www.youtube.com/watch?v=gDaXFEmQ1_w)
-- 时长（秒）：2515
-- 字幕状态：未取得字幕/提取失败
-- 搜索主题：Angry Birds Transformers gameplay walkthrough
-
-### 6. Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)
+### 5. Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)
 
 - 频道：TapGameplay
 - 视频：[打开观看](https://www.youtube.com/watch?v=hop6TUWR1a4)
@@ -57,19 +49,27 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
-### 7. Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24
+### 6. I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...
 
-- 频道：PacmanG3
-- 视频：[打开观看](https://www.youtube.com/watch?v=GmqPqD654kw)
-- 时长（秒）：920
+- 频道：ColdStoner
+- 视频：[打开观看](https://www.youtube.com/watch?v=gDaXFEmQ1_w)
+- 时长（秒）：2515
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
-### 8. Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26
+### 7. Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26
 
 - 频道：PacmanG3
 - 视频：[打开观看](https://www.youtube.com/watch?v=LM1oYhu8MBs)
 - 时长（秒）：2421
+- 字幕状态：未取得字幕/提取失败
+- 搜索主题：Angry Birds Transformers gameplay walkthrough
+
+### 8. Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)
+
+- 频道：TapGameplay
+- 视频：[打开观看](https://www.youtube.com/watch?v=D0pcEW549l0)
+- 时长（秒）：938
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
@@ -105,23 +105,31 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers tips strategy characters
 
-### 13. How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers
+### 13. Angry Birds Transformers Galvatron Gameplay Guide
 
-- 频道：RedsRabb1t
-- 视频：[打开观看](https://www.youtube.com/watch?v=PGmVH-bD6FM)
-- 时长（秒）：30
+- 频道：sonicOring
+- 视频：[打开观看](https://www.youtube.com/watch?v=fkS0qmrPN9g)
+- 时长（秒）：132
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers tips strategy characters
 
-### 14. Angry Birds Transformers: Jenga Mode Explained!
+### 14. Angry Birds Transformers Optimus Prime Gameplay Guide
 
-- 频道：ZIZUBerry Gameplay
-- 视频：[打开观看](https://www.youtube.com/watch?v=koBiu_m2Pms)
-- 时长（秒）：125
+- 频道：sonicOring
+- 视频：[打开观看](https://www.youtube.com/watch?v=ROskZgjj494)
+- 时长（秒）：122
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers tips strategy characters
 
-### 15. Angry Birds 2 - Play as Leonard Tutorial
+### 15. Angry Birds Transformers Bumblebee Gameplay Guide
+
+- 频道：sonicOring
+- 视频：[打开观看](https://www.youtube.com/watch?v=9boOixkY-rY)
+- 时长（秒）：161
+- 字幕状态：未取得字幕/提取失败
+- 搜索主题：Angry Birds Transformers tips strategy characters
+
+### 16. Angry Birds 2 - Play as Leonard Tutorial
 
 - 频道：Angry Birds
 - 视频：[打开观看](https://www.youtube.com/watch?v=pOE3odTt47U)
@@ -129,7 +137,7 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
-### 16. Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown
+### 17. Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown
 
 - 频道：Nighty Knight Gaming
 - 视频：[打开观看](https://www.youtube.com/watch?v=uxQcqjzKFYA)
@@ -137,7 +145,7 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
-### 17. Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig
+### 18. Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig
 
 - 频道：Nighty Knight Gaming
 - 视频：[打开观看](https://www.youtube.com/watch?v=9NODh3mo6Io)
@@ -145,7 +153,7 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
-### 18. Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.
+### 19. Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.
 
 - 频道：Live Hornet
 - 视频：[打开观看](https://www.youtube.com/watch?v=NOWSrS7VjMc)
@@ -153,18 +161,10 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
-### 19. Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards
+### 20. Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards
 
 - 频道：ZIZUBerry Gameplay
 - 视频：[打开观看](https://www.youtube.com/watch?v=3XRxTwxD8To)
 - 时长（秒）：961
-- 字幕状态：未取得字幕/提取失败
-- 搜索主题：Angry Birds Transformers boss level guide
-
-### 20. Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica
-
-- 频道：Nighty Knight Gaming
-- 视频：[打开观看](https://www.youtube.com/watch?v=P3AfIpPVkjQ)
-- 时长（秒）：415
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
