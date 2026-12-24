@@ -45,6 +45,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         second = json.loads((ROOT / "examples/public-gameplay-beach-assault.json").read_text(encoding="utf-8"))
         self.assertEqual(second["image"], {"width": 600, "height": 450})
         self.assertEqual(len(second["marks"]), 7)
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("techtudo.com.br/review/angry-birds-transformers.ghtml", page)
+        self.assertIn("148apps.com/angry-birds-transformers/canada-angry-birds-transformers/", page)
+        self.assertIn("版权/训练许可未核实", page)
 
     def test_expected_pages_exist(self):
         for page in PAGES:
