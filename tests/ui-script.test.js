@@ -82,7 +82,7 @@ test('experiment page links weapon calibration with field results',()=>{
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
  for(const id of ['weapon','calibrationStats','save','policy'])assert.match(html,new RegExp('id="'+id+'"'));
  assert.match(html,/abt-aim-calibration-v1/);
- assert.match(html,/r\.weapon===g\.weapon/);
+ assert.match(html,/testGroups\[JSON\.stringify\(\[g\.level,g\.character,g\.weapon\]\)\]/);
 });
 test('weapon calibration UI exposes portable backup controls',()=>{
  const html=fs.readFileSync('index.html','utf8');
