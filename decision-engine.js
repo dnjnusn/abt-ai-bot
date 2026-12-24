@@ -11,10 +11,10 @@ function solveBallisticAngles(dx,dy,speed,gravity){
 function summarizeCalibration(samples=[],context={}){
  const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
  if(!character||!weapon||!Array.isArray(samples))return null;
- const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);
- if(rows.length<3)return null;
- const median=a=>{const v=[...a].sort((x,y)=>x-y),m=Math.floor(v.length/2);return v.length%2?v[m]:(v[m-1]+v[m])/2},speed=median(rows.map(x=>x.speed)),gravity=median(rows.map(x=>x.gravity)),speed_mad=median(rows.map(x=>Math.abs(x.speed-speed))),gravity_mad=median(rows.map(x=>Math.abs(x.gravity-gravity))),speed_relative_mad=speed_mad/speed,gravity_relative_mad=gravity_mad/gravity;
- return {character,weapon,evidence_count:rows.length,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,reliability:speed_relative_mad>.15||gravity_relative_mad>.15?'波动较大：建议继续校准':'样本波动较低（仅供参考）'};
+ const speeds=[],gravities=[];samples.forEach(x=>{if(x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0){speeds.push(x.speed);gravities.push(x.gravity)}});
+ if(speeds.length<3)return null;
+ const median=a=>{a.sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2},speed=median(speeds),gravity=median(gravities),speed_mad=median(speeds.map(x=>Math.abs(x-speed))),gravity_mad=median(gravities.map(x=>Math.abs(x-gravity))),speed_relative_mad=speed_mad/speed,gravity_relative_mad=gravity_mad/gravity;
+ return {character,weapon,evidence_count:speeds.length,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,reliability:speed_relative_mad>.15||gravity_relative_mad>.15?'波动较大：建议继续校准':'样本波动较低（仅供参考）'};
 }
 function rank(input=[],policy,context={}){
  const marks=[],byKind=new Map();
