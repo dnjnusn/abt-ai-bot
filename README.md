@@ -9,7 +9,7 @@ Angry Birds Transformers 辅助分析工具。面向 iPad/iPhone，采用静态�
 - `examples/`：两份公开实战截图人工标注示例（不同画面尺寸），仅供流程演示，授权未核实，不可用于训练
 - 实战记录、失败复盘、策略导入导出：`experiment.html`（区分完全成功与部分成功，避免混淆统计口径）
 - 数据集框选、COCO/YOLO 导出与打包：`dataset.html`、`prepare.html`
-- ONNX 本地预标注：`prelabel.html`
+- ONNX 本地预标注：`prelabel.html`（检查 NCHW 三通道、batch=1 输入；批量图片单张失败不再中断整批）
 - 本地视频抽帧：`video-frame.html`
 - 公开资料索引：`research.html`
 
