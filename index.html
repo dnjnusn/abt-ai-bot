@@ -35,7 +35,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <div><label for="note">备注（可选）</label><input id="note" type="text" placeholder="例如：屏幕右侧敌人" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)"></div>
 </div>
 <div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
-<div class="actions"><button id="scan" disabled>扫描彩色目标候选</button><button id="clearCandidates" class="secondary" disabled>隐藏候选框</button><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div>
+<div class="actions"><button id="scan" disabled>扫描彩色目标候选</button><button id="clearCandidates" class="secondary" disabled>隐藏候选框</button><button id="undo" class="secondary" disabled>撤销上一个</button><button id="clear" class="secondary" disabled>清空标记</button><button id="export" disabled>导出 JSON</button></div><div class="panel" style="margin-top:12px;padding:12px;background:#101a2a"><strong>扫描结果（可直接点选标记）</strong><div id="candidateList" class="hint" style="margin-top:8px">导入截图后点击“扫描彩色目标候选”。结果会显示在这里。</div></div>
 <div style="margin-top:12px"><label for="import">导入之前导出的标注 JSON</label><input id="import" type="file" accept="application/json,.json"></div>
 <p class="hint">候选框是本地颜色/连通区域启发式检测，不是 AI 物体识别；可能把特效、背景或 UI 当成目标。请人工确认后再标记。</p><div class="status" id="status" role="status"></div>
 </section>
@@ -135,13 +135,24 @@ function importSessionHistory(data){
  renderSessionHistory();
  return {imported:imported.length,total:sessions.length};
 }
+function renderCandidateList(){
+ const host=$('candidateList');if(!host)return;host.innerHTML='';
+ if(!candidates.length){host.textContent=image?'尚无候选框。点击上方“扫描彩色目标候选”开始扫描。':'请先导入游戏截图。';return}
+ candidates.forEach((b,i)=>{
+  const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #304158';
+  const info=document.createElement('span');info.textContent='候选 '+(i+1)+' · '+Math.round(b.x*100)+'%/'+Math.round(b.y*100)+'% · '+b.pixels+' 像素';
+  const btn=document.createElement('button');btn.type='button';btn.textContent='标记为'+$('kind').selectedOptions[0].textContent;btn.style.cssText='font-size:12px;padding:7px 9px;white-space:nowrap';
+  btn.addEventListener('click',()=>{marks.push({kind:$('kind').value,x:Number((b.x+b.w/2).toFixed(5)),y:Number((b.y+b.h/2).toFixed(5)),note:'候选框人工确认'});candidates.splice(i,1);$('status').textContent='已将候选 '+(i+1)+' 加入标记；当前类别：'+$('kind').selectedOptions[0].textContent;render()});
+  row.append(info,btn);host.appendChild(row);
+ });
+}
 function render(){
  items.innerHTML='';
  if(!marks.length){items.innerHTML='<li>尚无标记</li>'}
  marks.forEach((m,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+({enemy:'敌方猪 / Eggbot',player:'玩家角色',resource:'金币 / 能量资源',structure:'建筑 / 支撑结构',tnt:'TNT 炸药箱',glass:'玻璃结构',wood:'木结构',stone:'石结构',danger:'坠落巨石 / 路面危险',shooter:'敌方射手',projectile:'敌方来袭弹体',transform:'变形按钮',buddy:'队友攻击按钮',other:'其他',obstacle:'旧版障碍物',ui:'旧版界面按钮'}[m.kind]||'旧版标记')+' · x='+m.x.toFixed(3)+', y='+m.y.toFixed(3)+(m.note?' · '+m.note:'');items.appendChild(li)});
  $('undo').disabled=!marks.length;$('clear').disabled=!marks.length;$('export').disabled=!marks.length;$('scan').disabled=!image;$('clearCandidates').disabled=!candidates.length;
  if(image&&imageMeta)saveSession();
- draw();
+ renderCandidateList();draw();
  $('analyze').disabled=!marks.length;$('decide').disabled=!marks.length;
 }
 function scanCandidates(){
@@ -193,10 +204,10 @@ function scanCandidates(){
    return ix*iy/Math.min(a.w*a.h,b.w*b.h)>.5;
   });
   if(!overlap)candidates.push(b);
-  if(candidates.length>=40)break;
+  if(candidates.length>=24)break;
  }
  render();
- $('status').textContent='材质增强扫描完成：找到 '+candidates.length+' 个候选区域（包含暗色低饱和边缘）。木块、石块仍需人工确认，背景纹理也可能误检。';
+ $('status').textContent='扫描完成：找到 '+candidates.length+' 个候选区域。候选清单已显示在扫描按钮下方；选择目标类别后，可直接点每行“标记为…”，不必在图片上找小框。';
 }
 function analyzeScene(){
  const player=marks.find(m=>m.kind==='player');
