@@ -5,12 +5,7 @@ const vm=require('node:vm');
 
 test('main vision lab imports ONNX boxes as review-only candidates',()=>{
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/id="prelabelImport"/);
- assert.match(html,/payload\\.format!=='abt-prelabels-v1'/);
- assert.match(html,/x\\.file_name===imageMeta\\.name&&x\\.width===image\\.naturalWidth&&x\\.height===image\\.naturalHeight/);
- assert.match(html,/source:'onnx'/);
- assert.match(html,/ONNX预测，用户人工确认/);
- assert.match(html,/尚未进入战术分析/);
+ for(const snippet of ['id="prelabelImport"',"payload.format!=='abt-prelabels-v1'","x.file_name===imageMeta.name&&x.width===image.naturalWidth&&x.height===image.naturalHeight","source:'onnx'","ONNX预测，用户人工确认","尚未进入战术分析"])assert.ok(html.includes(snippet),'missing '+snippet);
 });
 
 test('index.html inline JavaScript parses without syntax errors',()=>{
