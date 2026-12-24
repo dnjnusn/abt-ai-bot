@@ -35,7 +35,7 @@ test('main vision lab imports ONNX boxes as review-only candidates',()=>{
 
 test('index.html inline JavaScript parses without syntax errors',()=>{
  const html=fs.readFileSync('index.html','utf8');
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+for(const [name,html] of [["prelabel",pre],["dataset",data]])for(const source of html.split('<script').slice(1).map(x=>x.slice(x.indexOf('>')+1).split('</script>')[0]).filter(x=>x.trim()))assert.doesNotThrow(()=>new vm.Script(source,{filename:name+'.html:inline-script'}));
  assert.ok(scripts.length>0,'expected at least one inline script');
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
