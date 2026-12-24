@@ -176,3 +176,10 @@ test('mission review captures structured failure causes for strategy analysis',(
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
+
+test('experiment failure taxonomy matches mission review categories',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ for(const label of ['弹道估计偏差','目标识别错误','射击时机不当','武器选择不当','队友技能范围/时机不当','结构支撑判断错误'])assert.ok(html.includes('<option>'+label+'</option>'),'missing '+label);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
+});
