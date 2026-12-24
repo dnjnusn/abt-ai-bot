@@ -6,7 +6,7 @@ Angry Birds Transformers 辅助分析工具。面向 iPad/iPhone，采用静态�
 
 - 截图导入、人工标注、规则战术建议：`index.html` + `decision-engine.js`
 - 多截图标注历史自动保存（本机最多30份）与批量导出；同一原图重新导入可恢复标注
-- `examples/public-gameplay-annotated.json`：公开实战截图人工标注示例，仅供流程演示，授权未核实，不可用于训练
+- `examples/`：两份公开实战截图人工标注示例（不同画面尺寸），仅供流程演示，授权未核实，不可用于训练
 - 实战记录、失败复盘、策略导入导出：`experiment.html`
 - 数据集框选、COCO/YOLO 导出与打包：`dataset.html`、`prepare.html`
 - ONNX 本地预标注：`prelabel.html`
