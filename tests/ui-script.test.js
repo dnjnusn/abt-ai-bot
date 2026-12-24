@@ -364,6 +364,7 @@ test('vision candidate flood fill reuses the grown mask as its visited map',()=>
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf('function scanCandidates()'),end=html.indexOf('function analyzeScene()',start),block=html.slice(start,end);
  assert.match(block,/grown\[p\]!==1/);assert.match(block,/grown\[n\]===1/);assert.doesNotMatch(block,/seen=new Uint8Array/);
 });
+test('dataset duplicate-box validation uses spatial cells instead of all-pairs scanning',()=>{const html=fs.readFileSync('dataset.html','utf8'),start=html.indexOf('function checkData()'),end=html.indexOf("$('yolo').onclick",start),block=html.slice(start,end);assert.match(block,/length:400/);assert.match(block,/range=b=>/);assert.match(block,/cells\[y\*20\+x\]/);assert.match(block,/new Set/);assert.doesNotMatch(block,/for\(let k=j\+1;k<im\.boxes\.length;k\+\+\)/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'dataset.html:inline'}));});
 test('dataset duplicate-box validation skips disjoint boxes before IoU math',()=>{
  const html=fs.readFileSync('dataset.html','utf8'),start=html.indexOf('function checkData()'),end=html.indexOf("$('yolo').onclick",start),block=html.slice(start,end);
  assert.match(block,/q\.x>=b\.x\+b\.w\|\|q\.x\+q\.w<=b\.x\|\|q\.y>=b\.y\+b\.h\|\|q\.y\+q\.h<=b\.y/);
