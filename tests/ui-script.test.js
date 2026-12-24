@@ -291,3 +291,11 @@ test('prelabel preview resolves source files through a name index',()=>{
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline-script'}));
 });
+
+test('experiment policy export aggregates failure and recommendation feedback in one pass',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ assert.ok(html.includes("const failureGroups={},feedbackGroups={};rows.forEach(r=>{"));
+ assert.ok(!html.includes("const feedbackGroups={};rows.filter(r=>r.level&&r.character&&r.predicted"));
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
+});
