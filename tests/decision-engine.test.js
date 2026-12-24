@@ -86,3 +86,10 @@ test('spatial index respects aspect ratio and exact distance thresholds',()=>{
  assert.ok(rank(marks,null,{aspectRatio:1}).some(x=>x.action.includes('队友攻击候选')));
  assert.ok(!rank(marks,null,{aspectRatio:9}).some(x=>x.action.includes('队友攻击候选')));
 });
+
+test('calibration summary preserves medians and MAD with one sample traversal',()=>{
+ const {summarizeCalibration}=require('../decision-engine.js');
+ const samples=[{character:'A',weapon:'B',speed:10,gravity:4},{character:'A',weapon:'B',speed:12,gravity:6},{character:'A',weapon:'B',speed:11,gravity:5},{character:'X',weapon:'B',speed:99,gravity:99}];
+ const result=summarizeCalibration(samples,{character:'A',weapon:'B'});
+ assert.equal(result.evidence_count,3);assert.equal(result.speed,11);assert.equal(result.gravity,5);assert.equal(result.speed_mad,1);assert.equal(result.gravity_mad,1);
+});
