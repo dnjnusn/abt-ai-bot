@@ -244,7 +244,7 @@ test('mission board can restore its own exported report without losing completio
 });
 test('experiment page surfaces repeated failure patterns by exact scenario and action',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
- for(const snippet of ['id="failureContexts"',"failureGroups={}", "r.level,r.character,r.weapon||'未指定武器',r.action,r.failure||'未分类'",'filter(([,n])=>n>=2)','重复失败模式'])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="failureContexts"',"failureGroups={}", "r.level,r.character,r.weapon||'未指定武器',r.action,cause].join('｜')",'filter(([,n])=>n>=2)','重复失败模式'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
@@ -264,6 +264,8 @@ test('dataset prelabel import validates format, limits, boxes and reports skippe
 test('experiment failure display includes the denominator and labels cause shares correctly',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
  for(const snippet of ["let attempts=0;rows.forEach","failureTotal+'/'+attempts","占失败记录"])assert.ok(html.includes(snippet),'missing '+snippet);
+ const knowledge=html.slice(html.indexOf('function renderKnowledge'),html.indexOf('function kbMetric'));
+ assert.ok(!knowledge.includes('rows.filter'),'knowledge view must reuse draw aggregates');
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
