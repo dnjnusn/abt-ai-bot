@@ -2,6 +2,7 @@
 """Audit visual assets before they can enter the ABT training set."""
 from __future__ import annotations
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -42,6 +43,14 @@ def audit(data):
             reasons.append("not verified as exact ABT game content")
         if item.get("license") not in ALLOWED_LICENSES or item.get("license_verified") is not True:
             reasons.append("license not explicitly verified from the asset source")
+        if item.get("training_allowed") is not True:
+            reasons.append("training permission is not explicitly confirmed")
+        if not https_url(item.get("license_url")):
+            reasons.append("missing HTTPS license evidence URL")
+        if not https_url(item.get("game_match_evidence_url")):
+            reasons.append("missing HTTPS exact-game evidence URL")
+        if not isinstance(item.get("reviewed_at"), str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", item["reviewed_at"]):
+            reasons.append("missing review date (YYYY-MM-DD)")
         if not isinstance(item.get("attribution"), str) or not item["attribution"].strip():
             reasons.append("missing attribution")
         digest = item.get("sha256")
