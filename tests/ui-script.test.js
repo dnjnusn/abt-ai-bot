@@ -155,3 +155,10 @@ test('mission review syncs actual execution into experiment database without dup
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
+
+test('YOLO packer retains valid background-only images in train/validation split',()=>{
+ const html=fs.readFileSync('prepare.html','utf8');
+ for(const snippet of ['annotated=entries.filter(([,v])=>v.length),n=entries.length','if(!annotated.length)','Background images: '+(n-annotated.length)','empty label files to reduce false positives','纯背景图保留为空标签'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).join('\n');
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'prepare.html:inline-script'}));
+});
