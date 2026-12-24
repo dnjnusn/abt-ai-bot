@@ -198,3 +198,5 @@ test('experiment failure options are unique',()=>{
  const labels=[...block.matchAll(/<option(?: value="[^"]*")?>(.*?)<\/option>/g)].map(x=>x[1]);
  assert.equal(labels.length,new Set(labels).size,'failure labels must not be duplicated');
 });
+
+test('experiment analytics shows cause share across failed and partial runs',()=>{const html=fs.readFileSync('experiment.html','utf8');assert.ok(html.includes('failureTotal=Object.values(failures).reduce'));assert.ok(html.includes("Math.round(n/failureTotal*100)+'%'"));const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));});
