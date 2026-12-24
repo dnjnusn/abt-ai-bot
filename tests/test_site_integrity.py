@@ -32,7 +32,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("abt-vision-sessions-v1", source)
         self.assertIn("sessionId(file,width,height)", source)
-        self.assertIn("保存30份", source)
+        self.assertIn("最多保留30份", source)
         self.assertIn("导出全部历史标注", source)
         self.assertIn("readSessions().find", source)
 
