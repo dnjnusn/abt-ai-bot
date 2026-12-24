@@ -10,6 +10,16 @@ test('index.html inline JavaScript parses without syntax errors',()=>{
  scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script-'+i})));
 });
 
+test('experiment page recommends only exact-match tactics with minimum evidence and risk disclosure',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ for(const id of ['recLevel','recCharacter','recWeapon','recommend','recommendResult'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/r\.level===level&&r\.character===character/);
+ assert.match(html,/a\.n>=3/);
+ assert.match(html,/历史失败\/部分成功占比/);
+ assert.match(html,/没有找到完全匹配的实战记录/);
+ const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
+ scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script-'+i})));
+});
 test('experiment page provides searchable evidence-graded local tactical knowledge base',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
  for(const id of ['kbLevel','kbCharacter','kbWeapon','kbSummary','knowledgeResults'])assert.match(html,new RegExp('id="'+id+'"'));
