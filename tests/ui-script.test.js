@@ -321,3 +321,23 @@ test('prelabel per-image evaluation only initializes classes present in that ima
  assert.match(html,/imageClasses\.forEach\(kind=>counts\.set/);
  assert.doesNotMatch(html,/classes=new Set\(\)/);
 });
+
+test('prelabel inference progress counts boxes incrementally instead of rescanning results',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ assert.match(html,/let totalBoxes=0/);assert.match(html,/totalBoxes\+=result\.boxes\.length/);
+ assert.doesNotMatch(html,/results\.reduce\(\(n,x\)=>n\+x\.boxes\.length,0\)/);
+});
+test('dataset refresh renders entries and totals boxes in one pass',()=>{
+ const html=fs.readFileSync('dataset.html','utf8');
+ assert.match(html,/let total=0;\$\('list'\)\.replaceChildren\(\);all\.forEach\(x=>\{total\+=x\.boxes\.length/);
+ assert.doesNotMatch(html,/all\.reduce\(\(n,x\)=>n\+x\.boxes\.length,0\)/);
+ assert.match(html,/for\(let k=j\+1;k<im\.boxes\.length;k\+\+\)/);
+});
+test('experiment aggregates AI feedback during the primary records pass',()=>{
+ const html=fs.readFileSync('experiment.html','utf8');
+ assert.match(html,/feedback=\{total:0,match:0,success:0,partial:0,fail:0\}/);
+ assert.match(html,/if\(r\.predicted\)\{feedback\.total\+\+/);
+ assert.doesNotMatch(html,/feedbackRows\.reduce/);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));
+});
