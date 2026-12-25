@@ -53,3 +53,20 @@ test('frame gateway rejects unsupported pixel formats and oversized frames befor
  assert.equal((await g.submit({...base,width:65,height:65,rowBytes:260,data:new Uint8Array(4)})).reason,'frame_too_large');
  assert.equal(calls,0);assert.equal(g.snapshot().processed,0);
 });
+
+test('frame gateway requires owned byte buffers and isolates input mutation',async()=>{
+ let received;const source=new Uint8Array(64);source[0]=7;
+ const g=Gateway.create({now:()=>1000,detect:async f=>{received=f;return []}});
+ const p=g.submit({...frame(1000),data:source});source[0]=99;
+ assert.equal((await p).accepted,true);assert.notEqual(received.data,source);assert.equal(received.data[0],7);
+ assert.equal((await g.submit({...frame(1100),data:[...pixels()]})).reason,'invalid_pixel_buffer');
+});
+test('stopping during active inference immediately cancels its result',async()=>{
+ let release;const gate=new Promise(resolve=>release=resolve);
+ const g=Gateway.create({now:()=>1000,detect:async()=>{await gate;return []}});
+ const pending=g.submit(frame(1000,'active'));
+ assert.equal(g.snapshot().inFlight,true);
+ g.stop();assert.equal((await pending).reason,'stopped_during_inference');
+ release();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(g.snapshot().processed,0);assert.equal(g.snapshot().executionEnabled,false);
+});
