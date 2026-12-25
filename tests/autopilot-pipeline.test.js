@@ -15,3 +15,13 @@ test('orchestrator integrates observation threats advisory plan and stop',()=>{c
 test('orchestrator requires an observation before decisions',()=>{assert.equal(Orchestrator.create().decide([]).valid,false)});
 
 test('orchestrator reuses existing playbook and roster intelligence',()=>{const a=Orchestrator.create();a.ingest({id:'decision-frame',timestamp:100,width:100,height:100,detections:[{kind:'enemy',x:.7,y:.4}]},100);const r=a.decide([] ,100,{catalog:{playbooks:[{id:'boss',name:'Boss plan',scope:['boss'],when:['boss'],steps:['observe']}]},query:{goal:'boss'},characters:[{id:'c1',health_percent:90}],weapons:[{id:'w1',effective_targets:['boss']}],context:{target:'boss'}});assert.equal(r.valid,true);assert.equal(r.decision.strategy_matches[0].id,'boss');assert.equal(r.decision.automatic_selection,false)});
+
+test('orchestrator connects local pixel inference to observation and advisory decision',async()=>{
+ const Orchestrator=require('../autopilot-orchestrator');
+ const a=Orchestrator.create({frameClock:()=>1000,detector:async()=>[{kind:'enemy',x:.7,y:.4,confidence:.95,source:'local-model'}]});
+ const result=await a.ingestPixels({id:'pixels-1',timestamp:1000,width:2,height:2,rowBytes:8,data:new Uint8Array(16)},1000);
+ assert.equal(result.valid,true);assert.equal(result.state.live_capture_verified,false);
+ assert.equal(result.executionEnabled,false);assert.equal(a.decide([]).valid,true);
+ assert.equal(a.snapshot().frameGateway.processed,1);
+ a.stop();assert.equal((await a.ingestPixels({id:'pixels-2',timestamp:1100,width:2,height:2,rowBytes:8,data:new Uint8Array(16)},1100)).valid,false);
+});
