@@ -25,3 +25,6 @@ test('workbench rejects oversized battle datasets instead of silently truncating
 test('workbench import previews and experiment comparisons cap large input before scanning',()=>{const rows=Array(12001).fill({id:'x'});assert.equal(w.safeImportPreview([],rows).valid,false);assert.equal(w.safeImportPreview(rows,[]).valid,false);assert.equal(w.compareVariants(rows).valid,false)});
 
 test('workbench enforces the 2 MB JSON limit for object snapshots and rejects circular data',()=>{assert.equal(w.parseAndValidate({...sample(),payload:'x'.repeat(2*1024*1024)}).valid,false);const circular={};circular.self=circular;assert.equal(w.parseAndValidate(circular).valid,false)});
+
+test('integrated reports remain usable when an optional strategy catalog is malformed',()=>{const r=w.buildIntegratedReport({...sample(),catalog:{playbooks:[null]}});assert.equal(r.battle_summary.wins,1);assert.deepEqual(r.strategy_matches,[]);assert.match(r.strategy_status,/无效/);assert.match(w.reportMarkdown(r),/策略状态/)});
+test('markdown report rejects incomplete report shapes instead of throwing',()=>{assert.equal(w.reportMarkdown({battle_summary:{total:1}}).valid,false)});
