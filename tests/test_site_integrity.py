@@ -8,16 +8,14 @@ PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
 REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html"}
 
 
-
 class AssetParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.references = []
 
     def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
         for key in ("src", "href"):
-            value = attrs.get(key, "").strip()
+            value = dict(attrs).get(key, "").strip()
             if value:
                 self.references.append(value)
 
@@ -29,15 +27,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_annotation_history_is_persisted_per_screenshot(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("abt-vision-sessions-v1", source)
-        self.assertIn("sessionId(file,width,height)", source)
-        self.assertIn("最多保留30份", source)
-        self.assertIn("导出全部历史标注", source)
-        self.assertIn("readSessions().find", source)
-        self.assertIn("function importSessionHistory(data)", source)
-        self.assertIn("恢复历史备份", source)
-        self.assertIn("备份中存在无效标记", source)
-        self.assertIn("最多保留30份", source)
+        for expected in ("abt-vision-sessions-v1", "sessionId(file,width,height)", "最多保留30份",
+                         "导出全部历史标注", "readSessions().find", "function importSessionHistory(data)",
+                         "恢复历史备份", "备份中存在无效标记"):
+            self.assertIn(expected, source)
 
     def test_public_gameplay_annotation_example_is_reference_only(self):
         import json
@@ -55,11 +48,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_onnx_prelabel_validates_model_and_continues_batch_after_failures(self):
         source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
-        self.assertIn("float32 NCHW 三通道输入", source)
-        self.assertIn("batch=1", source)
-        self.assertIn("results=[],failures=[]", source)
-        self.assertIn("failures.push(files[i].name", source)
-        self.assertIn("所有图片均已处理", source)
+        for expected in ("float32 NCHW 三通道输入", "batch=1", "results=[],failures=[]",
+                         "failures.push(files[i].name", "所有图片均已处理"):
+            self.assertIn(expected, source)
 
     def test_video_frame_zip_flows_directly_into_onnx_prelabel(self):
         video = (ROOT / "video-frame.html").read_text(encoding="utf-8")
@@ -73,7 +64,6 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_all_entry_points_exist(self):
         self.assertTrue(REQUIRED_PAGES.issubset(set(PAGES)), sorted(REQUIRED_PAGES - set(PAGES)))
-        self.assertGreaterEqual(len(PAGES), len(REQUIRED_PAGES))
 
     def test_local_assets_and_links_resolve(self):
         missing = []
@@ -91,13 +81,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn("function readPolicy(data)", source)
-        self.assertIn("feedback_summary", source)
-        self.assertIn("AI反馈审计", source)
-        self.assertIn("必须是数组", source)
-        self.assertIn("高于当前支持版本4", source)
-        self.assertIn("schema_version:4", source)
-        self.assertIn("源版本 ", source)
+        for expected in ("function readPolicy(data)", "feedback_summary", "AI反馈审计", "必须是数组",
+                         "高于当前支持版本4", "schema_version:4", "源版本 "):
+            self.assertIn(expected, source)
 
     def test_workflow_permissions_follow_least_privilege(self):
         learning = (ROOT / ".github/workflows/abt-learning.yml").read_text(encoding="utf-8")
@@ -118,11 +104,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_experiment_quality_gates_exclude_incomplete_and_indeterminate_trials(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
-        self.assertIn("关卡、角色和实际动作必须填写", source)
-        self.assertIn("生命损失必须是0到5的整数", source)
-        self.assertIn("Number.isInteger(Number(r.damage??0))", source)
-        self.assertIn("r.result!=='无法判断'", source)
-        self.assertIn("window.__abtSaving", source)
+        for expected in ("关卡、角色和实际动作必须填写", "生命损失必须是0到5的整数",
+                         "Number.isInteger(Number(r.damage??0))", "r.result!=='无法判断'",
+                         "window.__abtSaving"):
+            self.assertIn(expected, source)
 
     def test_field_test_backup_and_restore_are_available(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
@@ -131,15 +116,12 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("恢复上次自动备份", source)
         self.assertIn("单次最多导入10000条记录", source)
 
+    def test_prelabel_inverts_rounded_letterbox_with_independent_axis_scales(self):
+        source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
+        for expected in ("scaleX=nw/w,scaleY=nh/h", "(data[k]-padX)/scaleX",
+                         "(data[k+1]-padY)/scaleY", "bw/scaleX", "bh/scaleY"):
+            self.assertIn(expected, source)
+
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_prelabel_inverts_rounded_letterbox_with_independent_axis_scales(self):
-        source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
-        self.assertIn("scaleX=nw/w,scaleY=nh/h", source)
-        self.assertIn("(data[k]-padX)/scaleX", source)
-        self.assertIn("(data[k+1]-padY)/scaleY", source)
-        self.assertIn("bw/scaleX", source)
-        self.assertIn("bh/scaleY", source)
-
