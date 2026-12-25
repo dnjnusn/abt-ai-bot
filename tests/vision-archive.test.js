@@ -17,3 +17,25 @@ test('archive import reports rollback failures for data that could not be restor
 
 test('concurrent archive saves serialize count checks and never exceed 500 frames',async()=>{const archive=api.createArchive(memory());const results=await Promise.allSettled(Array.from({length:501},(_,i)=>archive.save(frame('f'+i,1))));assert.equal(results.filter(x=>x.status==='fulfilled').length,500);assert.equal(results.filter(x=>x.status==='rejected').length,1);assert.equal((await archive.list()).length,500)});
 test('archive restore checks combined existing and imported frame count before writing',async()=>{const store=memory();for(let i=0;i<500;i++)await store.put(frame('old'+i,1));const archive=api.createArchive(store);await assert.rejects(archive.importAll({format:'abt-vision-archive',version:1,frames:[{id:'new',name:'new.png',type:'image/png',bytes:[1]}]}),/500张/);assert.equal((await store.getAll()).length,500)});
+
+test('archive validates image dimensions and capture timestamps when provided',()=>{
+ assert.equal(api.validFrame({...frame(),width:12001}),false);
+ assert.equal(api.validFrame({...frame(),width:10000,height:5000}),false);
+ assert.equal(api.validFrame({...frame(),created_at:'not-a-date'}),false);
+ assert.equal(api.validFrame({...frame(),width:100,height:100,created_at:'2026-01-01T00:00:00Z'}),true);
+});
+test('archive rejects duplicate IDs inside one import bundle before writing',async()=>{
+ const store=memory(),archive=api.createArchive(store),row={id:'dup',name:'dup.png',type:'image/png',bytes:[1,2]};
+ await assert.rejects(archive.importAll({format:'abt-vision-archive',version:1,frames:[row,{...row,bytes:[3]}]}),/重复 ID/);
+ assert.equal((await store.getAll()).length,0);
+});
+test('archive skips an existing ID only after validating the incoming record',async()=>{
+ const store=memory(),archive=api.createArchive(store);await archive.save(frame('existing',3));
+ await assert.rejects(archive.importAll({format:'abt-vision-archive',version:1,frames:[{id:'existing',name:'x.png',type:'image/png',bytes:[999]}]}),/二进制/);
+ assert.equal((await archive.get('existing')).blob.size,3);
+});
+test('archive rejects invalid imported dimensions and timestamps before writes',async()=>{
+ const store=memory(),archive=api.createArchive(store);
+ for(const row of [{id:'bad-size',name:'x.png',type:'image/png',width:12001,bytes:[1]},{id:'bad-time',name:'x.png',type:'image/png',created_at:'invalid',bytes:[1]}])await assert.rejects(archive.importAll({format:'abt-vision-archive',version:1,frames:[row]}),/记录无效/);
+ assert.equal((await store.getAll()).length,0);
+});
