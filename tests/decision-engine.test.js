@@ -234,7 +234,7 @@ test('TNT chain chooses the first strike point with the highest direct target va
  assert.ok(plan);
  assert.ok(plan.target.x>=.49&&plan.target.x<=.51,'choose the rightmost TNT beside the high-value shooter');
  assert.match(plan.reason,/2 个敌方目标、1 个结构目标/);
- assert.match(plan.reason,/首击点按直接覆盖价值/);
+ assert.match(plan.reason,/直接目标价值/);
 });
 test('TNT chain ranking is stable when unrelated marks are added',()=>{
  const marks=[{kind:'player',x:.05,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'enemy',x:.48,y:.5}];
