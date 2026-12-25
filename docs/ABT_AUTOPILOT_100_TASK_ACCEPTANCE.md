@@ -201,3 +201,6 @@ Status key:
 - Source and static checks are updated; macOS XcodeGen/Swift build remains the required compiler gate.
 
 - Added a single-slot OCR worker permit: when Vision falls behind, sampled frames are skipped rather than queued as unbounded full-resolution buffers; skipped work is surfaced in the host UI.
+
+- Native capture now samples one of every six 12-FPS stream callbacks before copying BGRA bytes, targeting approximately 2 OCR frames/second; a single-slot worker permit drops backlogged samples instead of accumulating full-frame buffers.
+- Native pixel-copy and Vision input paths now enforce both an 8,294,400-pixel ceiling and a 40 MB payload ceiling, with overflow-safe dimension/stride multiplication.
