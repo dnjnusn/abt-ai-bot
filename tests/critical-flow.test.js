@@ -27,3 +27,11 @@ test('tactical synthesis rejects excessive frames, detections, annotations and m
  const api=require('../tactical-synthesis');assert.throws(()=>api.synthesize(null),/object/);assert.throws(()=>api.synthesize({frames:Array(31).fill({detections:[]})}),/frames/);assert.throws(()=>api.synthesize({frames:[{detections:Array(501).fill({})}]}),/frames/);assert.throws(()=>api.synthesize({structureNodes:Array(301).fill({})}),/structure/);assert.throws(()=>api.synthesize({explosions:Array(101).fill({})}),/explosions/);
 });
 test('empty synthesis remains safe and clearly requests review',()=>{const r=require('../tactical-synthesis').synthesize({frames:[],now:100000});assert.equal(r.vision.summary.frames_seen,0);assert.ok(r.warnings.some(x=>x.includes('没有有效')));assert.equal(r.control.manual_confirmation_required,true)});
+
+test('battle learning loop links player outcomes to reviewed actions and preserves evidence limits',()=>{
+ const api=require('../battle-learning-loop'),journal=require('../game-battle-log'),records=[journal.createRecord({stage:'A',character:'C',weapon:'W',result:'win'},1000,'b1'),journal.createRecord({stage:'A',character:'C',weapon:'W',result:'loss'},2000,'b2'),journal.createRecord({stage:'B',character:'D',weapon:'X',result:'partial'},3000,'b3')],annotations=[{battle_id:'b1',action:'aim high',predicted:'aim high'},{battle_id:'b2',action:'aim high',predicted:'aim low',failure:'missed target'},{battle_id:'b3',action:'hold fire',predicted:'hold fire',failure:'timing'}],r=api.analyze(records,annotations);
+ assert.equal(r.records,3);assert.equal(r.linked_annotations,3);assert.equal(r.unlinked_annotations,0);assert.equal(r.strategy_evidence.find(x=>x.action==='aim high').samples,2);assert.equal(r.decision_comparison.comparable,3);assert.equal(r.decision_comparison.mismatched,1);assert.ok(r.failure_patterns.distinct_modes>=1);assert.equal(r.policy.automatic_strategy_change,false);
+});
+test('battle learning loop ignores orphan annotations and rejects oversized inputs',()=>{
+ const api=require('../battle-learning-loop');assert.equal(api.analyze([],[{battle_id:'missing',action:'x'}]).unlinked_annotations,1);assert.throws(()=>api.analyze(Array(2001).fill({}),[]),/2000/);assert.throws(()=>api.analyze([] ,Array(2001).fill({})),/2000/);
+});
