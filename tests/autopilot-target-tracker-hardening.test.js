@@ -47,3 +47,37 @@ test('tracker rejects sparse detection arrays and array-shaped detections',()=>{
  assert.equal(t.push({id:'array-row',timestamp:1000,detections:[Object.assign([1],{kind:'enemy',x:.5,y:.5,confidence:.9})]},1000).valid,false);
  assert.equal(t.snapshot(1000).frame_count,0);
 });
+
+test('tracker accepts exact freshness and future-skew boundaries',()=>{
+ const t=Tracker.create({maxAgeMs:500});
+ assert.equal(t.push({id:'fresh-edge',timestamp:500,detections:[]},1000).valid,true);
+ assert.equal(t.push({id:'future-edge',timestamp:1100,detections:[]},1000).valid,true);
+});
+test('tracker rejects timestamps beyond the allowed freshness boundaries',()=>{
+ const t=Tracker.create({maxAgeMs:500});
+ assert.equal(t.push({id:'too-old',timestamp:499,detections:[]},1000).valid,false);
+ assert.equal(t.push({id:'too-future',timestamp:1101,detections:[]},1000).valid,false);
+ assert.equal(t.snapshot(1000).frame_count,0);
+});
+test('tracker reset clears retained frames, duplicate IDs and timestamp watermark',()=>{
+ const t=Tracker.create();
+ assert.equal(t.push({id:'reusable',timestamp:1000,detections:[]},1000).valid,true);
+ assert.equal(t.reset(),true);
+ assert.equal(t.snapshot(1000).frame_count,0);
+ assert.equal(t.snapshot(1000).latest_timestamp,null);
+ assert.equal(t.push({id:'reusable',timestamp:900,detections:[]},1000).valid,true);
+});
+test('tracker enforces configured frame history bound',()=>{
+ const t=Tracker.create({maxFrames:2});
+ for(let i=1;i<=4;i++)assert.equal(t.push({id:'f'+i,timestamp:i*100,detections:[]},i*100).valid,true);
+ assert.equal(t.snapshot(400).frame_count,2);
+ assert.equal(t.snapshot(400).latest_timestamp,400);
+});
+test('tracker snapshot results do not expose retained frame arrays',()=>{
+ const t=Tracker.create();
+ t.push({id:'a',timestamp:1000,detections:[det()]},1000);
+ t.push({id:'b',timestamp:1100,detections:[det(.51)]},1100);
+ const view=t.snapshot(1100);
+ view.tracks[0].frame_ids.push('forged');
+ assert.equal(t.snapshot(1100).tracks[0].frame_ids.includes('forged'),false);
+});
