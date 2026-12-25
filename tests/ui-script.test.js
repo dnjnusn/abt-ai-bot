@@ -634,3 +634,19 @@ test('controller rejects invalid freshness windows instead of bypassing frame ex
  assert.throws(()=>controller.confirm(second,1,true,'frame-b',now,NaN),/frame changed or expired/);
  assert.equal(second.status,'paused');
 });
+
+test('bounded vision pipeline turns incoming frames into plans without replaying history',()=>{
+ const vision=require('../vision-evidence'),now=80000,pipeline=vision.createPipeline({maxFrames:3,minFrames:2,maxAgeMs:1000});
+ const make=i=>({id:'live-'+i,timestamp:now+i,detections:[{kind:'enemy',x:.75+i*.001,y:.5,source:'onnx',confidence:.95},{kind:'player',x:.2,y:.5,source:'onnx',confidence:.99}]});
+ assert.equal(pipeline.push(make(0),null,{},now).summary.stable_targets,0);
+ assert.equal(pipeline.push(make(1),null,{},now+1).summary.stable_targets,2);
+ const plan=pipeline.plan(null,{},now+1);
+ assert.ok(plan.actions.some(a=>a.label==='攻击敌方目标'));
+ assert.ok(plan.actions.every(a=>a.execute===false&&a.requires_confirmation===true));
+ pipeline.push(make(2),null,{},now+2);pipeline.push(make(3),null,{},now+3);
+ assert.deepEqual(pipeline.status().frame_ids,['live-1','live-2','live-3']);
+ assert.equal(pipeline.status().buffered_frames,3);
+ assert.throws(()=>pipeline.push(make(3),null,{},now+4),/duplicate pipeline frame/);
+ assert.throws(()=>pipeline.push(make(4),null,{},now+5000),/stale pipeline frame/);
+ assert.equal(pipeline.reset().buffered_frames,0);
+});

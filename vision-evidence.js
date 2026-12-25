@@ -36,7 +36,27 @@ function toActionPlan(frames,policy,context={},options={}){
  if(!engine?.create)fail('action plan engine unavailable');
  return engine.create(plan);
 }
-const api={prepare,fuse,analyze,toActionPlan};
+
+function createPipeline({maxFrames=5,maxAgeMs=2000,minFrames=2,radius=.045,minConfidence=.6}={}){
+ if(!Number.isInteger(maxFrames)||maxFrames<2||maxFrames>30||!Number.isFinite(maxAgeMs)||maxAgeMs<=0)fail('invalid pipeline limits');
+ const options={maxAgeMs,minFrames,radius,minConfidence},frames=[];
+ const snapshot=(policy,context,now)=>analyze(frames,policy,context,{...options,now});
+ return {
+  push(frame,policy,context={},now=Date.now()){
+   if(!frame||typeof frame.id!=='string'||!frame.id||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||!Number.isFinite(now))fail('invalid pipeline frame');
+   if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)fail('stale pipeline frame');
+   for(let i=frames.length-1;i>=0;i--)if(frames[i].timestamp<now-maxAgeMs)frames.splice(i,1);
+   if(frames.some(x=>x.id===frame.id))fail('duplicate pipeline frame');
+   frames.push(frame);if(frames.length>maxFrames)frames.shift();
+   return snapshot(policy,context,now);
+  },
+  analyze(policy,context={},now=Date.now()){return snapshot(policy,context,now)},
+  plan(policy,context={},now=Date.now()){return toActionPlan(frames,policy,context,{...options,now})},
+  reset(){frames.length=0;return this.status()},
+  status(){return {buffered_frames:frames.length,detections:frames.reduce((n,f)=>n+f.detections.length,0),max_frames:maxFrames,frame_ids:frames.map(f=>f.id)}}
+ };
+}
+const api={prepare,fuse,analyze,toActionPlan,createPipeline};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.ABTVisionEvidence=api;
 })();
