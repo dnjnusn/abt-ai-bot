@@ -163,6 +163,20 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertNotIn("localStorage.clear(", backup)
         self.assertIn("只统计，不自动删除", backup)
 
+    def test_repository_has_no_embedded_private_keys_and_remote_scripts_are_https(self):
+        import re
+        for path in ROOT.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in {".py", ".js", ".html", ".yml", ".yaml", ".md", ".json"}:
+                continue
+            source = path.read_text(encoding="utf-8")
+            self.assertNotRegex(source, r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")
+            self.assertNotRegex(source, r"\b(?:sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{30,})\b")
+        for page in PAGES:
+            source = (ROOT / page).read_text(encoding="utf-8")
+            for url in re.findall(r"""<script\b[^>]*\bsrc=["']([^"']+)["']""", source, flags=re.IGNORECASE):
+                if url.startswith(("http://", "//")):
+                    self.fail(f"Insecure remote script source in {page}: {url}")
+
     def test_core_pages_have_mobile_viewports_keyboard_focus_and_touch_targets(self):
         for name in ("index.html", "backup.html", "strategy-lab.html", "video-frame.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
