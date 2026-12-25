@@ -209,3 +209,6 @@ test('annotation audit accepts valid separated marks and rejects non-array input
  assert.deepEqual(out.valid_indices,[0,1,2]);
  assert.throws(()=>vision.auditMarks({}),/array/);
 });
+
+test('vision fusion and pipeline reject oversized frame or detection batches',()=>{const now=500000,tooMany=Array.from({length:501},(_,i)=>frame('f'+i,now));assert.throws(()=>vision.fuse(tooMany,{now}),/invalid fusion options/);assert.throws(()=>vision.fuse([{id:'large',timestamp:now,detections:Array(501).fill({kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9})}],{now}),/invalid fusion options/);const pipeline=vision.createPipeline({maxFrames:3});assert.throws(()=>pipeline.push({id:'large',timestamp:now,detections:Array(501).fill({kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9})},{},{},now),/invalid pipeline frame/)});
+test('vision annotation auditing and preparation cap quadratic input size',()=>{assert.throws(()=>vision.auditMarks(Array(2001).fill({kind:'enemy',x:.5,y:.5})),/2000/);assert.throws(()=>vision.prepare(Array(2001).fill({kind:'enemy',x:.5,y:.5,source:'manual'})),/invalid vision input/)});
