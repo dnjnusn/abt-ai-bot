@@ -12,3 +12,5 @@ test('storage report counts local usage and registered data without mutating sto
 test('storage report warns at four megabytes and validates adapter',()=>{const s=store({'abt-vision-labels-v1':JSON.stringify('x'.repeat(4*1024*1024))}),r=backup.storageReport(s);assert.match(r.warning,/4 MB/);assert.throws(()=>backup.storageReport({getItem:()=>null}),/storage adapter/);});
 
 test('backup allowlist includes daily and weekly operations checklist progress',()=>{const b=backup.createBundle(store({'abt-operations-routines-v1':'{"daily":["map:0"],"weekly":[]}'}));assert.deepEqual(b.data['abt-operations-routines-v1'],{daily:['map:0'],weekly:[]})});
+
+test('backup includes the player-owned strategy knowledge library',()=>{const value=[{id:'s1',title:'TNT',level:'1-1',character:'A',weapon:'W',steps:[],source_url:'https://example.org',evidence_status:'unverified'}];const b=backup.createBundle(store({'abt-strategy-library-v1':JSON.stringify(value)}));assert.deepEqual(b.data['abt-strategy-library-v1'],value)});
