@@ -46,6 +46,15 @@ def finite_yolo_box(values):
     return box
 
 
+def write_if_changed(path: Path, content: str) -> bool:
+    """Avoid rewriting deterministic outputs when a dataset has not changed."""
+    path = Path(path)
+    if path.is_file() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
 def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     data = json.loads(Path(source).read_text(encoding="utf-8"))
     if not isinstance(data, dict):
@@ -160,7 +169,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                     raise ValueError()
                 x, y, w, h = box
                 labels[name].append((cat_map[cid], x + w / 2, y + h / 2, w, h))
-            except (KeyError, TypeError, ValueError, StopIteration):
+            except (KeyError, TypeError, ValueError):
                 errors.append(f"Invalid bounding box: {annotation.get('id')}")
 
     base = Path(base)
@@ -168,22 +177,20 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     missing = sorted(name for name in labels if not (image_dir / name).is_file())
     label_dir.mkdir(parents=True, exist_ok=True)
     for name, rows in labels.items():
-        (label_dir / (Path(name).stem + ".txt")).write_text(
+        write_if_changed(
+            label_dir / (Path(name).stem + ".txt"),
             "".join(f"{c} {x:.6f} {y:.6f} {w:.6f} {h:.6f}\n" for c, x, y, w, h in rows),
-            encoding="utf-8",
         )
     yaml = ["path: .", "train: images", "val: images", "names:"]
     yaml += [f"  {i}: {json.dumps(name, ensure_ascii=False)}" for i, name in enumerate(classes)]
-    (base / "data.yaml").write_text("\n".join(yaml) + "\n", encoding="utf-8")
+    write_if_changed(base / "data.yaml", "\n".join(yaml) + "\n")
     report = {
         "images": len(labels), "boxes": sum(map(len, labels.values())),
         "classes": classes, "invalid_annotations": errors,
         "missing_images": missing, "labels_dir": str(label_dir),
         "valid": not errors and not missing,
     }
-    (base / "validation-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    write_if_changed(base / "validation-report.json", json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if errors or missing:
         raise ValueError("Dataset incomplete or invalid; see validation-report.json.")
