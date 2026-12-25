@@ -10,6 +10,7 @@ on:
       - 'backup-center.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
+      - '*.js'
       - '*.html'
       - 'scripts/**'
       - 'tests/**'
