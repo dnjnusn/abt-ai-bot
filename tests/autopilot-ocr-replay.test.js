@@ -43,3 +43,15 @@ test('orchestrator exposes replay without enabling execution',()=>{
  assert.equal(result.events[0].status,'win');
  assert.equal(orchestrator.snapshot().executionEnabled,false);
 });
+
+test('offline lab loads OCR adapters before orchestrator and exposes JSONL import',()=>{
+ const fs=require('node:fs');
+ const html=fs.readFileSync(require('node:path').join(__dirname,'..','autopilot-lab.html'),'utf8');
+ const state=html.indexOf('autopilot-ocr-state-adapter.js');
+ const replay=html.indexOf('autopilot-ocr-replay.js');
+ const orchestrator=html.indexOf('autopilot-orchestrator.js');
+ assert.ok(state>=0&&replay>state&&orchestrator>replay);
+ assert.match(html,/id="ocrFile"/);
+ assert.match(html,/id="replayOCR"/);
+ assert.match(html,/replayOCRBatch/);
+});
