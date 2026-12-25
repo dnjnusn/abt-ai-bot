@@ -206,3 +206,5 @@ Status key:
 - Native pixel-copy and Vision input paths now enforce both an 8,294,400-pixel ceiling and a 40 MB payload ceiling, with overflow-safe dimension/stride multiplication.
 
 - Serialized native capture lifecycle with a generation token: a stop during asynchronous stream startup invalidates that pending start, and frames are ignored until the selected stream is installed. This prevents a late startup from silently reviving capture after a stop request.
+
+- Serialized picker selection changes with a generation token: a stale asynchronous selection cannot replace a newer selection or restart capture after cancellation/stop. Cancellation now reports its final status after the stop completes.
