@@ -163,3 +163,10 @@ Status key:
 - Added tracker tests for exact stale/future timestamp boundaries, reset semantics, bounded frame history and snapshot ownership.
 - Added detector tests ensuring malformed rows are counted as invalid rather than silently accepted or misclassified as unknown game classes.
 - Exact-head CI must pass before treating these checks as accepted. No model accuracy, real-time iPad performance or dynamic input claim is made.
+
+
+## Current increment — shared observation boundary hardening (2026-12-25)
+- `createObservation()` now rejects sparse detection arrays rather than silently treating holes as absent detections.
+- `normalizeDetection()` rejects array-shaped objects; detector adapter and tracker apply the same malformed-row policy.
+- Added tests across the game-state, detector and tracker boundaries for sparse arrays and array-shaped rows.
+- Latest code CI is pending; acceptance remains conditional on the exact-head run. These checks validate input structure, not game-specific recognition accuracy.
