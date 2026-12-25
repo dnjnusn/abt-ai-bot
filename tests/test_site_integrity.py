@@ -273,7 +273,8 @@ class StaticSiteIntegrityTests(unittest.TestCase):
     def test_unverified_performance_claims_remain_partial(self):
         tasks = (ROOT / "docs/ABT_50_MAJOR_TASKS.md").read_text(encoding="utf-8")
         self.assertIn("48. [ ] **性能优化（部分实现）**", tasks)
-        self.assertIn("尚无足够前后版本对照证明实际提速", tasks)
+        self.assertIn("同一 GitHub Actions runner", tasks)
+        self.assertIn("固定 Top-5 选择", tasks)
 if __name__ == "__main__":
     unittest.main()
 
