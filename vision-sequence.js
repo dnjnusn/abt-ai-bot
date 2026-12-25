@@ -24,7 +24,7 @@ function compareSequence(frames,options){
  const ordered=[...frames].sort((a,b)=>String(a.updated_at||'').localeCompare(String(b.updated_at||''))||a.id.localeCompare(b.id));
  let pairWork=0;for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i];if(a.level_id!==b.level_id||a.battle_id!==b.battle_id)continue;pairWork+=a.marks.length*b.marks.length;if(pairWork>MAX_SEQUENCE_WORK)throw new RangeError('sequence comparison exceeds 2000000 candidate pairs; split the session into smaller batches')}
  const comparisons=[],skipped_pairs=[];for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i],reason=a.battle_id!==b.battle_id?'different_battles':a.level_id!==b.level_id?'different_levels':'';if(reason)skipped_pairs.push({before_id:a.id,after_id:b.id,reason});else comparisons.push(compare(a,b,options))}
- return {frame_count:ordered.length,frame_ids:ordered.map(x=>x.id),comparisons,skipped_pairs,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只比较同一关卡/战斗的相邻标注帧；跨关卡或跨战斗自动跳过，原始截图文件需由用户自行保留。'};
+ return {frame_count:ordered.length,annotation_count:totalMarks,candidate_pairs:pairWork,frame_ids:ordered.map(x=>x.id),comparisons,skipped_pairs,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只比较同一关卡/战斗的相邻标注帧；跨关卡或跨战斗自动跳过，原始截图文件需由用户自行保留。'};
 }
 return {MAX_SESSIONS,MAX_FRAMES,MAX_MARKS,MAX_PAIR_WORK,MAX_SEQUENCE_WORK,list,compare,compareSequence};
 });
