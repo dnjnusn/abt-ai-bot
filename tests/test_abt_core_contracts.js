@@ -217,3 +217,13 @@ test('sequence matching accounts for display aspect ratio and validates it', () 
   assert.equal(Sequence.compare(before, after, { matchRadius: 0.06, aspectRatio: 2 }).matched, 0);
   assert.throws(() => Sequence.compare(before, after, { aspectRatio: 0 }), /invalid frame comparison/);
 });
+
+
+test('sequence comparison skips adjacent frames from different battles or levels', () => {
+  const a = { ...frame('battle-a', '2026-07-01'), battle_id: 'A', level_id: '1' };
+  const b = { ...frame('battle-b', '2026-07-02'), battle_id: 'B', level_id: '1' };
+  const c = { ...frame('level-c', '2026-07-03'), battle_id: 'B', level_id: '2' };
+  const result = Sequence.compareSequence([a, b, c]);
+  assert.equal(result.comparisons.length, 0);
+  assert.deepEqual(result.skipped_pairs.map(x => x.reason), ['different_battles', 'different_levels']);
+});
