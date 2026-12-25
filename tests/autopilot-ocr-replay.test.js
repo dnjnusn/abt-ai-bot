@@ -19,13 +19,13 @@ test('offline replay deterministically verifies native win/loss and unknown OCR 
 });
 test('offline replay rejects duplicate frame ids and non-monotonic timestamps',()=>{
  const jsonl=[
-  event('same',1000),
-  event('same',2000),
-  event('older',1500)
+  event('first',2000),
+  event('older',1500),
+  event('first',3000)
  ].map(JSON.stringify).join('\n');
  const result=Replay.replay(jsonl);
  assert.equal(result.valid,false);
- assert.deepEqual(result.errors.map(x=>x.error),['duplicate_frame_id','non_monotonic_timestamp']);
+ assert.deepEqual(result.errors.map(x=>x.error),['non_monotonic_timestamp','duplicate_frame_id']);
  assert.equal(result.events.length,1);
 });
 test('offline replay rejects malformed batches without partial acceptance',()=>{
