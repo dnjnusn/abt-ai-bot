@@ -29,6 +29,9 @@ on:
       - 'dataset/**'
       - '.github/workflows/abt-tests.yml'
   workflow_dispatch:
+concurrency:
+  group: abt-tests-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
