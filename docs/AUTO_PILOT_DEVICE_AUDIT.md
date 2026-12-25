@@ -80,3 +80,14 @@ Swift 文件是源代码原型，当前仓库没有可确认的 iOS Xcode 工程
 ## Unified control-loop safety gate
 
 The new `autopilot-control-loop.js` composes observation, advisory decision, action authorization, outcome verification and review. It does not enable input by default. A future execution path requires an explicit configuration opt-in, action-bound human confirmation and verified live-frame plus dynamic-touch device capability. This software gate does not establish that iPadOS provides public cross-app dynamic touch. Tests are in `tests/autopilot-control-loop.test.js`.
+
+
+## iPadOS 27 native capture app scaffold (2026-12-25)
+
+- Added `ios/project.yml` (XcodeGen), SwiftUI capture host, system `SCContentSharingPicker` observer, explicit stop/cancel handling, `NSScreenCaptureUsageDescription`, and `screen-capture` background mode.
+- The picker observer starts `SCStream` only after the OS returns a user-selected `SCContentFilter`; the app displays capture status and received-frame count/dimensions.
+- Added an XCTest target for BGRA adapter ownership/stride, invalid timestamp and unsupported pixel format.
+- Added a macOS build-for-testing job to the existing PR workflow, including an iOS 27 SDK availability gate.
+- **Not accepted yet:** no XcodeGen generation/build result, no Swift test execution, no signing/install, no physical iPad capture, no target-game frame visibility/latency/FPS/power measurements. The native app currently reports a frame heartbeat; it does not yet forward frames into the JavaScript detector/inference pipeline.
+- Dynamic cross-app touch remains unimplemented and `automatic_input_enabled=false`. The native capture scaffold is not a full Auto Pilot app and does not demonstrate autonomous gameplay.
+- See `docs/IOS_CAPTURE_HOST_BUILD_AND_DEVICE_ACCEPTANCE.md` for exact acceptance steps and outstanding checks.
