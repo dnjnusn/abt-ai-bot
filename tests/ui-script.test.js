@@ -802,3 +802,9 @@ test('ONNX prelabel bounds decoded screenshot dimensions and inference output wo
 test('vision archive retains export object URL briefly for mobile download handoff',()=>{
  const html=fs.readFileSync('vision-archive.html','utf8');assert.ok(html.includes('setTimeout(()=>URL.revokeObjectURL(a.href),1500)'));assert.ok(!html.includes('a.click();URL.revokeObjectURL(a.href)'));
 });
+
+test('tactical workbench loads sequence tracker and accepts bounded annotation frames',()=>{
+ const html=fs.readFileSync('tactical-synthesis.html','utf8');
+ for(const x of ['vision-sequence.js','id="annotationFrames"','annotationFrames,structureNodes','身份轨迹','所有输入合计不超过 2 MB'])assert.ok(html.includes(x),x);
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v9'));
+});
