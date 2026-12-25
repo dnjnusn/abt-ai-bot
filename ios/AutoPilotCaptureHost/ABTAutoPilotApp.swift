@@ -16,7 +16,7 @@ final class CaptureHostModel: ObservableObject {
             let width = frame.width, height = frame.height
             Task { @MainActor [weak self] in
                 self?.frameCount += 1
-                self?.status = "已收到授权画面帧：\\(width)×\\(height)；识别/控制尚未接入"
+                self?.status = "已收到授权画面帧：\(width)×\(height)；识别/控制尚未接入"
             }
         }, onFrameError: { [weak self] error in
             Task { @MainActor [weak self] in
@@ -51,7 +51,7 @@ struct CaptureHostView: View {
         VStack(spacing: 18) {
             Text("ABT Auto Pilot · Capture Host").font(.title2.bold())
             Text(model.status).font(.body).multilineTextAlignment(.center)
-            Text("已接收帧数：\\(model.frameCount)").font(.footnote).monospacedDigit()
+            Text("已接收帧数：\(model.frameCount)").font(.footnote).monospacedDigit()
             Button("选择并授权整屏采集") { model.presentPicker() }
                 .buttonStyle(.borderedProminent)
             Button("停止采集") { model.stopCapture() }
