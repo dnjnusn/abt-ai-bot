@@ -9,3 +9,5 @@ test('ballistic confidence interval uses the correct small-sample t critical val
 test('invalid context does not allow mixed character or weapon calibration',()=>{const rows=[sample(.01),sample(.02),sample(.03),{...sample(.04),weapon:'other'},{...sample(.04),character:'other'}];const r=evaluate(rows,{character:'A',weapon:'W'});assert.equal(r.measured_count,3);assert.equal(r.valid,true)});
 
 test('ballistic calibration reports RMSE, nearest-rank p90 and worst residual',()=>{const r=evaluate([sample(.01),sample(.02),sample(.03),sample(.04)],{character:'A',weapon:'W'});assert.equal(r.p90_residual,.04);assert.equal(r.max_residual,.04);assert.ok(r.rmse>r.mean_residual);assert.ok(r.rmse<.03)});
+
+test('ballistic calibration rejects oversized sample sets before filtering',()=>{assert.throws(()=>evaluate(Array(12001).fill(sample(.01)),{character:'A',weapon:'W'}),/12000/)});
