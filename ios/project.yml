@@ -1,0 +1,45 @@
+name: ABTAutoPilotCaptureHost
+options:
+  bundleIdPrefix: com.abt
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  ABTAutoPilotCaptureHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: AutoPilotCaptureHost
+    info:
+      path: AutoPilotCaptureHost/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost
+        PRODUCT_NAME: ABT AutoPilot Capture Host
+        PRODUCT_MODULE_NAME: ABTAutoPilotCaptureHost
+  ABTAutoPilotCaptureHostTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AutoPilotCaptureHostTests
+    dependencies:
+      - target: ABTAutoPilotCaptureHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ABTAutoPilotCaptureHost:
+    build:
+      targets:
+        ABTAutoPilotCaptureHost: all
+        ABTAutoPilotCaptureHostTests: [test]
+    test:
+      targets:
+        - ABTAutoPilotCaptureHostTests

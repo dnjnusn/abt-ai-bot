@@ -209,3 +209,49 @@ test('annotation audit accepts valid separated marks and rejects non-array input
  assert.deepEqual(out.valid_indices,[0,1,2]);
  assert.throws(()=>vision.auditMarks({}),/array/);
 });
+
+test('prepare rejects unknown classes and invalid confidence instead of clamping',()=>{
+ const out=vision.prepare([
+  {kind:'not-a-game-class',x:.2,y:.3,source:'manual'},
+  {kind:'enemy',x:.3,y:.4,source:'manual',confidence:1.2},
+  {kind:'enemy',x:.4,y:.5,source:'onnx',confidence:-.1},
+  {kind:'enemy',x:.5,y:.6,source:'onnx',confidence:.9}
+ ]);
+ assert.equal(out.length,1);
+ assert.equal(out[0].confidence,.9);
+ assert.equal(out[0].evidence,'model_candidate');
+});
+test('prepare rejects sparse and array-shaped mark records',()=>{
+ const sparse=new Array(2);sparse[1]={kind:'enemy',x:.5,y:.5,source:'manual'};
+ assert.equal(vision.prepare(sparse).length,1);
+ assert.equal(vision.prepare([Object.assign([1],{kind:'enemy',x:.5,y:.5,source:'manual'})]).length,0);
+});
+
+test('annotation audit rejects sparse mark arrays without treating them as ready',()=>{
+ const marks=new Array(3);marks[0]={kind:'player',x:.1,y:.5};marks[2]={kind:'enemy',x:.8,y:.5};
+ const out=vision.auditMarks(marks);
+ assert.equal(out.total,3);
+ assert.equal(out.valid_count,2);
+ assert.equal(out.ready,false);
+ assert.ok(out.issues.some(x=>x.type==='invalid_record'&&x.index===1));
+});
+test('spatially indexed annotation audit preserves collision pairs and input order',()=>{
+ const marks=[
+  {kind:'enemy',x:.200,y:.200},
+  {kind:'tnt',x:.204,y:.200},
+  {kind:'wood',x:.207,y:.200},
+  {kind:'player',x:.8,y:.8},
+  {kind:'enemy',x:.205,y:.2}
+ ];
+ const out=vision.auditMarks(marks),pairs=out.issues.filter(x=>x.type==='category_collision');
+ assert.deepEqual(pairs.map(x=>x.index),[1,2,4,4]);
+ assert.equal(out.valid_count,5);
+});
+test('spatial annotation index handles large separated label sets without pairwise scanning',()=>{
+ const marks=Array.from({length:4000},(_,i)=>({kind:i%2?'enemy':'player',x:(i%100)/100,y:Math.floor(i/100)/100}));
+ const out=vision.auditMarks(marks);
+ assert.equal(out.total,4000);
+ assert.equal(out.valid_count,4000);
+ assert.equal(out.issue_count,0);
+ assert.equal(out.ready,true);
+});

@@ -708,11 +708,9 @@ test('vision preparation filters and normalizes marks in one stable pass',()=>{
  const {prepare}=require('../vision-evidence');
  const input=[null,{kind:'enemy',x:.2,y:.3,source:'manual'},{kind:'enemy',x:1.1,y:.3,source:'onnx',confidence:.99},{kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.2},{kind:'enemy',x:.6,y:.7,source:'onnx',confidence:1.2}];
  const result=prepare(input,{minConfidence:.6});
- assert.equal(result.length,2);
+ assert.equal(result.length,1);
  assert.equal(result[0].evidence,'manual_or_imported');
  assert.equal(result[0].confidence,1);
- assert.equal(result[1].confidence,1);
- assert.equal(result[1].evidence,'model_candidate');
 });
 test('pausing a controller session cancels an unconfirmed proposal and allows safe resume',()=>{
  const controller=require('../controller-session'),now=99000,plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(now).toISOString(),control_mode:'manual_confirmation_required',safety:{automatic_input_enabled:false},screen:{coordinate_system:'normalized_0_to_1'},actions:[{sequence:1,type:'tap_candidate',label:'检查目标',priority:1,target:{x:.5,y:.5},execute:false,requires_confirmation:true}]});

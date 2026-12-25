@@ -1,0 +1,27 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const State=require('../autopilot-game-state'),Tracker=require('../autopilot-target-tracker'),Planner=require('../autopilot-action-planner'),Outcome=require('../autopilot-outcome-detector'),Review=require('../autopilot-review'),Orchestrator=require('../autopilot-orchestrator');
+test('game observation validates timestamp dimensions and normalized detections',()=>{assert.equal(State.createObservation({timestamp:1,width:0,height:2,detections:[]}).valid,false);const x=State.createObservation({timestamp:10,width:100,height:200,detections:[{kind:'enemy',x:.5,y:.4},{kind:'alien',x:.2,y:.2},{kind:'player',x:2,y:.5}]});assert.equal(x.valid,true);assert.equal(x.value.detections.length,1);assert.equal(x.value.rejected_detections,2)});
+test('game state never marks imported screenshots as live verified',()=>{const o=State.createObservation({timestamp:10,width:10,height:10,source:'imported_screenshot',detections:[]});assert.equal(State.createState([o]).live_capture_verified,false);assert.equal(State.createState([o]).execution_allowed,false)});
+test('target tracker rejects stale duplicate and out-of-order frames',()=>{const t=Tracker.create();assert.equal(t.push({id:'a',timestamp:10,detections:[]},10).valid,true);assert.equal(t.push({id:'b',timestamp:10,detections:[]},10).valid,false);assert.equal(t.push({id:'c',timestamp:9,detections:[]},10).valid,false)});
+test('target tracker uses existing evidence fusion and bounded frame buffer',()=>{const t=Tracker.create({maxFrames:2});for(let i=1;i<=3;i++)assert.equal(t.push({id:'f'+i,timestamp:i*100,detections:[{kind:'enemy',x:.4,y:.4,confidence:.9,source:'onnx'}]},i*100).valid,true);assert.equal(t.snapshot(300).frame_count,2)});
+test('action planner rejects out of bounds and unknown action candidates',()=>{const p=Planner.plan({suggestions:[{type:'tap',x:2,y:.2,confidence:1},{type:'explode',x:.2,y:.2,confidence:1},{type:'tap',x:.2,y:.3,confidence:.9}]});assert.equal(p.actions.length,1);assert.equal(p.actions[0].execute,false);assert.equal(p.safety.automatic_input_enabled,false)});
+test('action planner blocks low confidence candidates',()=>{const p=Planner.plan({suggestions:[{type:'tap',x:.2,y:.2,confidence:.2}],minConfidence:.8});assert.equal(p.actions.length,0);assert.equal(p.blocked.length,1)});
+test('outcome detector refuses to guess when evidence is absent or weak',()=>{assert.equal(Outcome.detect({}).status,'unknown');assert.equal(Outcome.detect({detections:[{kind:'ui',label:'victory',confidence:.5}]}).confirmed,false)});
+test('outcome detector accepts explicit and high confidence states',()=>{assert.equal(Outcome.detect({phase:'win'}).confirmed,true);assert.equal(Outcome.detect({detections:[{kind:'ui',label:'defeat',confidence:.95}]}).status,'loss')});
+test('review does not create a win/loss record for unconfirmed outcome',()=>{const r=Review.review({outcome:{status:'win',confirmed:false}});assert.equal(r.recorded,false);assert.equal(r.unresolved,true)});
+test('review records only confirmed win/loss and never auto-promotes strategy',()=>{const r=Review.review({outcome:{status:'win',confirmed:true,source:'explicit_state'},id:'test-battle',now:1000});assert.equal(r.recorded,true);assert.equal(r.record.result,'win');assert.equal(r.policy.automatic_strategy_promotion,false)});
+test('orchestrator integrates observation threats advisory plan and stop',()=>{const a=Orchestrator.create();const x=a.ingest({id:'f1',timestamp:100,width:100,height:100,detections:[{kind:'player',x:.1,y:.5,source:'manual'},{kind:'projectile',x:.2,y:.5,source:'manual'}]},100);assert.equal(x.valid,true);const p=a.decide([{type:'tap',x:.5,y:.5,confidence:.99}],100);assert.equal(p.valid,true);assert.equal(p.executionEnabled,false);assert.equal(p.plan.safety.automatic_input_enabled,false);a.stop();assert.equal(a.ingest({id:'f2',timestamp:200,width:100,height:100,detections:[]},200).valid,false)});
+test('orchestrator requires an observation before decisions',()=>{assert.equal(Orchestrator.create().decide([]).valid,false)});
+
+test('orchestrator reuses existing playbook and roster intelligence',()=>{const a=Orchestrator.create();a.ingest({id:'decision-frame',timestamp:100,width:100,height:100,detections:[{kind:'enemy',x:.7,y:.4}]},100);const r=a.decide([] ,100,{catalog:{playbooks:[{id:'boss',name:'Boss plan',scope:['boss'],when:['boss'],steps:['observe']}]},query:{goal:'boss'},characters:[{id:'c1',health_percent:90}],weapons:[{id:'w1',effective_targets:['boss']}],context:{target:'boss'}});assert.equal(r.valid,true);assert.equal(r.decision.strategy_matches[0].id,'boss');assert.equal(r.decision.automatic_selection,false)});
+
+test('orchestrator connects local pixel inference to observation and advisory decision',async()=>{
+ const Orchestrator=require('../autopilot-orchestrator');
+ const a=Orchestrator.create({frameClock:()=>1000,detector:async()=>[{kind:'enemy',x:.7,y:.4,confidence:.95,source:'local-model'}]});
+ const result=await a.ingestPixels({id:'pixels-1',timestamp:1000,width:2,height:2,rowBytes:8,data:new Uint8Array(16)},1000);
+ assert.equal(result.valid,true);assert.equal(result.state.live_capture_verified,false);
+ assert.equal(result.executionEnabled,false);assert.equal(a.decide([]).valid,true);
+ assert.equal(a.snapshot().frameGateway.processed,1);
+ a.stop();assert.equal((await a.ingestPixels({id:'pixels-2',timestamp:1100,width:2,height:2,rowBytes:8,data:new Uint8Array(16)},1100)).valid,false);
+});

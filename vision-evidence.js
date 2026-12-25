@@ -4,30 +4,35 @@ const MODEL=new Set(['model','onnx','detector']);
 function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
 function auditMarks(marks=[]){
  if(!Array.isArray(marks))fail('marks must be an array');
- const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id));
- marks.forEach((m,index)=>{
+ const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id)),cells=new Map(),cellSize=.006,collisions=[];
+ const cellKey=(x,y)=>x+','+y;
+ for(let index=0;index<marks.length;index++){
   const issue=(type,message)=>issues.push({index,type,message});
-  if(!m||typeof m!=='object'||Array.isArray(m)){issue('invalid_record','标注记录格式无效');return}
-  if(typeof m.kind!=='string'||!m.kind.trim()){issue('missing_kind','缺少目标类别');return}
-  if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){issue('invalid_coordinate','坐标必须是有限数字');return}
-  if(m.x<0||m.x>1||m.y<0||m.y>1){issue('out_of_bounds','坐标超出归一化图片范围 0–1');return}
+  if(!Object.prototype.hasOwnProperty.call(marks,index)){issue('invalid_record','标注数组不允许存在空槽位');continue}
+  const m=marks[index];
+  if(!m||typeof m!=='object'||Array.isArray(m)){issue('invalid_record','标注记录格式无效');continue}
+  if(typeof m.kind!=='string'||!m.kind.trim()){issue('missing_kind','缺少目标类别');continue}
+  if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){issue('invalid_coordinate','坐标必须是有限数字');continue}
+  if(m.x<0||m.x>1||m.y<0||m.y>1){issue('out_of_bounds','坐标超出归一化图片范围 0–1');continue}
   if(!known.has(m.kind))issue('unknown_kind','未知类别：'+m.kind+'；请确认类别，不自动改写');
   const key=m.kind+'|'+m.x.toFixed(5)+'|'+m.y.toFixed(5),prior=seen.get(key);
   if(prior!==undefined)issue('duplicate_mark','与第 '+(prior+1)+' 个标注位置和类别重复');
   else seen.set(key,index);
   valid.push(index);
- });
- const rows=marks.map((m,index)=>({m,index})).filter(x=>x.m&&typeof x.m.kind==='string'&&Number.isFinite(x.m.x)&&Number.isFinite(x.m.y)&&x.m.x>=0&&x.m.x<=1&&x.m.y>=0&&x.m.y<=1);
- for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
-  const a=rows[i],b=rows[j];if(a.m.kind===b.m.kind)continue;
-  if(Math.hypot(a.m.x-b.m.x,a.m.y-b.m.y)<=.006){issues.push({index:b.index,type:'category_collision',message:'与第 '+(a.index+1)+' 个不同类别标注位置过近；请复核是否误标'});}
+  const row={m,index},cx=Math.floor(m.x/cellSize),cy=Math.floor(m.y/cellSize);
+  for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const priorRow of cells.get(cellKey(x,y))||[]){
+   if(priorRow.m.kind!==m.kind&&Math.hypot(priorRow.m.x-m.x,priorRow.m.y-m.y)<=cellSize)collisions.push({prior:priorRow.index,index});
+  }
+  const key2=cellKey(cx,cy),bucket=cells.get(key2);if(bucket)bucket.push(row);else cells.set(key2,[row]);
  }
+ collisions.sort((a,b)=>a.prior-b.prior||a.index-b.index);
+ for(const pair of collisions)issues.push({index:pair.index,type:'category_collision',message:'与第 '+(pair.prior+1)+' 个不同类别标注位置过近；请复核是否误标'});
  return {total:marks.length,valid_count:valid.length,issue_count:issues.length,issues,valid_indices:valid,ready:issues.length===0};
 }
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
  const out=[];
- for(const m of marks)if(m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence))out.push({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'});
+ for(const m of marks){if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.kind!=='string'||!TAXONOMY?.isKnown(m.kind)||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x<0||m.x>1||m.y<0||m.y>1)continue;const hasConfidence=m.confidence!==undefined&&m.confidence!==null;if(hasConfidence&&(!Number.isFinite(m.confidence)||m.confidence<0||m.confidence>1))continue;if(MODEL.has(m.source)&&(!hasConfidence||m.confidence<minConfidence))continue;out.push({...m,confidence:hasConfidence?m.confidence:1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'})}
  return out;
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
