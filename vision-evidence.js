@@ -11,13 +11,14 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
  for(const frame of frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??'')))){
   if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))continue;
   seen.add(frame.id);
-  for(const d of prepare(frame.detections,{minConfidence}))if(d.evidence==='model_candidate'){
+  const detections=prepare(frame.detections,{minConfidence}).filter(d=>d.evidence==='model_candidate').sort((a,b)=>a.kind.localeCompare(b.kind)||a.x-b.x||a.y-b.y||a.confidence-b.confidence||String(a.source).localeCompare(String(b.source)));
+  for(const d of detections){
    const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=radius;
    for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const i of grid.get(key(x,y))||[]){
     const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
     const dist=Math.hypot(t.lastX-d.x,t.lastY-d.y);if(dist<bestDistance){best=i;bestDistance=dist}
    }
-   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:1e-9,x:d.x*1e-9,y:d.y*1e-9,lastX:d.x,lastY:d.y,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
+   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:0,x:0,y:0,lastX:d.x,lastY:d.y,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
    const t=tracks[best],oldCell=cell(t.lastX,t.lastY),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;t.lastX=d.x;t.lastY=d.y;const nextCell=cell(t.lastX,t.lastY);if(oldCell[0]!==nextCell[0]||oldCell[1]!==nextCell[1]){const oldBucket=grid.get(key(oldCell[0],oldCell[1]));if(oldBucket){const at=oldBucket.indexOf(best);if(at>=0)oldBucket.splice(at,1);if(!oldBucket.length)grid.delete(key(oldCell[0],oldCell[1]))}const nextKey=key(nextCell[0],nextCell[1]),nextBucket=grid.get(nextKey);if(nextBucket)nextBucket.push(best);else grid.set(nextKey,[best])}
   }
  }
