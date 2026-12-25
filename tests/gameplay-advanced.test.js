@@ -16,3 +16,15 @@ test('strategy candidates require conditions, samples and review',()=>{assert.eq
 test('repair and accessory planning use supplied health and tags',()=>{assert.equal(a.planRepair([{id:'c',health_percent:10,required_for_next_run:true}])[0].recommendation,'优先维修候选');assert.equal(a.planAccessoryFit([{id:'c',tags:['speed']}],[{id:'a',tags:['speed']}])[0].tag_match,1)});
 test('collection and daily task prioritization do not infer game recipes',()=>{assert.equal(a.summarizeCollection([{id:'1',name:'A',rarity:'rare'},{id:'1',name:'B',rarity:'rare'}]).duplicates,1);assert.equal(a.dailyPriority([{id:'x',type:'deadline',reward:10,minutes:5}])[0].priority_label,'优先处理')});
 test('invalid numeric bounds fail closed',()=>{assert.equal(a.planCurrencySpend({balance:-1,reserve:0,cost:2,priority:5}).valid,false);assert.equal(a.buildChallengePlan({target_runs:1,available_minutes:2,minutes_per_run:0}).valid,false)});
+
+test('loadout and accessory pair ranking handles large batches without mutating inputs',()=>{
+ const characters=Array.from({length:120},(_,i)=>({id:'c'+i,tags:['speed','armor','speed'],health_percent:80,verified_samples:5,verified_success_rate:.8}));
+ const weapons=Array.from({length:80},(_,i)=>({id:'w'+i,effective_targets:['boss'],verified_samples:5,verified_success_rate:.6}));
+ const accessories=Array.from({length:80},(_,i)=>({id:'a'+i,tags:['speed','armor','speed'],level:10,verified_samples:3}));
+ const before=JSON.stringify({characters,weapons,accessories});
+ const ranked=a.rankLoadouts(characters,weapons,{target:'boss',required_tags:['speed','armor','speed']});
+ const fitted=a.planAccessoryFit(characters,accessories);
+ assert.equal(ranked.length,9600);assert.equal(fitted.length,9600);
+ assert.equal(ranked[0].tag_fit,2);assert.equal(ranked[0].target_fit,1);
+ assert.equal(fitted[0].tag_match,2);assert.equal(JSON.stringify({characters,weapons,accessories}),before);
+});
