@@ -80,6 +80,13 @@ test('spatial indexing preserves TNT chains, nearby threats, and buddy clusters'
  assert.ok(out.some(x=>x.action.includes('TNT 连锁路径')));
  assert.ok(out.some(x=>x.action.includes('检查敌方附近支撑结构')));
 });
+test('squared spatial distance preserves inclusive radius boundaries',()=>{
+ const {rank}=require('../decision-engine.js');
+ const atLimit=rank([{kind:'buddy',x:.02,y:.9},{kind:'enemy',x:.1,y:.5},{kind:'enemy',x:.26,y:.5}],null,{aspectRatio:1});
+ const outside=rank([{kind:'buddy',x:.02,y:.9},{kind:'enemy',x:.1,y:.5},{kind:'enemy',x:.260001,y:.5}],null,{aspectRatio:1});
+ assert.ok(atLimit.some(x=>x.action.includes('队友攻击候选')));
+ assert.ok(!outside.some(x=>x.action.includes('队友攻击候选')));
+});
 test('spatial index respects aspect ratio and exact distance thresholds',()=>{
  const {rank}=require('../decision-engine.js');
  const marks=[{kind:'player',x:.1,y:.1},{kind:'buddy',x:.1,y:.9},{kind:'enemy',x:.2,y:.1},{kind:'enemy',x:.22,y:.1}];
