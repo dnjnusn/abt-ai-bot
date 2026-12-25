@@ -19,14 +19,26 @@ struct ABTOCRBattleState: Codable, Equatable {
 
     static func classify(frameID: String, timestampMs: Double,
                          rows: [ABTRecognizedText], threshold: Double = 0.92) -> Self {
-        let minConfidence = max(0.5, min(1.0, threshold))
+        let minConfidence = threshold.isFinite ? max(0.5, min(1.0, threshold)) : 0.92
+        guard !frameID.isEmpty, timestampMs.isFinite, timestampMs > 0 else {
+            return Self(schema: "abt-ocr-battle-state-v1", frameID: frameID,
+                        timestampMs: timestampMs, status: "unknown",
+                        confirmed: false, evidence: [], conflict: false)
+        }
         let accepted = rows.compactMap { row -> Evidence? in
-            guard Double(row.confidence) >= minConfidence else { return nil }
+            let confidence = Double(row.confidence)
+            let maxX = row.x + row.width
+            let maxY = row.y + row.height
+            guard confidence.isFinite, (0.0...1.0).contains(confidence),
+                  row.x.isFinite, row.y.isFinite, row.width.isFinite, row.height.isFinite,
+                  row.width > 0, row.height > 0,
+                  row.x >= 0, row.y >= 0, maxX <= 1, maxY <= 1,
+                  confidence >= minConfidence else { return nil }
             let text = row.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 .uppercased().trimmingCharacters(in: CharacterSet(charactersIn: " !！。.,:：;；"))
             guard let label = terminalLabels[text] else { return nil }
             return Evidence(text: String(row.text.prefix(96)),
-                            confidence: Double(row.confidence), label: label)
+                            confidence: confidence, label: label)
         }
         let labels = Set(accepted.map(\.label))
         let conflict = labels.count > 1
