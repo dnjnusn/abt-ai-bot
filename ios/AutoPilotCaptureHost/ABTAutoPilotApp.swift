@@ -28,7 +28,6 @@ final class CaptureHostModel: ObservableObject {
                 self?.frameCount += 1
                 self?.status = "已收到授权画面帧：\(width)×\(height)；OCR 抽样约 2 FPS"
             }
-            guard receivedFrames % 6 == 0 else { return }
             recognitionQueue.async { [weak self] in
                 do {
                     let results = try recognizer.recognize(frame)
@@ -102,7 +101,7 @@ struct CaptureHostView: View {
         VStack(spacing: 18) {
             Text("ABT Auto Pilot · Capture Host").font(.title2.bold())
             Text(model.status).font(.body).multilineTextAlignment(.center)
-            Text("已接收帧数：\(model.frameCount)").font(.footnote).monospacedDigit()
+            Text("已分析帧数：\(model.frameCount)").font(.footnote).monospacedDigit()
             Text("本地 OCR：\(model.latestText)").font(.footnote).multilineTextAlignment(.center)
             Text("终局证据 JSON：\(model.latestOutcomeJSON)")
                 .font(.caption2).textSelection(.enabled).multilineTextAlignment(.leading)
