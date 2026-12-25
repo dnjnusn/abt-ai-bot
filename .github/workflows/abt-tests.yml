@@ -4,6 +4,7 @@ on:
     paths:
       - 'decision-engine.js'
       - 'game-operations.js'
+      - 'strategy-planner.js'
       - 'game-battle-log.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
