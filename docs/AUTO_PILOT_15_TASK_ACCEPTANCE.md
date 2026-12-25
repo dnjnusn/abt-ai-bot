@@ -162,3 +162,10 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - Envelope validation now rejects invalid confidence values, unrelated text forged with a terminal label, and mixed valid/invalid evidence rows. Harmless punctuation and whitespace around exact terminal phrases are normalized.
 - Node coverage includes file-lab wiring, exact phrase matching, confidence bounds, mixed evidence rejection, batch size/event limits, deterministic replay, duplicate IDs, timestamp ordering, and orchestrator wiring.
 - Latest head test workflow has been queued; do not count it as passed until GitHub reports success. Native macOS compile and physical iPad acceptance remain separate gates.
+
+## Safety and bounded-inference hardening (2026-12-25)
+
+- Outcome detector now returns `unknown` when high-confidence UI evidence simultaneously claims win/loss or active/terminal states. It no longer accepts out-of-range confidence values above 1.
+- Detector adapter rejects confidence outside [0,1], bounds per-call scanning to at most 4× the configured output limit (hard cap 2,000), and reports unscanned predictions instead of processing arbitrarily large model outputs.
+- Added tests for contradictory battle labels, invalid confidence, bounded scans and explicit-state precedence.
+- These changes improve fail-closed behavior and bound CPU work; they do not establish model accuracy or live gameplay acceptance.
