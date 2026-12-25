@@ -148,13 +148,13 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         import re
         for page in PAGES:
             source = (ROOT / page).read_text(encoding="utf-8")
-            for tag in re.findall(r"<a\\b[^>]*>", source, flags=re.IGNORECASE | re.DOTALL):
-                if re.search(r'target=["\\']_blank["\\']', tag, flags=re.IGNORECASE):
-                    self.assertRegex(tag, r'rel=["\\'][^"\\']*noopener[^"\\']*["\\']')
+            for tag in re.findall(r"""<a\b[^>]*>""", source, flags=re.IGNORECASE | re.DOTALL):
+                if re.search(r"""target=["']_blank["']""", tag, flags=re.IGNORECASE):
+                    self.assertRegex(tag, r"""rel=["'][^"']*noopener[^"']*["']""")
         for name in ("index.html", "backup.html", "video-frame.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
-            self.assertNotRegex(source, r"XMLHttpRequest|navigator\\.sendBeacon|WebSocket\\s*\\(")
-            self.assertNotRegex(source, r"fetch\\s*\\(\\s*['\\"]https?://")
+            self.assertNotRegex(source, r"""XMLHttpRequest|navigator\.sendBeacon|WebSocket\s*\(""")
+            self.assertNotRegex(source, r"""fetch\s*\(\s*["']https?://""")
         vision = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("fetch('./docs/learning-library.json", vision)
         self.assertIn("fetch('./docs/research-knowledge.json", vision)
@@ -166,13 +166,13 @@ class StaticSiteIntegrityTests(unittest.TestCase):
     def test_core_pages_have_mobile_viewports_keyboard_focus_and_touch_targets(self):
         for name in ("index.html", "backup.html", "strategy-lab.html", "video-frame.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
-            self.assertRegex(source, r'name=["\\']viewport["\\']')
+            self.assertRegex(source, r"""name=["']viewport["']""")
             self.assertIn("@media", source)
             self.assertIn(":focus-visible", source)
             self.assertIn("min-height:44px", source)
         strategy = (ROOT / "strategy-lab.html").read_text(encoding="utf-8")
-        self.assertNotRegex(strategy, r"<label(?![^>]*\\bfor=)[^>]*>")
-        self.assertRegex(strategy, r'role="status" aria-live="polite"')
+        self.assertNotRegex(strategy, r"""<label(?![^>]*\bfor=)[^>]*>""")
+        self.assertRegex(strategy, r"""role="status" aria-live="polite"""")
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('aria-label="快速开始"', index)
 
