@@ -13,4 +13,6 @@ test('strategy lab battle analysis rejects malformed imports instead of guessing
 test('partial outcomes contribute half-weight without being mislabeled as full wins',()=>{const rows=[{action:'balanced',result:'成功'},{action:'balanced',result:'部分成功'},{action:'balanced',result:'失败'},{action:'binary',result:'成功'},{action:'binary',result:'失败'},{action:'binary',result:'失败'}],r=s.scoreActionEvidence(rows),balanced=r.find(x=>x.action==='balanced');assert.equal(balanced.success_rate,.333);assert.equal(balanced.completion_rate,.667);assert.equal(balanced.weighted_success_rate,.5);assert.equal(balanced.partial,1)});
 test('action evidence ignores blank action names and handles invalid damage as zero',()=>{const r=s.scoreActionEvidence([{action:' ',result:'成功'},{action:'valid',result:'成功',damage:Infinity}]);assert.equal(r.length,1);assert.equal(r[0].average_damage,0)});
 
-test('action evidence scoring rejects oversized datasets before aggregation',()=>{assert.throws(()=>strategy.scoreActionEvidence(Array.from({length:12001},()=>({action:'tap',result:'成功'}))),/12000/)});
+test('action evidence scoring rejects oversized datasets before aggregation',()=>{assert.throws(()=>s.scoreActionEvidence(Array.from({length:12001},()=>({action:'tap',result:'成功'}))),/12000/)});
+
+test('battle analysis rejects oversized history before aggregation',()=>{assert.throws(()=>s.analyzeBattleRecords(Array.from({length:12001},(_,i)=>({id:String(i)}))),/12000/)});
