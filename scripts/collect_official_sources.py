@@ -84,9 +84,10 @@ def fetch(url):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     urls = deque([ROOT])
-    seen, articles = set(), []
+    seen, queued, articles = set(), {ROOT}, []
     while urls and len(articles) < 30:
         url = urls.popleft()
+        queued.discard(url)
         if url in seen:
             continue
         seen.add(url)
@@ -105,8 +106,9 @@ def main():
         })
         for label, link in parser.links:
             low = (label + " " + link).lower()
-            if any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate")) and link not in seen and link not in urls:
+            if any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate")) and link not in seen and link not in queued:
                 urls.append(link)
+                queued.add(link)
     payload = {
         "project": "ABT AI Bot",
         "source_policy": "Official Rovio support pages only; source text is reference material, not visual training labels.",
