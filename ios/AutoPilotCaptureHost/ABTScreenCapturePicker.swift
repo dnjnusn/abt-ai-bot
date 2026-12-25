@@ -51,7 +51,7 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
                 try await host.start(filter: filter)
                 onStatus("系统授权的屏幕采集已启动；尚未验证目标游戏画面")
             } catch {
-                onStatus("启动采集失败：\\(error.localizedDescription)")
+                onStatus("启动采集失败：\(error.localizedDescription)")
             }
         }
     }
@@ -63,7 +63,7 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
     }
 
     func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        onStatus("系统选择器启动失败：\\(error.localizedDescription)")
+        onStatus("系统选择器启动失败：\(error.localizedDescription)")
     }
 
     deinit {
