@@ -69,3 +69,12 @@
 ## Control-loop integration increment
 
 Added `autopilot-control-loop.js` as the explicit observation → advisory decision → gated execution → outcome verification → review coordinator. It composes the existing orchestrator and device bridge by dependency injection, bounds its event log, rejects operations after stop, and records cycle-level execution/verification/learning state. Execution remains disabled by default (`automaticInputEnabled` must be explicitly true); even then, a matching action-bound human confirmation and a device bridge reporting `canRunAutopilot === true` are required. This is a safety gate, not evidence that iPadOS currently exposes such an input capability. Five tests cover advisory-only operation, disabled execution, missing capability, mismatched confirmation, review and stop behavior. CI run #1291 was triggered for this increment and must be checked before acceptance.
+
+
+## Pixel-to-control-loop and action authorization hardening
+
+- Added `observePixels(frame, suggestions, decisionInput)` to the unified controller so raw pixel frames enter the existing `ingestPixels` detector/tracker path and then the same tactical decision stage; it fails closed if pixel ingestion is unavailable.
+- Execution authorization now requires an active decision cycle, an exact action object present in that cycle's plan, a matching action ID and matching cycle ID in the human confirmation, explicit input opt-in, and a device bridge reporting verified full autopilot capability.
+- Outcome verification requires an active cycle; review requires a verified outcome. This prevents review from silently treating an unverified state as a result.
+- Added tests for pixel-to-decision integration, missing pixel adapter, forged/modified action rejection, cycle-bound confirmation, and verification-before-review ordering.
+- CI #1303 exposed one test expectation mismatch (the correct result for a valid planned action with mismatched confirmation is `CONFIRMATION_REQUIRED`); corrected the assertion. CI #1304 passed all JavaScript tests, same-runner performance comparison, decision/vision/data benchmarks, release-readiness audit and Python tests.
