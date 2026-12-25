@@ -1,6 +1,6 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTVisionSequence=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
-const validFrame=x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&Number.isInteger(x.width)&&x.width>0&&Number.isInteger(x.height)&&x.height>0&&Array.isArray(x.marks);
+const validFrame=x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&Number.isInteger(x.width)&&x.width>0&&Number.isInteger(x.height)&&x.height>0&&Array.isArray(x.marks)&&x.marks.length<=500;
 function list(sessions=[],{levelId='',battleId=''}={}){if(!Array.isArray(sessions))throw new TypeError('sessions must be an array');return sessions.filter(validFrame).filter(x=>(!levelId||x.level_id===levelId)&&(!battleId||x.battle_id===battleId)).map(x=>({id:x.id,name:x.name,width:x.width,height:x.height,updated_at:x.updated_at||'',level_id:x.level_id||'',battle_id:x.battle_id||'',marks:x.marks})).sort((a,b)=>String(a.updated_at).localeCompare(String(b.updated_at))||a.id.localeCompare(b.id))}
 function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}={}){
  if(!validFrame(before)||!validFrame(after)||![moveThreshold,matchRadius,aspectRatio].every(Number.isFinite)||moveThreshold<0||matchRadius<=0||aspectRatio<.1||aspectRatio>10)throw new TypeError('invalid frame comparison');
@@ -17,7 +17,7 @@ function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}
  return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},aspect_ratio:aspectRatio,limitation:'采用最大匹配数的同类标注匹配，并按画面宽高比计算距离；仅比较人工标注点，不分析原始像素，也不代表游戏物理变化或因果关系。'};
 }
 function compareSequence(frames,options){
- if(!Array.isArray(frames)||frames.some(x=>!validFrame(x)))throw new TypeError('frames must contain valid frames');
+ if(!Array.isArray(frames)||frames.length>500||frames.some(x=>!validFrame(x))||new Set(frames.map(x=>x.id)).size!==frames.length)throw new TypeError('frames must contain up to 500 valid frames with unique IDs');
  const ordered=[...frames].sort((a,b)=>String(a.updated_at||'').localeCompare(String(b.updated_at||''))||a.id.localeCompare(b.id));
  const comparisons=[],skipped_pairs=[];for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i],reason=a.battle_id&&b.battle_id&&a.battle_id!==b.battle_id?'different_battles':a.level_id&&b.level_id&&a.level_id!==b.level_id?'different_levels':'';if(reason)skipped_pairs.push({before_id:a.id,after_id:b.id,reason});else comparisons.push(compare(a,b,options))}
  return {frame_count:ordered.length,frame_ids:ordered.map(x=>x.id),comparisons,skipped_pairs,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只比较同一关卡/战斗的相邻标注帧；跨关卡或跨战斗自动跳过，原始截图文件需由用户自行保留。'};
