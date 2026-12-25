@@ -26,7 +26,7 @@ enum ABTPixelBufferAdapterError: Error {
 enum ABTPixelBufferAdapter {
     static func copyBGRA(_ buffer: CVPixelBuffer, presentationTime: CMTime) throws -> ABTPixelFrame {
         let seconds = CMTimeGetSeconds(presentationTime)
-        guard seconds.isFinite, seconds > 0 else { throw ABTPixelBufferAdapterError.invalidTimestamp }
+        guard seconds.isFinite, seconds >= 0 else { throw ABTPixelBufferAdapterError.invalidTimestamp }
         guard CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA else {
             throw ABTPixelBufferAdapterError.unsupportedPixelFormat
         }
