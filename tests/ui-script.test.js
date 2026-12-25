@@ -474,7 +474,7 @@ test('mission decision imports merge tasks without overwriting completed work',(
  const source=html.slice(start,end).replace(/function mergeItems\([\s\S]*?\n\}/,'');
  const safe=(v,max=300)=>String(v??'').slice(0,max);
  const mergeSource=html.slice(start,end);
- const merge=vm.runInNewContext('('+mergeSource.slice(0,mergeSource.indexOf('\nfunction render'))+'; mergeItems)',{safe});
+ const merge=vm.runInNewContext(mergeSource+'; mergeItems',{safe});
  const existing=[{action:'攻击射手',reason:'优先压制',done:true}],incoming=[{action:'攻击射手',reason:'优先压制'},{action:'检查 TNT',reason:'确认爆炸范围'}];
  const result=merge(existing,incoming);
  assert.equal(result.added,1);
