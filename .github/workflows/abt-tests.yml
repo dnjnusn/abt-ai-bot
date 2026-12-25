@@ -50,6 +50,7 @@ jobs:
       - name: Data processing performance baseline
         run: node scripts/benchmark-abt-data.js
       - name: Release readiness audit
-        run: node scripts/release-audit.js\n      - name: Python tests
+        run: node scripts/release-audit.js
+      - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v
