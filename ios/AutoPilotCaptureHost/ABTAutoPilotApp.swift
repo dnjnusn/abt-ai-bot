@@ -5,7 +5,7 @@ import SwiftUI
 final class CaptureHostModel: ObservableObject {
     @Published private(set) var status = "尚未授权采集"
     @Published private(set) var frameCount = 0
-    @Published private(set) var latestText = "等待本地文字识别"
+    @Published private(set) var latestText = "等待本地文字识别"\n    @Published private(set) var latestOutcomeJSON = "等待终局证据"
     private var picker: ABTScreenCapturePicker?
 
     func presentPicker() {
