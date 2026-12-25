@@ -19,5 +19,16 @@ function normalize(rows,options={}){
  const statuses=[...new Set(signals.map(x=>x.label))];
  return {valid:true,detections:statuses.length===1?signals:[],status:statuses.length===1?statuses[0]==='victory'?'win':'loss':'unknown',confirmed:statuses.length===1,conflict:statuses.length>1,meta:{source:'ocr_exact_phrase',minConfidence:min,accepted:signals.length,rejected}};
 }
-return {normalize}
+function normalizeEnvelope(envelope,options={}){
+ if(!envelope||typeof envelope!=='object'||envelope.schema!=='abt-ocr-battle-state-v1')return {valid:false,error:'invalid_ocr_envelope_schema'};
+ if(typeof envelope.frameID!=='string'||!envelope.frameID.trim()||!Number.isFinite(envelope.timestampMs)||envelope.timestampMs<=0)return {valid:false,error:'invalid_ocr_envelope_frame'};
+ if(!['win','loss','unknown'].includes(envelope.status)||typeof envelope.confirmed!=='boolean'||typeof envelope.conflict!=='boolean'||!Array.isArray(envelope.evidence))return {valid:false,error:'invalid_ocr_envelope_state'};
+ const min=Number.isFinite(options.minConfidence)?Math.max(.5,Math.min(1,options.minConfidence)):.92;
+ if(envelope.conflict&&(envelope.status!=='unknown'||envelope.confirmed||envelope.evidence.length))return {valid:false,error:'inconsistent_ocr_conflict'};
+ const evidence=envelope.evidence.filter(x=>x&&typeof x.text==='string'&&Number.isFinite(x.confidence)&&x.confidence>=min&&['win','loss'].includes(x.label)).map(x=>({kind:'ui',label:x.label==='win'?'victory':'defeat',confidence:x.confidence,source:'on_device_ocr',text:x.text.slice(0,96)}));
+ const labels=[...new Set(evidence.map(x=>x.label==='victory'?'win':'loss'))];
+ if(envelope.status==='unknown'&&(envelope.confirmed||evidence.length)||envelope.status!=='unknown'&&(!envelope.confirmed||labels.length!==1||labels[0]!==envelope.status))return {valid:false,error:'inconsistent_ocr_envelope_evidence'};
+ return {valid:true,status:envelope.status,confirmed:envelope.confirmed,conflict:envelope.conflict,detections:evidence,meta:{source:'native_ocr_json_envelope',frameId:envelope.frameID,timestampMs:envelope.timestampMs,accepted:evidence.length}};
+}
+return {normalize,normalizeEnvelope}
 });
