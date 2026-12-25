@@ -35,16 +35,16 @@ function rank(input=[],policy,context={}){
   out.push({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
  }
  const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];marks.forEach(m=>{if(player&&m.x<player.x)return;if(['enemy','shooter','structure','wood','glass'].includes(m.kind))targets.push(m);if(m.kind==='enemy'||m.kind==='shooter')hostiles.push(m);if(m.kind==='tnt')tnts.push(m)});
- const spatial=(nodes,r)=>{const cells=new Map(),key=(x,y)=>x+','+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];nodes.forEach((m,i)=>{const [x,y]=cell(m),k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});return m=>{const [x,y]=cell(m),found=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(near(m,nodes[i],r))found.push(i);return found}};
+ const spatial=(nodes,r)=>{const cells=new Map(),key=(x,y)=>x+','+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];nodes.forEach((m,i)=>{const [x,y]=cell(m),k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});const query=m=>{const [x,y]=cell(m),found=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(near(m,nodes[i],r))found.push(i);return found};query.has=(m,skip=-1)=>{const [x,y]=cell(m);for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(i!==skip&&near(m,nodes[i],r))return true;return false};return query};
  const hostileNear=spatial(hostiles,.16);
  if(of('buddy').length){
-  const cluster=hostiles.find((a,i)=>hostileNear(a).some(j=>j!==i));
+  const cluster=hostiles.find((a,i)=>hostileNear.has(a,i));
   if(cluster)out.push({action:'队友攻击候选：优先检查密集目标区',priority:3,reason:'至少两个敌方目标标记相距不超过画面归一化阈值 0.16；请确认队友技能范围、冷却和遮挡后再发动。',target:{x:cluster.x,y:cluster.y},confidence:'目标点邻近启发式；未模拟技能范围'});
  }
 
 
  const blastNodes=tnts.concat(targets),blastNear=spatial(blastNodes,.14),blastSeen=new Set();tnts.forEach(t=>{const hits=blastNear(t).filter(i=>i>=tnts.length&&near(t,blastNodes[i],.12)).length;if(hits)out.push({action:'优先引爆 TNT（连锁收益候选）',priority:Math.max(1,2-hits),reason:'TNT 周围 '+hits+' 个关联目标标记；需人工确认爆炸范围与遮挡',target:{x:t.x,y:t.y},confidence:'坐标邻近启发式，非物理模拟'})});tnts.forEach((start,index)=>{if(blastSeen.has(index))return;const queue=[index],component=[];let head=0;blastSeen.add(index);while(head<queue.length){const at=queue[head++],node=tnts[at];component.push(node);blastNear(node).forEach(j=>{if(j<tnts.length&&!blastSeen.has(j)&&near(node,tnts[j],.12)){blastSeen.add(j);queue.push(j)}})}const affected=new Set();component.forEach(node=>blastNear(node).forEach(j=>{if(j>=tnts.length&&near(node,blastNodes[j],.12)&&['enemy','shooter','structure','wood','glass'].includes(blastNodes[j].kind))affected.add(j)}));if(component.length>=2&&affected.size)out.push({action:'TNT 连锁路径：优先检查引爆起点',priority:1,reason:'TNT 连通组包含 '+component.length+' 个 TNT 与 '+affected.size+' 个潜在受影响目标；仅按 TNT-TNT 距离建立连锁，仍需人工核验爆炸半径、遮挡和连接关系。',target:{x:start.x,y:start.y},confidence:'归一化坐标连通图启发式；未进行爆炸物理模拟'})});
- of('structure').filter(m=>!player||m.x>=player.x).forEach(p=>{if(hostileNear(p).length)out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
+ of('structure').filter(m=>!player||m.x>=player.x).forEach(p=>{if(hostileNear.has(p))out.push({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
  const level=String(context.level||'').trim(),character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
  const knowledge=context.knowledge;
  const profile=context.characterProfile;

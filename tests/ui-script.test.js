@@ -400,3 +400,10 @@ test('dataset COCO export caches category ids instead of searching per box',()=>
 test('decision policy selection uses linear best-candidate scans without filter-sort allocations',()=>{const source=fs.readFileSync('decision-engine.js','utf8');assert.match(source,/for\(const x of policy\.policies\)/);assert.match(source,/recommended_actions\.reduce\(\(best,a\)=>/);assert.match(source,/for\(const x of policy\.feedback_summary\)/);assert.doesNotMatch(source,/policy\.policies\.filter\([\s\S]*?\.sort\(/);assert.doesNotMatch(source,/recommended_actions\.filter\([\s\S]*?\.sort\(/);assert.doesNotMatch(source,/feedback_summary\.filter\(/);});
 
 test('prelabel evaluation indexes ground-truth boxes spatially before IoU matching',()=>{const html=fs.readFileSync('prelabel.html','utf8'),start=html.indexOf('function evaluate(gt,confidenceThreshold=0){'),end=html.indexOf('function datasetKey()',start),block=html.slice(start,end);assert.match(block,/length:400/);assert.match(block,/range=b=>/);assert.match(block,/grid\[y\*20\+x\]\.push\(i\)/);assert.match(block,/seen\.clear\(\)/);assert.match(block,/if\(v>wrongIou\)\{wrongIou=v;wrong=i\}/);assert.match(block,/if\(g\.kind===p\.kind&&v>score\)/);assert.doesNotMatch(block,/truth\.boxes\.forEach\(\(g,i\)=>\{if\(used\.has\(i\)\)return/);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inline'}));});
+
+test('decision spatial index exposes allocation-free boolean proximity checks',()=>{
+ const source=fs.readFileSync('decision-engine.js','utf8');
+ assert.match(source,/query\.has=\(m,skip=-1\)/);
+ assert.match(source,/hostileNear\.has\(a,i\)/);
+ assert.match(source,/hostileNear\.has\(p\)/);
+});
