@@ -8,8 +8,7 @@ settings:
     SWIFT_VERSION: "6.0"
     TARGETED_DEVICE_FAMILY: "2"
     IPHONEOS_DEPLOYMENT_TARGET: "27.0"
-    GENERATE_INFOPLIST_FILE: YES
-    INFOPLIST_KEY_NSScreenCaptureUsageDescription: "用于在你明确授权后分析 Angry Birds Transformers 游戏画面。"
+    GENERATE_INFOPLIST_FILE: NO
     CODE_SIGNING_ALLOWED: NO
 targets:
   ABTAutoPilotCaptureHost:
@@ -17,6 +16,8 @@ targets:
     platform: iOS
     sources:
       - path: AutoPilotCaptureHost
+    info:
+      path: AutoPilotCaptureHost/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost
