@@ -112,7 +112,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_experiment_quality_gates_exclude_incomplete_and_indeterminate_trials(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
-        for expected in ("关卡、角色和实际动作必须填写", "生命损失必须是0到5的整数",
+        for expected in ("validateForm(row", "minLength:1,maxLength:100",
                          "Number.isInteger(Number(r.damage??0))", "r.result!=='无法判断'",
                          "window.__abtSaving"):
             self.assertIn(expected, source)
@@ -270,13 +270,14 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertNotIn("localStorage.clear(", sw)
         self.assertNotIn("indexedDB.deleteDatabase(", sw)
 
-    def test_unverified_performance_claims_remain_partial(self):
+    def test_performance_optimization_has_reproducible_before_after_gate(self):
         tasks = (ROOT / "docs/ABT_50_MAJOR_TASKS.md").read_text(encoding="utf-8")
-        self.assertIn("48. [ ] **性能优化（部分实现）**", tasks)
-        self.assertIn("尚无足够前后版本对照证明实际提速", tasks)
-if __name__ == "__main__":
-    unittest.main()
-
+        self.assertIn("48. [x] **性能优化与回归门槛**", tasks)
+        self.assertIn("同一 GitHub Actions runner", tasks)
+        self.assertIn("固定 Top-5 选择", tasks)
+        self.assertIn("p50 2.1123→1.8094 ms（1.167×）", tasks)
+        self.assertIn("p95 2.9613→2.4826 ms（1.193×）", tasks)
+        self.assertIn("吞吐 463→538 ops/s（1.162×）", tasks)
     def test_strategy_library_is_linked_cached_and_uses_validated_local_data(self):
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         manager = (ROOT / "game-manager.html").read_text(encoding="utf-8")
@@ -327,3 +328,13 @@ if __name__ == "__main__":
         self.assertIn('href="./gameplay-workbench.html"', index)
         self.assertIn("./gameplay-workbench.js", sw)
         self.assertIn("./gameplay-workbench.html", sw)
+
+    def test_service_worker_cache_version_and_new_entry_pages(self):
+        source = (ROOT / "service-worker.js").read_text(encoding="utf-8")
+        self.assertNotIn("abt-ai-bot-static-v4", source)
+        for asset in ("./tactical-analysis.html", "./combat-knowledge.html", "./vision-archive.js",
+                      "./gameplay-workbench.html", "./gameplay-workbench.js", "./data-contracts.js"):
+            self.assertIn("'" + asset + "'", source)
+
+if __name__ == "__main__":
+    unittest.main()

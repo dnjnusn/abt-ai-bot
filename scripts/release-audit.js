@@ -4,7 +4,13 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 const pages=['index.html','mission.html','experiment.html','dataset.html','prepare.html','prelabel.html','research.html','strategy-lab.html','strategy-library.html','gameplay-command-center.html','gameplay-advanced-lab.html','game-manager.html','backup.html','vision-archive.html','tactical-analysis.html','combat-knowledge.html','abt-intelligence.html','model-governance.html','offline.html'];
 for(const page of pages)if(!fs.existsSync(path.join(root,page)))errors.push('missing page: '+page);
 for(const asset of ['abt-intelligence.js','model-governance.js','strategy-playbooks.js','gameplay-intelligence.js','gameplay-advanced.js','gameplay-workbench.js','docs/gameplay-strategy-playbooks.json','service-worker.js','data-contracts.js','backup-center.js','docs/ABT_RELEASE_CHECKLIST.md'])if(!fs.existsSync(path.join(root,asset)))errors.push('missing asset: '+asset);
-const tasks=read('docs/ABT_50_MAJOR_TASKS.md'),completed=(tasks.match(/\[x\]/g)||[]).length;
+const tasks=read('docs/ABT_50_MAJOR_TASKS.md');
+const taskLines=tasks.split(/\r?\n/).filter(line=>/^\s*\d+\.\s+\[[ xX]\]/.test(line));
+const completed=taskLines.filter(line=>/^\s*\d+\.\s+\[[xX]\]/.test(line)).length;
+const unchecked=taskLines.length-completed;
+const taskIds=taskLines.map(line=>Number(line.match(/^\s*(\d+)\./)[1]));
+const uniqueTaskIds=new Set(taskIds);
+if(taskLines.length!==50||completed!==50||unchecked!==0||uniqueTaskIds.size!==50||Array.from({length:50},(_,i)=>i+1).some(id=>!uniqueTaskIds.has(id)))errors.push('original task checklist must contain each numbered task 1–50 exactly once and mark all complete (items='+taskLines.length+', completed='+completed+', unchecked='+unchecked+', unique='+uniqueTaskIds.size+')');
 if(!tasks.includes('每项任务必须同时满足'))errors.push('acceptance criteria missing');
 const index=read('index.html');for(const page of ['abt-intelligence.html','model-governance.html','strategy-library.html','gameplay-command-center.html'])if(!index.includes('./'+page))errors.push('homepage link missing: '+page);
 const sw=read('service-worker.js');if(sw.includes('http://')||sw.includes('https://'))errors.push('service worker must not cache external origins');const core=sw.split('const CORE=[')[1]?.split('];')[0]||'';for(const item of core.split(',')){const raw=item.trim().replace(/^['\"]|['\"]$/g,'');const asset=raw.startsWith('./')?raw.slice(2):raw;if(asset&&!fs.existsSync(path.join(root,asset)))errors.push('service worker cache entry missing: '+asset)}if(sw.includes('localStorage.clear(')||sw.includes('indexedDB.deleteDatabase('))errors.push('service worker must not delete user data');

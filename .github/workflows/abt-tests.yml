@@ -7,9 +7,9 @@ on:
       - 'strategy-planner.js'
       - 'backup-center.js'
       - 'game-battle-log.js'
-      - 'backup-center.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
+      - '*.js'
       - '*.html'
       - 'scripts/**'
       - 'tests/**'
@@ -22,6 +22,7 @@ on:
       - 'game-battle-log.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
+      - '*.js'
       - '*.html'
       - 'scripts/**'
       - 'tests/**'
@@ -35,6 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,6 +46,10 @@ jobs:
           python-version: '3.11'
       - name: JavaScript tests
         run: node --test
+      - name: Create pre-optimization worktree
+        run: git worktree add --detach /tmp/abt-before f9f68b9cc770a937fac342548679465fab5d09cc
+      - name: Same-runner before/after performance comparison
+        run: node scripts/benchmark-compare.js /tmp/abt-before
       - name: Decision engine performance baseline
         run: node scripts/benchmark-decision-engine.js
       - name: Vision fusion performance baseline
