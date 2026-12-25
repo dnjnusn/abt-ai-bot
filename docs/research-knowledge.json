@@ -1,7 +1,7 @@
 {
   "project": "ABT AI Bot",
   "schema_version": 1,
-  "generated_at": "2026-12-25T01:42:17.740821+00:00",
+  "generated_at": "2026-12-25T01:43:11.715050+00:00",
   "method": "transparent keyword taxonomy over public metadata and collected official support text",
   "record_count": 45,
   "training_asset_count": 0,
@@ -19,7 +19,7 @@
     {
       "id": "levels",
       "label": "关卡与模式",
-      "record_count": 11
+      "record_count": 13
     },
     {
       "id": "tnt_structures",
@@ -29,7 +29,7 @@
     {
       "id": "transform_vehicle",
       "label": "变形与载具",
-      "record_count": 44
+      "record_count": 43
     },
     {
       "id": "resources",
@@ -39,7 +39,7 @@
     {
       "id": "gameplay_controls",
       "label": "玩法与操作",
-      "record_count": 31
+      "record_count": 27
     },
     {
       "id": "account_support",
@@ -49,19 +49,17 @@
   ],
   "records": [
     {
-      "title": "3 BEST COMBOS for Missions! | Angry Birds Transformers",
-      "url": "https://www.youtube.com/watch?v=BoYRr01-Mgw",
+      "title": "Angry Birds 2 - Play as Leonard Tutorial",
+      "url": "https://www.youtube.com/watch?v=pOE3odTt47U",
       "source_type": "youtube_metadata",
       "topics": [
-        "characters",
-        "transform_vehicle"
+        "characters"
       ],
       "topic_labels": [
-        "角色与队友",
-        "变形与载具"
+        "角色与队友"
       ],
       "content_status": "metadata_only",
-      "evidence_excerpt": "3 BEST COMBOS for Missions! | Angry Birds Transformers The field work is done, and it's time for the ultimate payoff! ✨ In this episode, we are diving deep into the Missions Debrief to ... ",
+      "evidence_excerpt": "Angry Birds 2 - Play as Leonard Tutorial A dreamy world of puzzle fun! ☁️ Play Dream Blast NOW ➡️ https://rov.io/dreamblast_yt ​ ​ King Pig himself, Leonard from ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -142,44 +140,6 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios)",
-      "url": "https://www.youtube.com/watch?v=EkHIbwbhOHo",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "transform_vehicle",
-        "gameplay_controls"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具",
-        "玩法与操作"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios) Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios) Thank's For Watching:) support this channel by ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Angry birds transformers - gameplay walkthrough #1 Bumblebee (game on IOS ANDROID)",
-      "url": "https://www.youtube.com/watch?v=gXcKPeGwgqc",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "transform_vehicle",
-        "gameplay_controls"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具",
-        "玩法与操作"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry birds transformers - gameplay walkthrough #1 Bumblebee (game on IOS ANDROID) Hello,guys. Welcome to my channel please subscribe and like ————————————— COLLECT! Unlock a roster of heroes ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
       "title": "Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)",
       "url": "https://www.youtube.com/watch?v=hop6TUWR1a4",
       "source_type": "youtube_metadata",
@@ -199,21 +159,59 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)",
-      "url": "https://www.youtube.com/watch?v=TBOPW5LB2L8",
+      "title": "Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown",
+      "url": "https://www.youtube.com/watch?v=uxQcqjzKFYA",
       "source_type": "youtube_metadata",
       "topics": [
         "characters",
+        "levels",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound, Ironhide ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Angry Birds Transformers - The Beginner's Guide",
+      "url": "https://www.youtube.com/watch?v=SZ2rsVVUCF4",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers - The Beginner's Guide Hello Berries! This Video is a Cool Beginner's Guide for Angry Birds Transformers Gamers. IF you havent played or downloaded ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24",
+      "url": "https://www.youtube.com/watch?v=GmqPqD654kw",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "levels",
         "transform_vehicle",
         "gameplay_controls"
       ],
       "topic_labels": [
         "角色与队友",
+        "关卡与模式",
         "变形与载具",
         "玩法与操作"
       ],
       "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android) Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android) Angry Birds Transformers ... ",
+      "evidence_excerpt": "Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24 Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24 ThunderCracker - Jazz - Brawl - Grey Slam ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -231,6 +229,23 @@
       ],
       "content_status": "metadata_only",
       "evidence_excerpt": "Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards HAve you unlocked CHALLENGE RUN Yet ? Have you Unlocked and played JUNGLE LOCATION ? Do you know how ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Angry Birds Transformers - Unlocking New Character Warpath",
+      "url": "https://www.youtube.com/watch?v=gBTTcAdlBZA",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers - Unlocking New Character Warpath Here is a look at the new character Warpath and his bundle. Thanks for watching, don't forget to Like, Share, Comment & RING ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -326,25 +341,6 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Angry Birds Transformers Galvatron Gameplay Guide",
-      "url": "https://www.youtube.com/watch?v=fkS0qmrPN9g",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "transform_vehicle",
-        "gameplay_controls"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具",
-        "玩法与操作"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers Galvatron Gameplay Guide Angry Birds Transformers Galvatron Gameplay Guide - Character : Corporal Pig as Galvatron Angry Birds Transformers by Rovio ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
       "title": "Angry Birds Transformers game image listing",
       "url": "https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers",
       "source_type": "research_reference",
@@ -381,6 +377,23 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
+      "title": "Angry Birds Transformers is BACK",
+      "url": "https://www.youtube.com/watch?v=Chx-GgQlEkU",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers is BACK The long awaited return of the goat Ben's main channel: @EazySpeezy Bryan's main channel: @VengeanceBry Watch live at: ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
       "title": "Angry Birds Transformers official gameplay walkthrough by PacmanG3",
       "url": "https://www.youtube.com/watch?v=LM1oYhu8MBs",
       "source_type": "research_reference",
@@ -396,25 +409,6 @@
       ],
       "content_status": "reference_only",
       "evidence_excerpt": "Exact ABT gameplay video; useful for scene taxonomy and research only",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Angry Birds Transformers Optimus Prime Gameplay Guide",
-      "url": "https://www.youtube.com/watch?v=ROskZgjj494",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "transform_vehicle",
-        "gameplay_controls"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具",
-        "玩法与操作"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers Optimus Prime Gameplay Guide Angry Birds Transformers Optimus Prime Gameplay Guide - Character : Red as Optimus Prime Angry Birds Transformers by Rovio ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -507,23 +501,6 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Get Maxed Characters For FREE In Angry Birds Transformers ✅",
-      "url": "https://www.youtube.com/watch?v=c3bLlFvXijg",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "transform_vehicle"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Get Maxed Characters For FREE In Angry Birds Transformers ✅ Learn how to fully upgrade your Characters in Angry Birds Transformers! ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
       "title": "How To Get Maxed Characters For FREE In Angry Birds Transformers",
       "url": "https://www.youtube.com/watch?v=WKGx_OmH35A",
       "source_type": "youtube_metadata",
@@ -537,6 +514,23 @@
       ],
       "content_status": "metadata_only",
       "evidence_excerpt": "How To Get Maxed Characters For FREE In Angry Birds Transformers ... Maxed Characters For FREE In Angry Birds Transformers #angrybirds #angrybirdstransformers #rovio #angrybirdsgame How to ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers",
+      "url": "https://www.youtube.com/watch?v=PGmVH-bD6FM",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers #angrybirds #angrybirdstransformers #rovio ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
