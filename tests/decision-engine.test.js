@@ -149,3 +149,17 @@ test('ballistic trajectory sampler rejects non-finite inputs and bounds sample c
  const path=sampleBallisticTrajectory(5,0,10,10,30,1000);
  assert.equal(path.length,129);
 });
+
+test('rank keeps the same stable top-eight ordering without sorting every candidate',()=>{
+ const marks=[{kind:'player',x:.1,y:.5}];
+ for(let i=0;i<40;i++)marks.push({kind:'enemy',x:.2+i*.019,y:.2+(i%3)*.01});
+ const result=rank(marks);
+ assert.equal(result.length,8);
+ assert.deepEqual(result.map(x=>x.priority),result.map(x=>x.priority).slice().sort((a,b)=>a-b));
+ assert.ok(result.every(x=>x.action==='攻击敌方目标'));
+});
+test('rank deduplicates repeated identical marks before selecting top candidates',()=>{
+ const marks=[{kind:'enemy',x:.7,y:.5},{kind:'enemy',x:.7,y:.5},{kind:'enemy',x:.8,y:.5}];
+ const result=rank(marks);
+ assert.equal(result.filter(x=>x.target.x===.7&&x.target.y===.5).length,1);
+});

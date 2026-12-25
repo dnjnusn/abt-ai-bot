@@ -414,3 +414,10 @@ test('Vision Lab draws a calibrated low-arc trajectory over the screenshot',()=>
  assert.match(html,/截图已叠加低弹道轨迹/);
  assert.match(html,/if\(aimPath\?\.length>1\)/);
 });
+
+test('mission board handles local storage quota failures without breaking the UI',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ assert.match(html,/保存失败：浏览器存储空间不足或权限受限/);
+ assert.match(html,/自动保存失败：请导出报告后清理浏览器存储/);
+ assert.match(html,/function\s*\(\)\{try\{localStorage\.setItem\(KEY/);
+});

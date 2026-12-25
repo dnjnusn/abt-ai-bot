@@ -78,7 +78,14 @@ function rank(input=[],policy,context={}){
   if(total){const common=Object.entries(alternatives).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];out.push({action:'AI建议复盘（仅供参考）',priority:9,reason:'同关卡/角色/武器 '+total+' 次建议记录；执行一致率 '+Math.round(matches/total*100)+'%；完全成功率 '+Math.round(success/total*100)+'%；部分成功 '+Math.round(partial/total*100)+'%；平均受伤 '+(damage/total).toFixed(2)+(common?'；最常见实际动作：'+common[0]+'（'+common[1]+' 次）':'')+'。该统计只作审计，不改变战术排序。',confidence:'历史汇总；不代表因果关系或本次成功概率'});}
  }
  if(level&&character&&Array.isArray(policy?.failure_summary))policy.failure_summary.filter(g=>g&&g.level===level&&g.character===character&&(weapon?g.weapon===weapon:!g.weapon)&&Array.isArray(g.causes)).forEach(g=>g.causes.filter(c=>c&&typeof c.cause==='string'&&c.cause.trim()&&Number.isInteger(c.count)&&c.count>=2).forEach(c=>out.push({action:'失败预警：'+g.action+'｜'+c.cause,priority:2,reason:'相同关卡与角色下，该动作出现 '+c.count+' 次「'+c.cause+'」；累计失败/部分成功 '+g.total+' 次。先调整执行方式并继续验证，不自动禁用动作。',confidence:'重复失败证据阈值≥2'})));
- const seen=new Set();return out.filter(x=>{const k=JSON.stringify([x.action,x.target?.x??null,x.target?.y??null]);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.priority-b.priority).slice(0,8);
+ const seen=new Set(),best=[];
+ for(const x of out){
+  const p=x.target,k=x.action+'\\0'+(p?p.x:'')+'\\0'+(p?p.y:'');
+  if(seen.has(k))continue;seen.add(k);
+  let i=0;while(i<best.length&&best[i].priority<=x.priority)i++;
+  if(i<8){best.splice(i,0,x);if(best.length>8)best.pop()}
+ }
+ return best;
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration};
 if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration};
