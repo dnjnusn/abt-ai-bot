@@ -103,4 +103,39 @@ final class ABTOCREventJournalTests: XCTestCase {
         XCTAssertNil(journal.exportURL())
         try? FileManager.default.removeItem(at: directory)
     }
+    func testRejectsMalformedTerminalEventsBeforeCreatingFile() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = directory.appendingPathComponent("events.jsonl")
+        let journal = ABTOCREventJournal(fileURL: url, maxBytes: 32_768)
+        let forged = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: "forged",
+            timestampMs: 1_700_000_000_000, status: "win", confirmed: false,
+            evidence: [], conflict: false
+        )
+        XCTAssertFalse(try journal.append(forged))
+        XCTAssertNil(journal.exportURL())
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    func testRejectsNonFiniteTimestampAndEvidenceConfidence() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = directory.appendingPathComponent("events.jsonl")
+        let journal = ABTOCREventJournal(fileURL: url, maxBytes: 32_768)
+        let invalidTimestamp = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: "bad-time",
+            timestampMs: .nan, status: "unknown", confirmed: false,
+            evidence: [], conflict: false
+        )
+        let invalidEvidence = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: "bad-confidence",
+            timestampMs: 1_700_000_000_000, status: "win", confirmed: true,
+            evidence: [.init(text: "VICTORY", confidence: .infinity, label: "win")],
+            conflict: false
+        )
+        XCTAssertFalse(try journal.append(invalidTimestamp))
+        XCTAssertFalse(try journal.append(invalidEvidence))
+        XCTAssertNil(journal.exportURL())
+        try? FileManager.default.removeItem(at: directory)
+    }
+
 }
