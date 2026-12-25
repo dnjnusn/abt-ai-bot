@@ -16,6 +16,7 @@ VIDEO_QUERIES = [
 MAX_PER_QUERY = 8
 MAX_TOTAL = 20
 MAX_CAPTION_ATTEMPTS = 6
+MAX_CAPTION_WORKERS = 3
 SEARCH_TIMEOUT = 45
 CAPTION_TIMEOUT = 35
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
@@ -63,6 +64,44 @@ def search_query(query: str) -> list[dict]:
     return [item for item in data.get("entries", []) if isinstance(item, dict)] if isinstance(data, dict) else []
 
 
+def apply_cached_caption(video: dict, cached: dict | None) -> bool:
+    if not isinstance(cached, dict) or not cached.get('captions_available'): return False
+    transcript = cached.get('transcript_excerpt')
+    if not isinstance(transcript, str) or not transcript.strip(): return False
+    video.update(captions_available=True, transcript_excerpt=transcript[:5000], learning_status='caption_reused', extractor_error='')
+    return True
+
+def collect_caption(video: dict, out_dir: Path = OUT) -> dict:
+    vid = video['id']
+    opts = ['--ignore-errors','--no-abort-on-error','--skip-download','--write-subs','--write-auto-subs','--sub-langs','en.*,zh.*,zh-Hans.*,zh-CN.*','--sub-format','vtt/best','--output',str(out_dir / f'{vid}.%(ext)s'),'--retries','1','--extractor-retries','1','--socket-timeout','10','--no-warnings',video['url']]
+    try: _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
+    except subprocess.TimeoutExpired: stderr, code = 'Timed out while extracting captions', 124
+    error = (stderr or '')[-500:] if code else ''
+    captions = sorted(out_dir.glob(f'{vid}*.vtt'))
+    transcript = clean_vtt(captions[0])[:5000] if captions else ''
+    message = stderr or ''
+    return {'id':vid,'error':error,'blocked':'Sign in to confirm' in message or 'not a bot' in message.lower(),'transcript':transcript}
+
+def collect_captions(videos: list[dict], cached_videos: list[dict] = (), out_dir: Path = OUT) -> None:
+    cached = {v.get('id'):v for v in cached_videos if isinstance(v,dict) and v.get('id')}
+    pending = []
+    for video in videos:
+        if apply_cached_caption(video, cached.get(video['id'])): continue
+        if len(pending) < MAX_CAPTION_ATTEMPTS: pending.append(video)
+        else: video.update(learning_status='skipped_efficiency_limit', extractor_error='Caption attempt budget reached; metadata retained.')
+    with ThreadPoolExecutor(max_workers=MAX_CAPTION_WORKERS) as pool:
+        for video, result in zip(pending, pool.map(lambda item: collect_caption(item, out_dir), pending)):
+            video['extractor_error'] = result['error']
+            if result['transcript']: video.update(captions_available=True, transcript_excerpt=result['transcript'], learning_status='caption_collected')
+            else: video['learning_status'] = 'blocked_by_youtube' if result['blocked'] else 'caption_unavailable'
+
+def load_cached_videos(path: Path = OUT / 'learning-library.json') -> list[dict]:
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+        rows = data.get('videos', []) if isinstance(data, dict) else []
+        return rows if isinstance(rows, list) else []
+    except (OSError, json.JSONDecodeError): return []
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     seen, videos = set(), []
@@ -88,44 +127,8 @@ def main() -> None:
             if len(videos) >= MAX_TOTAL:
                 break
 
-    blocked = False
-    for index, video in enumerate(videos):
-        if index >= MAX_CAPTION_ATTEMPTS:
-            video["learning_status"] = "skipped_efficiency_limit"
-            video["extractor_error"] = "Caption attempt budget reached; metadata retained."
-            continue
-        vid = video["id"]
-        if blocked:
-            video["extractor_error"] = "Skipped: YouTube requested sign-in after bot detection."
-            video["learning_status"] = "blocked_by_youtube"
-            continue
-        opts = [
-            "--ignore-errors", "--no-abort-on-error", "--skip-download",
-            "--write-subs", "--write-auto-subs",
-            "--sub-langs", "en.*,zh.*,zh-Hans.*,zh-CN.*",
-            "--sub-format", "vtt/best", "--output", str(OUT / f"{vid}.%(ext)s"),
-            "--retries", "1", "--extractor-retries", "1",
-            "--socket-timeout", "10", "--no-warnings", video["url"],
-        ]
-        try:
-            _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
-        except subprocess.TimeoutExpired:
-            stderr, code = "Timed out while extracting captions", 124
-        error_text = stderr or ""
-        video["extractor_error"] = error_text[-500:] if code else ""
-        if "Sign in to confirm" in error_text or "not a bot" in error_text.lower():
-            blocked = True
-            video["learning_status"] = "blocked_by_youtube"
-            continue
-        captions = sorted(OUT.glob(f"{vid}*.vtt"))
-        if captions:
-            transcript = clean_vtt(captions[0])
-            if transcript:
-                video["captions_available"] = True
-                video["transcript_excerpt"] = transcript[:5000]
-                video["learning_status"] = "caption_collected"
-        if not video["captions_available"]:
-            video["learning_status"] = "caption_unavailable"
+    cached_videos = load_cached_videos()
+    collect_captions(videos, cached_videos)
 
     payload = {
         "project": "ABT AI Bot",
