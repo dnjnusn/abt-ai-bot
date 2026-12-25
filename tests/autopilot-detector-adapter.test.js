@@ -9,7 +9,7 @@ test('detector adapter accepts only known game classes and confident normalized 
   {kind:'tnt',x:1.2,y:.1,confidence:.99}
  ],{modelId:'local-test',minConfidence:.5});
  assert.equal(r.valid,true);assert.equal(r.detections.length,1);
- assert.equal(r.detections[0].source,'local_detector');
+ assert.equal(r.detections[0].source,'detector');
  assert.equal(r.meta.modelValidated,false);
  assert.equal(r.meta.rejected.unknown_class,1);
  assert.equal(r.meta.rejected.low_confidence,1);
