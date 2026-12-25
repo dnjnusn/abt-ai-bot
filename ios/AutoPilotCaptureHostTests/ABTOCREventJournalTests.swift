@@ -1,6 +1,23 @@
 import XCTest
 @testable import ABTAutoPilotCaptureHost
 
+private final class ABTJournalTestCounter {
+    private let lock = NSLock()
+    private var storage = 0
+
+    func increment() {
+        lock.lock()
+        storage += 1
+        lock.unlock()
+    }
+
+    var value: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return storage
+    }
+}
+
 final class ABTOCREventJournalTests: XCTestCase {
     func testAppendsCodableEventsAsJSONLinesAndExportsFile() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -39,7 +56,6 @@ final class ABTOCREventJournalTests: XCTestCase {
         try journal.clear()
         try? FileManager.default.removeItem(at: directory)
     }
-}
 
     func testConcurrentAppendsRemainCompleteAndWithinLimit() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -52,24 +68,19 @@ final class ABTOCREventJournalTests: XCTestCase {
         )
         let queue = DispatchQueue(label: "abt.journal.concurrent", attributes: .concurrent)
         let group = DispatchGroup()
-        let accepted = NSLock()
-        var count = 0
+        let count = ABTJournalTestCounter()
         for _ in 0..<100 {
             group.enter()
             queue.async {
-                if (try? journal.append(event)) == true {
-                    accepted.lock()
-                    count += 1
-                    accepted.unlock()
-                }
+                if (try? journal.append(event)) == true { count.increment() }
                 group.leave()
             }
         }
         group.wait()
         let data = try Data(contentsOf: url)
-        let lines = String(data: data, encoding: .utf8)!.split(separator: "\\n")
-        XCTAssertEqual(lines.count, count)
-        XCTAssertGreaterThan(count, 0)
+        let lines = String(data: data, encoding: .utf8)!.split(separator: "\n")
+        XCTAssertEqual(lines.count, count.value)
+        XCTAssertGreaterThan(count.value, 0)
         XCTAssertLessThanOrEqual(data.count, 65_536)
         for line in lines {
             let decoded = try JSONDecoder().decode(ABTOCRBattleState.self, from: Data(line.utf8))
@@ -92,3 +103,4 @@ final class ABTOCREventJournalTests: XCTestCase {
         XCTAssertNil(journal.exportURL())
         try? FileManager.default.removeItem(at: directory)
     }
+}
