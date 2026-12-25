@@ -59,7 +59,7 @@ def search_query(query: str) -> list[dict]:
             timeout=SEARCH_TIMEOUT,
         )
         data = json.loads(raw)
-    except (subprocess.TimeoutExpired, json.JSONDecodeError):
+    except (subprocess.TimeoutExpired, subprocess.SubprocessError, OSError, json.JSONDecodeError):
         print(f"Search unavailable: {query}", file=sys.stderr)
         return []
     return [item for item in data.get("entries", []) if isinstance(item, dict)] if isinstance(data, dict) else []
@@ -117,6 +117,7 @@ def collect_caption(video: dict, out_dir: Path = OUT) -> dict:
     opts = ['--ignore-errors','--no-abort-on-error','--skip-download','--write-subs','--write-auto-subs','--sub-langs','en.*,zh.*,zh-Hans.*,zh-CN.*','--sub-format','vtt/best','--output',str(out_dir / f'{vid}.%(ext)s'),'--retries','1','--extractor-retries','1','--socket-timeout','10','--no-warnings',video['url']]
     try: _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
     except subprocess.TimeoutExpired: stderr, code = 'Timed out while extracting captions', 124
+    except (subprocess.SubprocessError, OSError) as exc: stderr, code = f'Caption extraction unavailable: {exc}', 1
     error = (stderr or '')[-500:] if code else ''
     captions = sorted(out_dir.glob(f'{vid}*.vtt'))
     transcript = clean_vtt(captions[0])[:5000] if captions else ''
