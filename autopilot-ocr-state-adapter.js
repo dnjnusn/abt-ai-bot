@@ -13,7 +13,7 @@ function normalize(rows,options={}){
   const row=rows[i];
   if(!Object.prototype.hasOwnProperty.call(rows,i)||!row||typeof row!=='object'||Array.isArray(row)||typeof row.text!=='string'||!Number.isFinite(row.confidence)||row.confidence<0||row.confidence>1){rejected.invalid++;continue}
   if(row.confidence<min){rejected.low_confidence++;continue}
-  const text=row.text.trim().toUpperCase().replace(/[!！。.,:：;；\\s]+$/g,'').replace(/^[!！。.,:：;；\\s]+/g,'');
+  const text=row.text.trim().toUpperCase().replace(/[!！。.,:：;；\s]+$/g,'').replace(/^[!！。.,:：;；\s]+/g,'');
   const status=LABELS.get(text);
   if(!status){rejected.unmatched++;continue}
   signals.push({kind:'ui',label:status==='win'?'victory':'defeat',confidence:row.confidence,source:'on_device_ocr',text:row.text.slice(0,96)});
