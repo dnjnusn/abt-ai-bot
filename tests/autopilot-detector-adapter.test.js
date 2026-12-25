@@ -42,3 +42,14 @@ test('detector adapter bounds work on oversized prediction batches and reports u
  assert.equal(r.meta.scanned,12);
  assert.equal(r.meta.unscanned,9988);
 });
+
+test('detector adapter counts sparse and array-shaped predictions as invalid',()=>{
+ const sparse=new Array(2);sparse[1]={kind:'enemy',x:.2,y:.3,confidence:.9};
+ const r=Adapter.normalize(sparse);
+ assert.equal(r.meta.scanned,2);
+ assert.equal(r.meta.rejected.invalid,1);
+ assert.equal(r.detections.length,1);
+ const shaped=Adapter.normalize([Object.assign([1],{kind:'enemy',x:.2,y:.3,confidence:.9})]);
+ assert.equal(shaped.meta.rejected.invalid,1);
+ assert.equal(shaped.detections.length,0);
+});
