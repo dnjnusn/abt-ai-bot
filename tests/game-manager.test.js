@@ -30,3 +30,5 @@ test('mission candidate and bot JSON are included in save and restore paths',()=
  assert.match(html,/missionCandidates:'missionCandidates',missionBots:'missionBots'/);
  assert.match(html,/e\.value=JSON\.stringify\(s\[k\],null,2\)/);
 });
+
+test('Game Manager exposes character roster JSON and persists it in save and restore paths',()=>{assert.match(html,/id="characterRoster"/);assert.match(html,/characterRoster:readArray\('characterRoster'\)/);assert.match(html,/characterRoster:'characterRoster'/);assert.match(html,/id==='characterRoster'/)});
