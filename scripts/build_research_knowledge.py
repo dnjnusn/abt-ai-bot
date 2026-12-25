@@ -5,6 +5,7 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -30,6 +31,12 @@ def topics_for(text):
     return [key for key, words in TOPICS.items() if any(w in value for w in words)]
 
 def add_record(out, title, url, source_type, text, status):
+    parsed = urlparse(url if isinstance(url, str) else "")
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        return
+    title = str(title or "").strip()
+    if not title:
+        return
     combined = f"{title} {text}"
     topics = topics_for(combined)
     if not topics:
