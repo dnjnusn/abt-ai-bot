@@ -23,3 +23,5 @@ test('empty inputs fail safely and do not mutate caller data',()=>{assert.equal(
 
 test('workbench rejects oversized battle datasets instead of silently truncating analysis',()=>{const rows=Array.from({length:2001},(_,i)=>({id:'b'+i,played_at:'2026-12-25T10:00:00Z',result:'win'}));assert.equal(w.parseAndValidate({...sample(),battles:rows}).valid,false);assert.equal(w.analyzeBattles(rows).valid,false);assert.equal(w.summarizeRunConsistency(rows).valid,false)});
 test('workbench import previews and experiment comparisons cap large input before scanning',()=>{const rows=Array(12001).fill({id:'x'});assert.equal(w.safeImportPreview([],rows).valid,false);assert.equal(w.safeImportPreview(rows,[]).valid,false);assert.equal(w.compareVariants(rows).valid,false)});
+
+test('workbench enforces the 2 MB JSON limit for object snapshots and rejects circular data',()=>{assert.equal(w.parseAndValidate({...sample(),payload:'x'.repeat(2*1024*1024)}).valid,false);const circular={};circular.self=circular;assert.equal(w.parseAndValidate(circular).valid,false)});
