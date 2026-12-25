@@ -227,7 +227,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         for expected in ("登记来源", "保存知识条目", "筛选保守候选", "保存决策"):
             self.assertIn(expected, intelligence)
         governance = (ROOT / "model-governance.html").read_text(encoding="utf-8")
-        for expected in ("计算 Precision", "生成待复核队列", "判断是否允许参与建议"):
+        for expected in ("计算 Precision", "生成待复核队列", "判断是否允许参与建议", "保存人工修正"):
             self.assertIn(expected, governance)
         module = (ROOT / "model-governance.js").read_text(encoding="utf-8")
         self.assertIn("human_review", module)
