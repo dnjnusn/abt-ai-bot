@@ -88,7 +88,8 @@ class StaticSiteIntegrityTests(unittest.TestCase):
     def test_workflow_permissions_follow_least_privilege(self):
         learning = (ROOT / ".github/workflows/abt-learning.yml").read_text(encoding="utf-8")
         self.assertNotIn("\npermissions:\n  contents: write", learning)
-        self.assertIn("collect-learning-material:\n    permissions:\n      contents: write", learning)
+        self.assertIn("if: github.ref == 'refs/heads/main'", learning)
+        self.assertIn("collect-learning-material:\n    if: github.ref == 'refs/heads/main'\n    permissions:\n      contents: write", learning)
         self.assertNotIn("cache-dependency-path: requirements.txt", learning)
         self.assertIn("tests/test_learn_from_videos.py", learning)
         self.assertIn("tests/test_collect_official_sources.py", learning)
