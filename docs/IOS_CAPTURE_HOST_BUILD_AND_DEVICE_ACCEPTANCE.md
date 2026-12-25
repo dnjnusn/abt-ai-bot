@@ -66,3 +66,11 @@ Keep the iPad as the authorized capture/monitor/control surface, but run the gam
 ## Repository-level configuration tests
 
 `tests/test_ios_capture_host_config.py` adds five standard-library Python checks for plist syntax/privacy/background declarations, XcodeGen app/test target wiring, consent-gated picker flow, default-off input safety, and the macOS native build job. These run under the existing Python unittest discovery command; the native XCTest target remains separate and still requires Xcode.
+
+
+## Local OCR increment (source added; native execution unverified)
+
+- Added `ABTFrameTextRecognizer.swift` using on-device Vision OCR with confidence filtering, normalized bounding boxes and a hard result cap.
+- Connected OCR to the authorized capture callback on a separate serial worker queue, sampled once every six frames to bound load; the host UI shows a text preview.
+- Added XCTest source for wrong pixel format and truncated frame rejection, plus Python static wiring checks.
+- OCR is generic HUD/text extraction, not object recognition or game-state classification. No native build/test or iPad OCR accuracy/performance result is available yet.
