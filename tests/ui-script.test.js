@@ -353,7 +353,7 @@ test('experiment aggregates AI feedback during the primary records pass',()=>{
 
 test('aim target selection is linear and does not sort target arrays',()=>{
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
- assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/selectReachableTarget\(marks,ranked,player,speed,gravity/);assert.doesNotMatch(block,/targets\.sort/);
+ assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/calibrationUsable=calibrated\?\.usable_for_target_selection===true/);assert.match(block,/selectReachableTarget\(marks,ranked,player,calibrationUsable\?calibrated:speed/);assert.match(html,/aimCalibration\?\.usable_for_target_selection===true/);assert.doesNotMatch(block,/targets\.sort/);
 });
 test('decision feedback metrics share one aggregation pass',()=>{
  const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(level&&character&&Array.isArray(policy?.feedback_summary))'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
