@@ -5,7 +5,17 @@ function freezeTree(value,seen=new WeakSet()){
  if(!value||typeof value!=='object'||seen.has(value)||ArrayBuffer.isView(value))return value;
  seen.add(value);for(const key of Object.keys(value))freezeTree(value[key],seen);return Object.freeze(value);
 }
-const cycleView=cycle=>cycle?Object.freeze({...cycle}):null;
+function copyTree(value,seen=new WeakMap()){
+ if(!value||typeof value!=='object')return value;
+ if(ArrayBuffer.isView(value))return value.slice?value.slice():value;
+ if(value instanceof ArrayBuffer)return value.slice(0);
+ if(seen.has(value))return seen.get(value);
+ const copy=Array.isArray(value)?[]:{};
+ seen.set(value,copy);
+ for(const key of Object.keys(value))copy[key]=copyTree(value[key],seen);
+ return copy;
+}
+const cycleView=cycle=>cycle?freezeTree(copyTree(cycle)):null;
 function create(options={}){
  const pipeline=options.orchestrator,device=options.deviceBridge,clock=typeof options.now==='function'?options.now:()=>Date.now();
  if(!pipeline||typeof pipeline.ingest!=='function'||typeof pipeline.decide!=='function')throw new TypeError('orchestrator with ingest/decide is required');
@@ -93,7 +103,7 @@ function create(options={}){
   log('loop_stopped',{reason:String(reason)});
   return {stopped:true,reason:String(reason)}
  }
- function snapshot(){return {stopped,sequence,lastCycle:cycleView(lastCycle),events:events.slice(),executionInFlight,executionEnabled:!stopped&&options.automaticInputEnabled===true&&!!(device&&device.capabilities&&device.capabilities.canRunAutopilot===true)}}
+ function snapshot(){return {stopped,sequence,lastCycle:cycleView(lastCycle),events:freezeTree(copyTree(events)),executionInFlight,executionEnabled:!stopped&&options.automaticInputEnabled===true&&!!(device&&device.capabilities&&device.capabilities.canRunAutopilot===true)}}
  return Object.freeze({observe,observePixels,executeConfirmed,verify,learn,stop,snapshot});
 }
 return {create}
