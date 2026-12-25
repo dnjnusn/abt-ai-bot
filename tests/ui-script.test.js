@@ -594,3 +594,10 @@ test('vision analysis feeds stable detections into tactical ranking without enab
  assert.equal(result.summary.stable_targets,2);assert.ok(result.decisions.some(x=>x.action==='攻击敌方目标'));
  assert.equal(result.summary.automatic_input_enabled,false);assert.equal(result.summary.manual_confirmation_required,true);
 });
+
+test('vision tracks follow gradual movement across spatial hash cells',()=>{
+ const api=require('../vision-evidence'),now=40000;
+ const frames=Array.from({length:6},(_,i)=>({id:'move'+i,timestamp:now-20+i,detections:[{kind:'enemy',x:.2+i*.025,y:.5,source:'onnx',confidence:.9}]}));
+ const result=api.fuse(frames,{now,minFrames:6,radius:.04});
+ assert.equal(result.length,1);assert.equal(result[0].evidence_count,6);assert.ok(result[0].x>.25);
+});
