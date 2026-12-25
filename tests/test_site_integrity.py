@@ -232,5 +232,16 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         module = (ROOT / "model-governance.js").read_text(encoding="utf-8")
         self.assertIn("human_review", module)
 
+
+    def test_intelligence_data_is_in_shared_backup_and_release_gates_are_present(self):
+        contracts = (ROOT / "data-contracts.js").read_text(encoding="utf-8")
+        backup = (ROOT / "backup-center.js").read_text(encoding="utf-8")
+        for key in ("abt-source-ledger-v1", "abt-knowledge-records-v1", "abt-reward-decisions-v1",
+                    "abt-model-review-queue-v1", "abt-model-evaluation-history-v1"):
+            self.assertIn(key, contracts)
+            self.assertIn(key, backup)
+        release = (ROOT / "docs/ABT_RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+        for expected in ("回滚流程", "localStorage / IndexedDB", "不得直接向 main 推送"):
+            self.assertIn(expected, release)
 if __name__ == "__main__":
     unittest.main()
