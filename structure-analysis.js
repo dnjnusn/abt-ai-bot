@@ -15,11 +15,12 @@ function analyze(nodes,{limit=30}={}){
 }
 function analyzeBlastCandidates(nodes,explosions=[],{aspectRatio=16/9,limit=30}={}){
  if(!Array.isArray(nodes)||!Array.isArray(explosions)||nodes.length>300||explosions.length>100||!Number.isFinite(aspectRatio)||aspectRatio<.2||aspectRatio>5||!Number.isInteger(limit)||limit<1||limit>100)throw new TypeError('invalid blast analysis input');
- const valid=nodes.filter(n=>n&&typeof n.id==='string'&&MATERIALS.has(n.kind)&&[n.x,n.y,n.load,n.resistance].every(Number.isFinite)&&[n.x,n.y,n.load,n.resistance].every(v=>v>=0&&v<=1));
- const blasts=explosions.filter(e=>e&&typeof e.id==='string'&&e.id.trim()&&[e.x,e.y,e.radius].every(Number.isFinite)&&e.x>=0&&e.x<=1&&e.y>=0&&e.y<=1&&e.radius>0&&e.radius<=2);
+ const nodeIds=new Set(),valid=[],blastIds=new Set(),blasts=[];let rejectedNodeCount=0;
+ for(const n of nodes){if(!n||typeof n.id!=='string'||!n.id.trim()||nodeIds.has(n.id)||!MATERIALS.has(n.kind)||![n.x,n.y,n.load,n.resistance].every(Number.isFinite)||![n.x,n.y,n.load,n.resistance].every(v=>v>=0&&v<=1)){rejectedNodeCount++;continue}nodeIds.add(n.id);valid.push(n)}
+ for(const e of explosions){if(!e||typeof e.id!=='string'||!e.id.trim()||blastIds.has(e.id)||![e.x,e.y,e.radius].every(Number.isFinite)||e.x<0||e.x>1||e.y<0||e.y>1||e.radius<=0||e.radius>2)continue;blastIds.add(e.id);blasts.push(e)}
  const items=[];
- for(const n of valid){let best=null;for(const e of blasts){const distance=Math.hypot((n.x-e.x)*aspectRatio,n.y-e.y),exposure=Math.max(0,1-distance/e.radius);if(!best||exposure>best.exposure)best={explosion_id:e.id,distance:+distance.toFixed(4),exposure:+exposure.toFixed(4)}}if(best&&best.exposure>0){const score=best.exposure*(.6+.4*n.load)*(1-.5*n.resistance)*100;items.push({id:n.id,kind:n.kind,explosion_id:best.explosion_id,distance:best.distance,exposure:best.exposure,score:+score.toFixed(2),reason:'按人工标注坐标、爆炸中心/半径及节点负载/阻力估算几何暴露候选；非游戏爆炸物理模拟。'})}}
- return {items:items.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit),valid_node_count:valid.length,valid_explosion_count:blasts.length,rejected_explosion_count:explosions.length-blasts.length,aspect_ratio:aspectRatio,limitation:'爆炸中心、半径和节点坐标均须人工标注；未模拟遮挡、爆风传播、碰撞、重力、连锁坍塌或游戏内爆炸规则。结果仅用于截图复核排序，不代表真实伤害或摧毁预测。'};
+ for(const n of valid){let combined=1,best=null;for(const e of blasts){const distance=Math.hypot((n.x-e.x)*aspectRatio,n.y-e.y),exposure=Math.max(0,1-distance/e.radius);combined*=1-exposure;if(exposure>0&&(!best||exposure>best.exposure))best={explosion_id:e.id,distance:+distance.toFixed(4),exposure:+exposure.toFixed(4)}}const exposure=1-combined;if(best&&exposure>0){const score=exposure*(.6+.4*n.load)*(1-.5*n.resistance)*100;items.push({id:n.id,kind:n.kind,explosion_id:best.explosion_id,distance:best.distance,exposure:+exposure.toFixed(4),score:+score.toFixed(2),reason:'按人工标注坐标及多个爆炸区域的几何重叠估算暴露候选，并结合节点负载/阻力排序；非游戏爆炸物理模拟。'})}}
+ return {items:items.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit),valid_node_count:valid.length,rejected_node_count:rejectedNodeCount,valid_explosion_count:blasts.length,rejected_explosion_count:explosions.length-blasts.length,aspect_ratio:aspectRatio,limitation:'爆炸中心、半径和节点坐标均须人工标注；未模拟遮挡、爆风传播、碰撞、重力、连锁坍塌或游戏内爆炸规则。结果仅用于截图复核排序，不代表真实伤害或摧毁预测。'};
 }
 return {MATERIALS:[...MATERIALS],analyze,analyzeBlastCandidates};
 });
