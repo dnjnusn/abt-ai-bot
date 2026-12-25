@@ -272,7 +272,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_performance_optimization_has_reproducible_before_after_gate(self):
         tasks = (ROOT / "docs/ABT_50_MAJOR_TASKS.md").read_text(encoding="utf-8")
-        self.assertIn("48. [ ] **性能优化（部分实现）**", tasks)
+        self.assertIn("48. [x] **性能优化与回归门槛**", tasks)
         self.assertIn("同一 GitHub Actions runner", tasks)
         self.assertIn("固定 Top-5 选择", tasks)
 if __name__ == "__main__":
