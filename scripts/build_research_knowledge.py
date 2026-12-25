@@ -50,6 +50,24 @@ def add_record(out, title, url, source_type, text, status):
         "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     })
 
+def deduplicate_records(records):
+    """Merge repeated URLs once while preserving all discovered topic tags."""
+    unique = {}
+    for row in records:
+        current = unique.get(row["url"])
+        if current is None:
+            unique[row["url"]] = {**row, "topics": list(row["topics"])}
+            continue
+        topics = set(current["topics"]) | set(row["topics"])
+        current["topics"] = [key for key in TOPICS if key in topics]
+        current["topic_labels"] = [LABELS[key] for key in current["topics"]]
+        if row["content_status"] == "article_text_collected":
+            current["content_status"] = row["content_status"]
+        if row["source_type"] != current["source_type"]:
+            current["also_from"] = sorted(set(current.get("also_from", [])) | {row["source_type"]})
+    return list(unique.values())
+
+
 def build():
     records = []
     official = DOCS / "official-learning-library.json"
@@ -73,6 +91,7 @@ def build():
         for row in data.get("research_references", []):
             add_record(records, row.get("title", "Research reference"), row.get("url", ""),
                        "research_reference", row.get("scope", ""), "reference_only")
+    records = deduplicate_records(records)
     records.sort(key=lambda x: (x["topics"][0], x["title"].lower()))
     grouped = {key: [r for r in records if key in r["topics"]] for key in TOPICS}
     payload = {

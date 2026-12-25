@@ -43,6 +43,11 @@ class VisualSourceAuditTests(unittest.TestCase):
         asset["training_allowed"] = False
         self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
 
+    def test_nonstandard_https_port_is_rejected(self):
+        asset = self.valid_asset()
+        asset["asset_url"] = "https://example.org:8443/image.png"
+        self.assertEqual(audit({"assets": [asset]})["eligible_count"], 0)
+
     def test_license_and_game_evidence_urls_are_required(self):
         asset = self.valid_asset()
         asset["license_url"] = "http://example.org/license"

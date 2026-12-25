@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.build_research_knowledge import add_record, topics_for
+from scripts.build_research_knowledge import add_record, deduplicate_records, topics_for
 
 class ResearchKnowledgeTests(unittest.TestCase):
     def test_classifies_tnt_and_structure(self):
@@ -31,6 +31,17 @@ class ResearchKnowledgeTests(unittest.TestCase):
         add_record(records, "Official guide", "https://example.org/tnt", "official", "TNT", "collected")
         self.assertEqual(len(records), 1)
         self.assertEqual(records[0]["url"], "https://example.org/tnt")
+
+    def test_duplicate_urls_merge_topics_without_duplicate_records(self):
+        records = []
+        add_record(records, "Official TNT guide", "https://example.org/guide", "official", "TNT explosion", "article_text_collected")
+        add_record(records, "Gameplay guide", "https://example.org/guide", "video", "weapon and character", "metadata_only")
+        merged = deduplicate_records(records)
+        self.assertEqual(len(merged), 1)
+        self.assertIn("tnt_structures", merged[0]["topics"])
+        self.assertIn("weapons", merged[0]["topics"])
+        self.assertEqual(merged[0]["content_status"], "article_text_collected")
+        self.assertEqual(merged[0]["also_from"], ["video"])
 
 if __name__ == "__main__":
     unittest.main()

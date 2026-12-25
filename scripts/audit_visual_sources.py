@@ -16,7 +16,7 @@ ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "CC-BY-SA-4.0", "CC-BY-
 def https_url(value):
     try:
         p = urlparse(value)
-        return p.scheme == "https" and bool(p.hostname) and not p.username and not p.password
+        return p.scheme == "https" and bool(p.hostname) and p.port in (None, 443) and not p.username and not p.password
     except (TypeError, ValueError):
         return False
 
