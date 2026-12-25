@@ -191,3 +191,11 @@ Status key:
 - OCR terminal normalization rejects confidence outside [0,1], sparse/array-shaped records, and reports its bounded scan coverage; native envelopes reject malformed evidence rows.
 - Advisory planning scans at most 2,000 suggestions and 1,000 threat rows, rejects malformed records and forged confidence, bounds text fields and priority values, and keeps every output action non-executable pending human confirmation.
 - Added dedicated planner tests and outcome/OCR boundary regression tests. Exact-head CI remains the acceptance gate.
+
+
+## Current increment — native OCR persistence and frame hardening (2026-12-25)
+- Replaced full-history file reads on each OCR journal append with a serialized file-size check and append-only FileHandle write; per-file capacity remains bounded.
+- Added concurrent append, exact capacity, and oversized single-event tests. The journal is explicitly lock-protected and safe to share with the OCR worker queue.
+- Repaired the SwiftUI capture host's journal integration and added explicit JSONL ShareLink export plus clear-log action. This remains file-based export, not live JS transport.
+- Added overflow-checked pixel-count, row-byte, and payload-size arithmetic before native frame copies and Vision OCR; added integer-overflow regression tests.
+- Source and static checks are updated; macOS XcodeGen/Swift build remains the required compiler gate.
