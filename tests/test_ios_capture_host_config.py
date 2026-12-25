@@ -26,7 +26,7 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('picker.add(self)', source)
         self.assertIn('picker.present()', source)
         self.assertIn('didUpdateWith filter: SCContentFilter', source)
-        self.assertIn('host.start(filter: filter)', source)
+        self.assertIn('host.start(filter: filter)', source)\n        self.assertIn('selectionGeneration', source)\n        self.assertIn('isCurrentSelection(token)', source)\n        self.assertIn('guard self?.isCurrentSelection(token) == true else { return }', source)\n        self.assertIn('_ = advanceSelection()', source)
         host = (ROOT / 'ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift').read_text(encoding='utf-8')
         self.assertIn('config.pixelFormat = kCVPixelFormatType_32BGRA', host)
 
