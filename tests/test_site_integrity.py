@@ -203,7 +203,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         for href in ("./vision-archive.html", "./tactical-analysis.html", "./combat-knowledge.html"):
             self.assertIn('href="' + href + '"', index)
         archive = (ROOT / "vision-archive.html").read_text(encoding="utf-8")
-        for expected in ("indexedDB", "导出截图归档备份", "预览并恢复备份", "不会自动删除旧图"):
+        for expected in ("ABTVisionArchive.openArchive", "导出截图归档备份", "预览并恢复备份", "不会自动删除旧图"):
             self.assertIn(expected, archive)
         tactical = (ROOT / "tactical-analysis.html").read_text(encoding="utf-8")
         self.assertIn("ABTThreatAssessment.assess", tactical)
