@@ -2,7 +2,7 @@
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABT 视频画面提取器</title>
 <style>
 :root{color-scheme:dark}body{margin:0;background:#101827;color:#edf3fb;font:16px -apple-system,sans-serif}main{max-width:760px;margin:auto;padding:20px}section{background:#182438;border:1px solid #304158;border-radius:14px;padding:16px;margin:14px 0}p,small{color:#b5c3d4;line-height:1.5}input,button{font:inherit;padding:12px;border-radius:9px;margin:6px 0}input{max-width:100%}button{min-height:44px;background:#55c5a1;color:#09231d;border:0;font-weight:700}button:disabled{opacity:.45}#status{white-space:pre-wrap;color:#55c5a1}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid img{width:100%;border-radius:8px}.links a{color:#55c5a1;margin-right:12px}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8fdcc5;outline-offset:2px}</style><main>
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #8fdcc5;outline-offset:2px}@media(max-width:560px){main{padding:14px}.grid{grid-template-columns:repeat(2,1fr)}section{padding:12px}}</style><main>
 <h1>🎞️ ABT 视频画面提取器</h1>
 <p>从你有权使用的官方讲解视频文件中，在 iPad 浏览器本地抽取关键帧。视频不会上传；本工具不绕过登录、DRM 或平台下载限制。</p>
 <section><b>① 选择视频文件</b><p><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm" aria-label="选择本地视频文件"></p><small>支持设备中可读取的 MP4、MOV、WebM 文件。若视频只在 YouTube 播放，跨域限制下网页不能直接读取其画面；请使用官方提供的可下载素材或你有权使用的本地文件。</small><video id="video" controls playsinline style="display:none;width:100%;margin-top:10px;border-radius:10px"></video></section>
