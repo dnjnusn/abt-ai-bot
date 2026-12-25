@@ -229,3 +229,14 @@ test('TNT chain ranking is stable when unrelated marks are added',()=>{
  assert.deepEqual(after.target,before.target);
  assert.equal(after.priority,before.priority);
 });
+test('vision fusion is deterministic when frames arrive out of timestamp order',()=>{
+ const {fuse}=require('../vision-evidence'),now=90000;
+ const frames=Array.from({length:5},(_,i)=>({id:'ordered-'+i,timestamp:now-40+i*10,detections:[
+  {kind:'enemy',x:.2+i*.025,y:.5,source:'onnx',confidence:.9},
+  {kind:'player',x:.05,y:.8,source:'onnx',confidence:.99}
+ ]}));
+ const chronological=fuse(frames,{now,minFrames:5,radius:.04});
+ const shuffled=fuse([frames[3],frames[0],frames[4],frames[2],frames[1]],{now,minFrames:5,radius:.04});
+ assert.deepEqual(shuffled,chronological);
+ assert.deepEqual(chronological.map(x=>x.frame_ids),[frames.map(x=>x.id),frames.map(x=>x.id)]);
+});
