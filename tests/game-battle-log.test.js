@@ -38,3 +38,30 @@ test('battle records preserve bounded event battery usage and old records defaul
 test('Live Event efficiency ranks observed score per battery with conservative win-rate adjustment',()=>{const rows=[];for(let i=0;i<6;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Event A',character:'Red',result:i<5?'win':'loss',event_batteries:2,score:300,coins:40,pigs:2},70000+i,'event-a-'+i));for(let i=0;i<6;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Event B',character:'Chuck',result:i<3?'win':'loss',event_batteries:2,score:500,coins:60,pigs:4},71000+i,'event-b-'+i));const data=journal.analyze(rows);assert.equal(data.event_routes.length,2);assert.match(data.event_routes[0].name,/Event A/);assert.equal(data.event_routes[0].batteries,12);assert.equal(data.event_routes[0].score_per_battery,150);assert.ok(data.event_routes[0].conservative_score_per_battery>0)});
 test('Live Event efficiency excludes quits, missing battery counts, and other modes',()=>{const rows=[journal.createRecord({mode:'Live Event',stage:'A',character:'Red',result:'win',event_batteries:1,score:100},72000,'event-valid'),journal.createRecord({mode:'Live Event',stage:'A',character:'Red',result:'quit',event_batteries:10,score:9999},72001,'event-quit'),journal.createRecord({mode:'Live Event',stage:'A',character:'Red',result:'win',event_batteries:0,score:9999},72002,'event-missing'),journal.createRecord({mode:'普通关卡',stage:'A',character:'Red',result:'win',event_batteries:10,score:9999},72003,'normal')];const data=journal.analyze(rows);assert.equal(data.event_routes.length,1);assert.equal(data.event_routes[0].completed,1);assert.equal(data.event_routes[0].batteries,1);assert.equal(data.event_routes[0].score,100)});
 test('Live Event efficiency requires minimum completed samples before recommendation',()=>{const rows=[journal.createRecord({mode:'Live Event',stage:'A',character:'Red',result:'win',event_batteries:1,score:100},73000,'event-small')];const data=journal.analyze(rows);assert.equal(data.event_routes.length,1);assert.ok(!data.event_routes.some(x=>x.completed>=data.min_samples))});
+
+test('battle records preserve weapon identity through normalization and CSV export',()=>{
+ const row=journal.createRecord({mode:'Live Event',stage:'Forest',character:'Optimus',weapon:'Ion Blaster',result:'win'},80000,'weapon-row');
+ const normalized=journal.normalizeRecords([row]);
+ assert.equal(normalized[0].weapon,'Ion Blaster');
+ assert.match(journal.toCSV(normalized),/weapon/);
+ assert.match(journal.toCSV(normalized),/Ion Blaster/);
+});
+test('weapon-aware matchup analysis keeps different weapons isolated',()=>{
+ const rows=[];
+ for(let i=0;i<5;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Forest',character:'Optimus',weapon:'Blaster A',result:i<4?'win':'loss'},81000+i,'weapon-a-'+i));
+ for(let i=0;i<5;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Forest',character:'Optimus',weapon:'Blaster B',result:i<2?'win':'loss'},82000+i,'weapon-b-'+i));
+ const data=journal.analyze(rows);
+ assert.equal(data.matchups.length,2);
+ assert.ok(data.matchups.some(x=>x.name.endsWith('Blaster A')));
+ assert.ok(data.matchups.some(x=>x.name.endsWith('Blaster B')));
+ assert.notEqual(data.matchups[0].name,data.matchups[1].name);
+});
+test('weapon-aware farming analytics do not mix route efficiency across weapons',()=>{
+ const rows=[];
+ for(let i=0;i<5;i++)rows.push(journal.createRecord({mode:'普通关卡',stage:'Pig City',character:'Optimus',weapon:'Blaster A',result:'win',duration_seconds:60,coins:100},83000+i,'farm-a-'+i));
+ for(let i=0;i<5;i++)rows.push(journal.createRecord({mode:'普通关卡',stage:'Pig City',character:'Optimus',weapon:'Blaster B',result:'win',duration_seconds:60,coins:40},84000+i,'farm-b-'+i));
+ const data=journal.analyze(rows);
+ assert.equal(data.farm_routes.length,2);
+ assert.ok(data.farm_routes.some(x=>x.name.endsWith('Blaster A')));
+ assert.ok(data.farm_routes.some(x=>x.name.endsWith('Blaster B')));
+});
