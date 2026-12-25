@@ -14,6 +14,20 @@ ROOT = "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/"
 ALLOWED = "roviosupport.helpshift.com"
 MAX_WORKERS = 4
 MAX_ARTICLES = 30
+SEED_URLS = (
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2129-how-do-i-replenish-my-bots-life/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2137-what-are-the-mission-portals-and-how-do-i-use-them-what-are-the-materials-for-1716885235/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2138-what-are-the-energonicons-and-how-do-i-use-them-1725357631/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2141-what-can-i-do-in-professor-pig-s-lab/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2147-what-is-war-pass/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2148-what-are-rarities/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2150-what-is-a-challenge-run/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2153-plasma-explained/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2154-what-are-crates/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2157-what-is-the-spark-run-feature-all-about/",
+    "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2740-legendary-crystal/",
+)
 MAX_RESPONSE_BYTES = 2_000_000
 FETCH_TIMEOUT = 15
 OUT = Path(__file__).resolve().parents[1] / "docs"
@@ -128,8 +142,8 @@ def write_if_changed(path, content):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    urls = deque([ROOT])
-    seen, queued, articles = set(), {ROOT}, []
+    urls = deque([ROOT, *SEED_URLS])
+    seen, queued, articles = set(), set(urls), []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
         while urls and len(articles) < MAX_ARTICLES:
             batch = []
@@ -143,7 +157,7 @@ def main():
                 articles.append(article)
                 for label, link in links:
                     low = (label + " " + link).lower()
-                    relevant = any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate"))
+                    relevant = any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate", "mission", "pig-s-lab", "energonicon", "war-pass", "rarit", "challenge-run", "plasma", "life", "crystal"))
                     if relevant and link not in seen and link not in queued:
                         urls.append(link)
                         queued.add(link)

@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 from scripts.collect_official_sources import (
     ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page,
-    MAX_RESPONSE_BYTES, FETCH_TIMEOUT, build_payload, write_if_changed,
+    MAX_RESPONSE_BYTES, FETCH_TIMEOUT, SEED_URLS, build_payload, write_if_changed,
 )
 
 
@@ -21,6 +21,14 @@ class OfficialSourceSecurityTests(unittest.TestCase):
             "javascript:alert(1)",
         ):
             self.assertFalse(is_allowed_url(url), url)
+
+    def test_seed_urls_are_official_and_cover_management_topics(self):
+        self.assertGreaterEqual(len(SEED_URLS), 10)
+        self.assertTrue(all(is_allowed_url(url) for url in SEED_URLS))
+        joined = " ".join(SEED_URLS)
+        for topic in ("replenish-my-bots-life", "mission-portals", "professor-pig-s-lab",
+                      "war-pass", "challenge-run", "live-events", "legendary-crystal"):
+            self.assertIn(topic, joined)
 
     def test_parser_discards_non_official_links(self):
         parser = PageParser()
