@@ -347,8 +347,8 @@ test('aim target selection is linear and does not sort target arrays',()=>{
  assert.match(block,/marks\.reduce\(\(best,m\)=>/);assert.doesNotMatch(block,/targets\.sort/);
 });
 test('decision feedback metrics share one aggregation pass',()=>{
- const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(feedback.length)'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
- assert.match(block,/let total=0,matches=0,success=0,partial=0,damage=0/);assert.doesNotMatch(block,/feedback\.reduce/);
+ const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(level&&character&&Array.isArray(policy?.feedback_summary))'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
+ assert.match(block,/let total=0,matches=0,success=0,partial=0,damage=0/);assert.match(block,/for\(const x of policy\.feedback_summary\)/);assert.doesNotMatch(block,/feedback\.reduce|feedback_summary\.filter/);
 });
 test('experiment level memory groups use indexed context lookup',()=>{
  const html=fs.readFileSync('experiment.html','utf8');
