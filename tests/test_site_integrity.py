@@ -112,7 +112,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_experiment_quality_gates_exclude_incomplete_and_indeterminate_trials(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
-        for expected in ("关卡、角色和实际动作必须填写", "生命损失必须是0到5的整数",
+        for expected in ("validateForm(row", "minLength:1,maxLength:100",
                          "Number.isInteger(Number(r.damage??0))", "r.result!=='无法判断'",
                          "window.__abtSaving"):
             self.assertIn(expected, source)
