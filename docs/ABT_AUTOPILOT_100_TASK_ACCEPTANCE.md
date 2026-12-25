@@ -150,3 +150,9 @@ Status key:
 - Tracker snapshots now include the latest accepted timestamp for explicit freshness diagnostics.
 - Added regression tests for event snapshot immutability, duplicate frame identity, unknown target classes, and retained frame count.
 - Exact-head CI is pending. These are source-level safeguards; they do not establish detector accuracy or live iPad performance.
+
+
+## Current increment — sparse detector input rejection (2026-12-25)
+- Target tracker now validates every detection index explicitly and rejects sparse arrays and array-shaped detection records instead of silently skipping holes.
+- Added regression tests proving malformed arrays do not enter retained tracking history.
+- This closes an input-shape ambiguity at the tracker boundary; exact-head CI is pending.
