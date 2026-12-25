@@ -8,7 +8,7 @@ const VERSION=1,SCHEMAS={
 'abt-mission-board-v1':{version:1,shape:'object',required:['items'],label:'任务看板'},
 'abt-mission-v1':{version:1,shape:'array',id:'id',label:'任务记录'},
 'abt-dataset-labels-v1':{version:1,shape:'array',id:'id',label:'数据集标注'},
-'abt-operations-routines-v1':{version:1,shape:'object',required:['daily','weekly'],label:'每日/每周运营清单'}
+'abt-operations-routines-v1':{version:1,shape:'object',required:['daily','weekly'],label:'每日/每周运营清单'},\n'abt-strategy-library-v1':{version:1,shape:'array',id:'id',required:['title','level','character','weapon','steps','source_url','evidence_status'],label:'关卡策略库'}
 };
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function validateNumber(value,{min=-Infinity,max=Infinity,integer=false}={}){const n=Number(value);return Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))?{valid:true,value:n}:{valid:false,error:'数值超出范围或格式无效'}}
