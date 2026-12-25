@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),errors=[];
 const pages=['index.html','mission.html','experiment.html','dataset.html','prepare.html','prelabel.html','research.html','strategy-lab.html','strategy-library.html','gameplay-command-center.html','gameplay-advanced-lab.html','game-manager.html','backup.html','vision-archive.html','tactical-analysis.html','combat-knowledge.html','abt-intelligence.html','model-governance.html','gameplay-workbench.html','tactical-synthesis.html','offline.html'];
 for(const page of pages)if(!fs.existsSync(path.join(root,page)))errors.push('missing page: '+page);
-for(const asset of ['abt-intelligence.js','model-governance.js','strategy-playbooks.js','gameplay-intelligence.js','gameplay-advanced.js','gameplay-workbench.js','docs/gameplay-strategy-playbooks.json','service-worker.js','data-contracts.js','backup-center.js','vision-prelabel-adapter.js','docs/ABT_RELEASE_CHECKLIST.md'])if(!fs.existsSync(path.join(root,asset)))errors.push('missing asset: '+asset);
+for(const asset of ['abt-intelligence.js','model-governance.js','strategy-playbooks.js','gameplay-intelligence.js','gameplay-advanced.js','gameplay-workbench.js','docs/gameplay-strategy-playbooks.json','service-worker.js','data-contracts.js','backup-center.js','vision-archive.js','battle-learning-loop.js','vision-prelabel-adapter.js','docs/ABT_RELEASE_CHECKLIST.md'])if(!fs.existsSync(path.join(root,asset)))errors.push('missing asset: '+asset);
 const tasks=read('docs/ABT_50_MAJOR_TASKS.md');
 const taskLines=tasks.split(/\r?\n/).filter(line=>/^\s*\d+\.\s+\[[ xX]\]/.test(line));
 const completed=taskLines.filter(line=>/^\s*\d+\.\s+\[[xX]\]/.test(line)).length;
