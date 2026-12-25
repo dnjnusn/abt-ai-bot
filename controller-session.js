@@ -1,7 +1,8 @@
 (()=>{'use strict';
 const fail=m=>{throw new Error(m)};
 function create(plan,viewport,now=Date.now(),maxAgeMs=15000){
- const steps=require('./action-plan').compile(plan,viewport,now,maxAgeMs);
+ const engine=typeof module!=='undefined'&&module.exports?require('./action-plan'):window.ABTActionPlan;
+ const steps=engine.compile(plan,viewport,now,maxAgeMs);
  return {status:'ready',steps,at:0,pending:null,history:[]};
 }
 function propose(session,frameAt,now=Date.now(),maxFrameAgeMs=1500){

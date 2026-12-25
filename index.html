@@ -337,6 +337,6 @@ renderSessionHistory();loadLearningLibrary();
 fetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
 })();
 </script>
-<script src="./decision-engine.js"></script><script src="./action-plan.js"></script>
+<script src="./decision-engine.js"></script><script src="./action-plan.js"></script><script src="./controller-session.js"></script>
 </body>
 </html>
