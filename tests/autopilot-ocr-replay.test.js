@@ -34,3 +34,12 @@ test('offline replay rejects malformed batches without partial acceptance',()=>{
  assert.equal(result.error,'invalid_ocr_batch');
  assert.equal(result.events.length,0);
 });
+
+test('orchestrator exposes replay without enabling execution',()=>{
+ const Orchestrator=require('../autopilot-orchestrator');
+ const orchestrator=Orchestrator.create();
+ const result=orchestrator.replayOCRBatch(JSON.stringify(event('f1',1000,'win',[{text:'VICTORY',confidence:.99,label:'win'}])));
+ assert.equal(result.valid,true);
+ assert.equal(result.events[0].status,'win');
+ assert.equal(orchestrator.snapshot().executionEnabled,false);
+});
