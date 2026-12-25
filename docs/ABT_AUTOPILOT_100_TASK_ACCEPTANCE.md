@@ -184,3 +184,10 @@ Status key:
 - Collision pairs are sorted back into deterministic original index order, preserving actionable review output.
 - Sparse annotation arrays are now explicitly invalid and cannot be reported as ready.
 - Added regression coverage for sparse input, collision ordering and 4,000 separated marks. Exact-head CI is pending.
+
+
+## Current increment — bounded decision and OCR evidence pipelines (2026-12-25)
+- Terminal outcome detection scans at most 1,000 evidence rows, rejects sparse/array-shaped records and reports scanned/rejected/unscanned counts.
+- OCR terminal normalization rejects confidence outside [0,1], sparse/array-shaped records, and reports its bounded scan coverage; native envelopes reject malformed evidence rows.
+- Advisory planning scans at most 2,000 suggestions and 1,000 threat rows, rejects malformed records and forged confidence, bounds text fields and priority values, and keeps every output action non-executable pending human confirmation.
+- Added dedicated planner tests and outcome/OCR boundary regression tests. Exact-head CI remains the acceptance gate.
