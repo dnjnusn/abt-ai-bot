@@ -1,9 +1,11 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTVisionSequence=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+const MAX_SESSIONS=2000,MAX_FRAMES=500,MAX_MARKS=12000,MAX_PAIR_WORK=250000,MAX_SEQUENCE_WORK=2000000;
 const validFrame=x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&Number.isInteger(x.width)&&x.width>0&&Number.isInteger(x.height)&&x.height>0&&Array.isArray(x.marks)&&x.marks.length<=500;
-function list(sessions=[],{levelId='',battleId=''}={}){if(!Array.isArray(sessions))throw new TypeError('sessions must be an array');return sessions.filter(validFrame).filter(x=>(!levelId||x.level_id===levelId)&&(!battleId||x.battle_id===battleId)).map(x=>({id:x.id,name:x.name,width:x.width,height:x.height,updated_at:x.updated_at||'',level_id:x.level_id||'',battle_id:x.battle_id||'',marks:x.marks})).sort((a,b)=>String(a.updated_at).localeCompare(String(b.updated_at))||a.id.localeCompare(b.id))}
+function list(sessions=[],{levelId='',battleId=''}={}){if(!Array.isArray(sessions)||sessions.length>MAX_SESSIONS)throw new TypeError('sessions must be an array of at most 2000 frames');return sessions.filter(validFrame).filter(x=>(!levelId||x.level_id===levelId)&&(!battleId||x.battle_id===battleId)).map(x=>({id:x.id,name:x.name,width:x.width,height:x.height,updated_at:x.updated_at||'',level_id:x.level_id||'',battle_id:x.battle_id||'',marks:x.marks})).sort((a,b)=>String(a.updated_at).localeCompare(String(b.updated_at))||a.id.localeCompare(b.id))}
 function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}={}){
  if(!validFrame(before)||!validFrame(after)||![moveThreshold,matchRadius,aspectRatio].every(Number.isFinite)||moveThreshold<0||matchRadius<=0||aspectRatio<.1||aspectRatio>10)throw new TypeError('invalid frame comparison');
+ if(before.marks.length*after.marks.length>MAX_PAIR_WORK)throw new RangeError('frame pair matching exceeds 250000 candidate pairs');
  const left=before.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
  const right=after.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
  const edges=left.map((a,i)=>right.map((b,j)=>({i,j,d:Math.hypot((a.mark.x-b.mark.x)*aspectRatio,a.mark.y-b.mark.y)})).filter(e=>left[i].mark.kind===right[e.j].mark.kind&&e.d<=matchRadius).sort((a,b)=>a.d-b.d||a.j-b.j));
@@ -17,10 +19,12 @@ function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}
  return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},aspect_ratio:aspectRatio,limitation:'采用最大匹配数的同类标注匹配，并按画面宽高比计算距离；仅比较人工标注点，不分析原始像素，也不代表游戏物理变化或因果关系。'};
 }
 function compareSequence(frames,options){
- if(!Array.isArray(frames)||frames.length>500||frames.some(x=>!validFrame(x))||new Set(frames.map(x=>x.id)).size!==frames.length)throw new TypeError('frames must contain up to 500 valid frames with unique IDs');
+ if(!Array.isArray(frames)||frames.length>MAX_FRAMES||frames.some(x=>!validFrame(x))||new Set(frames.map(x=>x.id)).size!==frames.length)throw new TypeError('frames must contain up to 500 valid frames with unique IDs');
+ const totalMarks=frames.reduce((n,x)=>n+x.marks.length,0);if(totalMarks>MAX_MARKS)throw new RangeError('sequence exceeds 12000 annotation marks');
  const ordered=[...frames].sort((a,b)=>String(a.updated_at||'').localeCompare(String(b.updated_at||''))||a.id.localeCompare(b.id));
- const comparisons=[],skipped_pairs=[];for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i],reason=a.battle_id&&b.battle_id&&a.battle_id!==b.battle_id?'different_battles':a.level_id&&b.level_id&&a.level_id!==b.level_id?'different_levels':'';if(reason)skipped_pairs.push({before_id:a.id,after_id:b.id,reason});else comparisons.push(compare(a,b,options))}
+ let pairWork=0;for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i];if(a.level_id!==b.level_id||a.battle_id!==b.battle_id)continue;pairWork+=a.marks.length*b.marks.length;if(pairWork>MAX_SEQUENCE_WORK)throw new RangeError('sequence comparison exceeds 2000000 candidate pairs; split the session into smaller batches')}
+ const comparisons=[],skipped_pairs=[];for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i],reason=a.battle_id!==b.battle_id?'different_battles':a.level_id!==b.level_id?'different_levels':'';if(reason)skipped_pairs.push({before_id:a.id,after_id:b.id,reason});else comparisons.push(compare(a,b,options))}
  return {frame_count:ordered.length,frame_ids:ordered.map(x=>x.id),comparisons,skipped_pairs,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只比较同一关卡/战斗的相邻标注帧；跨关卡或跨战斗自动跳过，原始截图文件需由用户自行保留。'};
 }
-return {list,compare,compareSequence};
+return {MAX_SESSIONS,MAX_FRAMES,MAX_MARKS,MAX_PAIR_WORK,MAX_SEQUENCE_WORK,list,compare,compareSequence};
 });
