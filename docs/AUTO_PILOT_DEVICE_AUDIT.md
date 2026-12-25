@@ -1,61 +1,64 @@
 # ABT AI Bot Auto Pilot：iPadOS 设备能力审计
 
-审计基线：ABT AI Bot 当前静态网页架构；目标为 iPadOS 上独立运行的 Angry Birds Transformers。
+审计基线：ABT AI Bot 静态网页项目；目标为 iPadOS 上运行 Angry Birds Transformers。
 
 ## 结论
 
-必须把画面采集与跨 App 操作拆开评估，不能把“能录屏”误称为“能自动操控游戏”。
+画面采集与跨 App 输入是两个独立问题，必须分别验证。
 
-- **画面采集：存在公开 API 路线。** Apple 当前 ScreenCaptureKit 文档列出 iOS/iPadOS 支持，可通过系统内容选择器选择内容源，并要求用户授权屏幕录制。可研制一个原生 iPadOS 宿主/采集组件，把授权后的帧流送入本地视觉管线。是否能稳定捕获目标游戏、后台持续性、帧率、延迟及游戏画面限制，仍须在目标 iPadOS 版本和实际游戏上实测。
-- **动态跨 App 触控：未找到面向普通第三方 App 的公开任意触控注入 API。** UIKit 的触摸事件 API 是供应用接收自身界面输入，不是向另一个 App 注入触摸。Switch Control/自定义手势可作为用户配置的辅助操作，但不能冒充由 AI 实时生成坐标并注入游戏的 API。
-- 因此，当前网页项目和仅有 ScreenCaptureKit 的原生宿主都不能单独构成真正的无人值守 Auto Pilot。执行能力仍必须保持关闭。
+- **画面采集：有公开 API 路线，但需满足系统版本。** Apple 的当前 ScreenCaptureKit 框架文档列出 iOS/iPadOS 支持；官方 iOS 捕获示例要求 iOS 27 或更新版本，通过系统内容共享选择器由用户选择整屏或应用内容，再由 SCStream 输出 CMSampleBuffer。可据此开发原生 iPadOS Capture Host。目标游戏是否可被完整捕获、前后台持续性、帧率、延迟、保护内容和设备负载仍须在真实 iPad/目标系统版本上实测。
+- **动态跨 App 触控：没有确认普通第三方 iPadOS App 可调用的公开任意触控注入 API。** UIKit 文档描述的是应用接收、分发其自身 responder chain 中的 UIEvent/UITouch，不是向另一个 App 注入 AI 生成的触摸。Switch Control/自定义手势属于用户配置的辅助控制，不是动态 AI 输入接口。
+- 因此，ScreenCaptureKit 只能解决授权画面输入，不能解决自动操作游戏。执行能力必须继续默认关闭。
 
 ## 官方依据
 
-- Apple ScreenCaptureKit：iOS/iPadOS 支持屏幕内容流、系统内容选择器及用户屏幕录制授权。https://developer.apple.com/documentation/ScreenCaptureKit
-- Apple ReplayKit：录屏/广播能力及相关框架说明。https://developer.apple.com/documentation/replaykit
-- Apple Switch Control：辅助功能可通过开关选择项目、点击/拖动，并允许保存自定义手势；这些是系统辅助操作，不等同于任意动态触控注入 API。https://support.apple.com/en-euro/guide/ipad/ipad93dce3d5/27/ipados/27
-- UIKit 触摸事件：用于处理应用自身收到的触摸事件。https://developer.apple.com/documentation/uikit/touches-presses-and-gestures
+- ScreenCaptureKit 总览（含 iOS/iPadOS）：https://developer.apple.com/documentation/ScreenCaptureKit
+- Apple 官方 iOS 屏幕采集示例（iOS 27+、系统选择器、SCStream）：https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios
+- SCStream API：https://developer.apple.com/documentation/screencapturekit/scstream
+- UIKit 触摸与事件处理范围：https://developer.apple.com/documentation/uikit/touches-presses-and-gestures
+- Switch Control 用户指南：https://support.apple.com/en-euro/guide/ipad/ipad93dce3d5/27/ipados/27
 
 ## 现有模块复用
 
 - `gameplay-workbench.js`：战斗记录、策略匹配、阵容排序、证据评分和综合报告。
-- `gameplay-intelligence.js`、`gameplay-advanced.js`：现有规则决策和进度分析。
-- `vision-evidence.js`、`vision-taxonomy.js`、`threat-assessment.js`、`ballistic-calibration.js`：人工标注后的证据与风险分析。
-- `prelabel.html`：用户导入图像后进行本地 ONNX 预标注；不是实时视频捕获，也不保证模型存在或准确。
+- `gameplay-intelligence.js`、`gameplay-advanced.js`：本地规则决策和进度分析。
+- `vision-evidence.js`、`vision-taxonomy.js`、`threat-assessment.js`、`ballistic-calibration.js`：视觉证据融合、标注分类、风险和弹道分析。
+- `prelabel.html`：用户导入图像后的本地 ONNX 预标注；不是实时视频捕获，也不保证模型存在或准确。
 - `game-battle-log.js`、`backup-center.js`：战斗记录与本地数据备份。
 
-## 新增基础模块
+## 新增模块
 
-- `device-bridge.js`：设备能力描述与执行适配器边界。默认不提供执行能力；未验证时明确拒绝执行。
-- `autopilot-engine.js`：会话状态、安全暂停、紧急停止、观察时间戳校验和非执行计划。
-- `autopilot-orchestrator.js`：状态、跟踪、威胁、决策、计划、结果和复盘的本地编排。
+- `device-bridge.js`：设备能力描述与执行适配器边界，默认拒绝。
+- `autopilot-engine.js`：会话状态、暂停、紧急停止、时间戳校验和非执行计划。
+- `autopilot-orchestrator.js`：状态、跟踪、威胁、决策、计划、结果和复盘编排。
+- `autopilot-frame-gateway.js`：本地像素帧入口、尺寸/时间校验、限帧、单槽最新帧队列、推理失败日志。它只处理调用方提供的像素帧，不负责从 iPadOS 捕获，也不会把帧标记为已验证实时采集。
 - `autopilot-lab.html`：离线 JSON 观察实验台，不读取其他 App 实时画面，也不控制游戏。
-- `tests/autopilot-foundation.test.js`、`tests/autopilot-pipeline.test.js`、`tests/autopilot-decision.test.js`：覆盖软件门禁、状态管线和决策行为。
 
 ## 阶段验收
 
 | 阶段 | 当前结果 | 证据 |
 |---|---|---|
-| P0 仓库/架构审计 | 已完成静态代码审计 | 本文及 README |
-| P0 iPadOS 画面采集路线 | 已确认公开 API 方向；原生适配器及真实游戏实测未完成 | ScreenCaptureKit 文档；当前 capability 默认 false |
-| P0 iPadOS 动态触控 | 未找到普通第三方 App 可用的任意跨 App 注入接口 | UIKit API 范围；Switch Control 属辅助操作 |
-| P1 实时视觉识别 | 未完成 | 当前 ONNX 仅支持用户提供图像；尚无实时帧输入 |
-| P2 自动战术决策 | 部分完成：可对输入观察生成战术建议 | 现有策略/威胁模块接入；无实时闭环 |
+| P0 仓库/架构审计 | 已完成静态代码审计 | 本文、README |
+| P0 iPadOS 画面采集路线 | 已确认 iOS 27+ ScreenCaptureKit 官方路径；原生宿主与真实游戏实测未完成 | Apple 官方示例；设备 capability 默认 false |
+| P0 iPadOS 动态触控 | 未找到普通第三方 App 可用的公开任意跨 App 注入接口 | UIKit API 范围；Switch Control 是辅助操作 |
+| P1 实时帧入口 | 已实现本地像素帧网关；无原生实时采集源 | `autopilot-frame-gateway.js` 与 Node 测试 |
+| P1 实时视觉识别 | 部分完成：可接入本地 detector；尚无针对游戏实时流的模型与实测 | 网关要求注入本地 detector；现有 ONNX 预标注针对导入图像 |
+| P2 自动战术决策 | 部分完成：输入观察可生成战术建议 | 复用现有策略/威胁模块；无实时闭环 |
 | P3 设备执行桥 | 未完成 | 桥接接口默认拒绝执行 |
-| P4 自动战斗与复盘 | 部分完成：离线结果检测与复盘基础已实现 | 无真实设备执行，不能完成自动战斗验收 |
+| P4 自动战斗与复盘 | 部分完成：离线结果检测与复盘基础已实现 | 无真实设备执行，不可验收自动战斗 |
 
 ## 推荐设备架构
 
-1. **原生 iPadOS Capture Host**：采用 ScreenCaptureKit + 系统内容选择器 + 用户授权；把帧流在本机交给视觉分析模块。先验证捕获目标、前后台行为、帧率、端到端延迟及内存/电量。
-2. **本地分析核心**：复用当前 JavaScript 业务模块；按需将帧转为轻量检测结果，保留时间戳、来源和置信度。
-3. **执行层**：当前 iPadOS 普通 App 不启用动态跨 App 触控。Switch Control 仅可作为用户配置的辅助控制方案，不能接入为 AI 自动执行器。
-4. **可行替代**：若必须无人值守动态控制，需将游戏运行在提供合法自动化输入接口的外部平台/测试环境；iPad 可作为监控终端。这不等于 iPad 本机运行游戏并由第三方 App 自动触控。
+1. **原生 iPadOS Capture Host（iOS 27+）**：ScreenCaptureKit + 系统内容选择器 + 用户授权；SCStream 输出帧，经过像素格式/方向转换后送到本地推理网关。先验证目标游戏捕获、前后台行为、帧率、端到端延迟、丢帧、内存和电量。
+2. **本地视觉分析**：帧网关做尺寸/时效校验、限帧和背压；注入本地 detector，输出带时间戳、置信度和来源的检测结果。禁止在采集回调线程执行重模型推理。
+3. **决策核心**：复用策略库、威胁评估、角色/武器排名与战斗记录。
+4. **执行层**：当前 iPadOS 普通 App 不启用动态跨 App 触控。Switch Control 仅作为用户配置的辅助控制，不接入 AI 自动执行。
+5. **替代架构**：若必须无人值守动态控制，把游戏运行在具有合法自动化输入接口的外部测试环境/平台，iPad 作为监控终端；这不是 iPad 本机游戏自动触控。
 
 ## 安全边界与启用条件
 
 - 默认关闭执行；不购买或消耗游戏货币；不使用越狱、私有 API 或未授权注入。
-- 屏幕采集必须由用户通过系统界面授权；不能静默启动。
-- 识别置信度不足、帧过期、状态冲突或设备能力未验证时，停止执行并请求人工复核。
-- 真实全自动验收必须在真实 iPad 上通过：持续游戏帧输入、动态触控执行（若存在合规公开接口）、动作反馈、胜负确认、异常停止和连续战斗测试。
-- 在动态触控接口未解决前，只能标记为“本地视觉分析与战术建议系统”，不得标记为全自动游戏机器人。
+- 屏幕采集必须由用户通过系统界面授权。
+- 识别置信度不足、帧过期、状态冲突、推理超时或设备能力未验证时，停止并请求人工复核。
+- 真实全自动验收必须在真实 iPad 上通过：持续游戏帧输入、合规动态触控（若存在公开接口）、动作反馈、胜负确认、异常停止和连续战斗。
+- 在执行接口未解决前，只能称为“本地视觉分析与战术建议系统”，不得标记为全自动游戏机器人。
