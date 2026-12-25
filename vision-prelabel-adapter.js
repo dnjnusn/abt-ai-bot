@@ -13,7 +13,7 @@ function toTrackingFrames(bundle,{levelId,battleId}={}){
   total+=image.boxes.length;if(total>MAX_MARKS)throw new RangeError('预标注框总数超过12000');
   const marks=image.boxes.map((box,j)=>{
    if(!box||!text(box.kind)||!finite(box.x,0,1)||!finite(box.y,0,1)||!finite(box.w,0,1)||!finite(box.h,0,1)||box.w<=0||box.h<=0||box.x+box.w>1.000001||box.y+box.h>1.000001||!finite(box.score,0,1))throw new TypeError('图片 '+image.file_name+' 的第 '+(j+1)+' 个预测框无效');
-   return {kind:box.kind,x:box.x+box.w/2,y:box.y+box.h/2,score:box.score,source:'onnx_unreviewed_prediction'};
+   return {kind:box.kind,x:Math.min(1,box.x+box.w/2),y:Math.min(1,box.y+box.h/2),score:box.score,source:'onnx_unreviewed_prediction'};
   });
   return {id:'prelabel-'+index+'-'+image.file_name,name:image.file_name,width:image.width,height:image.height,level_id:levelId.trim(),battle_id:battleId.trim(),...(image.time_seconds==null?{}:{timestamp:image.time_seconds}),marks};
  });
