@@ -4,7 +4,10 @@ on:
     paths:
       - 'decision-engine.js'
       - 'game-operations.js'
+      - 'strategy-planner.js'
+      - 'backup-center.js'
       - 'game-battle-log.js'
+      - 'backup-center.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
       - '*.html'
@@ -44,6 +47,10 @@ jobs:
         run: node scripts/benchmark-decision-engine.js
       - name: Vision fusion performance baseline
         run: node scripts/benchmark-vision-fusion.js
+      - name: Data processing performance baseline
+        run: node scripts/benchmark-abt-data.js
+      - name: Release readiness audit
+        run: node scripts/release-audit.js
       - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v

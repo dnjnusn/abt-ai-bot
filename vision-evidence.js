@@ -1,7 +1,29 @@
 (()=>{'use strict';
-const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n));
+const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n)),TAXONOMY=typeof module==='object'&&module.exports?require('./vision-taxonomy'):typeof window!=='undefined'?window.ABTVisionTaxonomy:null;
 const MODEL=new Set(['model','onnx','detector']);
 function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
+function auditMarks(marks=[]){
+ if(!Array.isArray(marks))fail('marks must be an array');
+ const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id));
+ marks.forEach((m,index)=>{
+  const issue=(type,message)=>issues.push({index,type,message});
+  if(!m||typeof m!=='object'||Array.isArray(m)){issue('invalid_record','标注记录格式无效');return}
+  if(typeof m.kind!=='string'||!m.kind.trim()){issue('missing_kind','缺少目标类别');return}
+  if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){issue('invalid_coordinate','坐标必须是有限数字');return}
+  if(m.x<0||m.x>1||m.y<0||m.y>1){issue('out_of_bounds','坐标超出归一化图片范围 0–1');return}
+  if(!known.has(m.kind))issue('unknown_kind','未知类别：'+m.kind+'；请确认类别，不自动改写');
+  const key=m.kind+'|'+m.x.toFixed(5)+'|'+m.y.toFixed(5),prior=seen.get(key);
+  if(prior!==undefined)issue('duplicate_mark','与第 '+(prior+1)+' 个标注位置和类别重复');
+  else seen.set(key,index);
+  valid.push(index);
+ });
+ const rows=marks.map((m,index)=>({m,index})).filter(x=>x.m&&typeof x.m.kind==='string'&&Number.isFinite(x.m.x)&&Number.isFinite(x.m.y)&&x.m.x>=0&&x.m.x<=1&&x.m.y>=0&&x.m.y<=1);
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j];if(a.m.kind===b.m.kind)continue;
+  if(Math.hypot(a.m.x-b.m.x,a.m.y-b.m.y)<=.006){issues.push({index:b.index,type:'category_collision',message:'与第 '+(a.index+1)+' 个不同类别标注位置过近；请复核是否误标'});}
+ }
+ return {total:marks.length,valid_count:valid.length,issue_count:issues.length,issues,valid_indices:valid,ready:issues.length===0};
+}
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
  const out=[];
@@ -40,7 +62,7 @@ function analyze(frames,policy,context={},options={}){
  const motion=evidence.filter(x=>x.motion),lowConfidence=evidence.filter(x=>!Number.isFinite(x.confidence)||x.confidence<.65),lowReliability=motion.filter(x=>!Number.isFinite(x.motion.reliability)||x.motion.reliability<.65),duplicateDetections=evidence.reduce((n,x)=>n+(Number(x.duplicate_detections)||0),0),meanConfidence=evidence.length?evidence.reduce((n,x)=>n+(Number(x.confidence)||0),0)/evidence.length:0;return {evidence,decisions,summary:{frames_seen:validFrames(frames,{maxAgeMs,now}).length,stable_targets:evidence.length,decision_count:decisions.length,mean_confidence:+meanConfidence.toFixed(4),low_confidence_targets:lowConfidence.length,motion_estimates:motion.length,low_reliability_motion:lowReliability.length,duplicate_detections:duplicateDetections,review_required:lowConfidence.length>0||lowReliability.length>0,manual_confirmation_required:true,automatic_input_enabled:false}};
 }
 function toActionPlan(frames,policy,context={},options={}){
- const result=analyze(frames,policy,context,options),actions=result.decisions.filter(d=>d&&typeof d.action==='string'&&d.target&&Number.isFinite(d.target.x)&&Number.isFinite(d.target.y)&&d.target.x>=0&&d.target.x<=1&&d.target.y>=0&&d.target.y<=1).slice(0,8).map((d,i)=>({sequence:i+1,type:'tap_candidate',label:d.action,priority:d.priority,target:{x:d.target.x,y:d.target.y},execute:false,requires_confirmation:true,reason:d.reason,confidence:d.confidence}));
+ const result=analyze(frames,policy,context,options),actions=result.decisions.filter(d=>d&&typeof d.action==='string'&&d.target&&Number.isFinite(d.target.x)&&Number.isFinite(d.target.y)&&d.target.x>=0&&d.target.x<=1&&d.target.y>=0&&d.target.y<=1).slice(0,8).map((d,i)=>{const matches=result.evidence.map(e=>({e,distance:Math.hypot(e.x-d.target.x,e.y-d.target.y)})).filter(x=>x.distance<=.08).sort((a,b)=>a.distance-b.distance).slice(0,3).map(x=>({kind:x.e.kind,source:x.e.source,point:{x:x.e.x,y:x.e.y},distance:+x.distance.toFixed(4),confidence:x.e.confidence,sample_count:x.e.evidence_count,frame_ids:x.e.frame_ids,motion_reliability:x.e.motion?.reliability??null}));return {sequence:i+1,type:'tap_candidate',label:d.action,priority:d.priority,target:{x:d.target.x,y:d.target.y},execute:false,requires_confirmation:true,reason:d.reason,confidence:d.confidence,evidence_trace:{matched_targets:matches,rule_reason:d.reason||'未提供规则说明',matched_evidence:matches.length>0,limitation:matches.length?'空间邻近证据，不代表因果关系或命中保证':'未匹配到邻近目标；仅保留决策规则说明，需人工复核'}}});
  const plan={project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(options.now??Date.now()).toISOString(),control_mode:'manual_confirmation_required',safety:{automatic_input_enabled:false},screen:{coordinate_system:'normalized_0_to_1'},actions,evidence:{frames_seen:result.summary.frames_seen,stable_targets:result.summary.stable_targets,frame_ids:result.evidence.flatMap(x=>x.frame_ids||[])}};
  const engine=typeof module!=='undefined'&&module.exports?require('./action-plan'):window.ABTActionPlan;
  if(!engine?.create)fail('action plan engine unavailable');
@@ -66,7 +88,7 @@ function createPipeline({maxFrames=5,maxAgeMs=2000,minFrames=2,radius=.045,minCo
   status(){return {buffered_frames:frames.length,detections:frames.reduce((n,f)=>n+f.detections.length,0),max_frames:maxFrames,frame_ids:frames.map(f=>f.id)}}
  };
 }
-const api={prepare,fuse,analyze,toActionPlan,createPipeline};
+const api={auditMarks,prepare,fuse,analyze,toActionPlan,createPipeline};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.ABTVisionEvidence=api;
 })();

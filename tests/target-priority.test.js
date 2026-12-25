@@ -1,0 +1,7 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),priority=require('../target-priority');
+const row=(id,v={})=>({id,label:id,threat:.5,destructibility:.5,chain_gain:.5,urgency:.5,player_risk:.1,...v});
+test('multi-factor priority ranks threat, chain gain and urgency using declared weights',()=>{const r=priority.rank([row('low'),row('chain',{chain_gain:1}),row('urgent',{urgency:1,threat:1})]);assert.equal(r.items[0].id,'urgent');assert.equal(r.items[1].id,'chain');assert.equal(r.accepted,3);assert.equal(r.rejected,0)});
+test('player risk reduces priority and output explains the heuristic limits',()=>{const r=priority.rank([row('safe',{player_risk:0}),row('risky',{player_risk:1})]);assert.ok(r.items.find(x=>x.id==='safe').score>r.items.find(x=>x.id==='risky').score);assert.match(r.items[0].reason,/风险作为扣分项/);assert.match(r.limitation,/不推断游戏内部数值/)});
+test('invalid or duplicate targets are excluded without mutation',()=>{const input=[row('ok'),row('ok'),row('bad',{threat:2}),{id:'missing'}],before=JSON.stringify(input),r=priority.rank(input);assert.equal(r.accepted,1);assert.equal(r.rejected,3);assert.equal(JSON.stringify(input),before)});
+test('weights and result limits are validated',()=>{assert.throws(()=>priority.rank([row('a')],{weights:{...priority.DEFAULT_WEIGHTS,threat:2}}),/weights/);assert.throws(()=>priority.rank([row('a')],{weights:{threat:0,destructibility:0,chain_gain:0,urgency:0,player_risk:0}}),/weight/);assert.throws(()=>priority.rank([], {limit:0}),/invalid/)});

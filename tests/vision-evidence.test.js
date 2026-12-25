@@ -86,6 +86,8 @@ test('pipeline action plans retain mandatory manual confirmation and no automati
  assert.equal(plan.safety.automatic_input_enabled,false);
  assert.equal(plan.control_mode,'manual_confirmation_required');
  assert.ok(plan.actions.every(x=>x.execute===false&&x.requires_confirmation===true));
+ assert.ok(plan.actions.every(x=>x.evidence_trace&&typeof x.evidence_trace.matched_evidence==='boolean'&&typeof x.evidence_trace.limitation==='string'));
+ assert.ok(plan.actions.some(x=>x.evidence_trace.matched_targets.some(t=>t.kind==='enemy'&&t.sample_count>=2&&t.frame_ids.length===2)));
 });
 
 test('fusion accepts tiny spatial radii without relying on packed numeric cell keys',()=>{
@@ -176,3 +178,34 @@ test('duplicate frame IDs keep the earliest timestamp regardless of input order'
 
 test('vision analysis reports evidence quality, motion reliability, and duplicate filtering counters',()=>{const now=980000,frames=[{id:'q1',timestamp:now-100,detections:[{kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.95},{kind:'enemy',x:.4002,y:.5001,source:'onnx',confidence:.8},{kind:'danger',x:.2,y:.3,source:'onnx',confidence:.62}]},{id:'q2',timestamp:now-50,detections:[{kind:'enemy',x:.42,y:.5,source:'onnx',confidence:.95},{kind:'danger',x:.21,y:.3,source:'onnx',confidence:.62}]},{id:'q3',timestamp:now,detections:[{kind:'enemy',x:.44,y:.5,source:'onnx',confidence:.95},{kind:'danger',x:.22,y:.3,source:'onnx',confidence:.62}]}];const out=vision.analyze(frames,null,{}, {now,minFrames:2,radius:.08});assert.equal(out.summary.frames_seen,3);assert.equal(out.summary.stable_targets,2);assert.equal(out.summary.low_confidence_targets,1);assert.equal(out.summary.motion_estimates,2);assert.equal(out.summary.duplicate_detections,1);assert.equal(out.summary.review_required,true);assert.equal(out.summary.automatic_input_enabled,false)});
 test('vision analysis marks an empty evidence set as safe-to-review without fabricated confidence',()=>{const out=vision.analyze([],null,{}, {now:990000});assert.equal(out.summary.stable_targets,0);assert.equal(out.summary.mean_confidence,0);assert.equal(out.summary.low_confidence_targets,0);assert.equal(out.summary.motion_estimates,0);assert.equal(out.summary.review_required,false)});
+
+test('annotation audit reports invalid coordinates, unknown kinds, duplicates and category collisions without mutating marks',()=>{
+ const marks=[
+  {kind:'enemy',x:.4,y:.5},
+  {kind:'enemy',x:.4,y:.5},
+  {kind:'tnt',x:.402,y:.5},
+  {kind:'wood',x:1.2,y:.5},
+  {kind:'mystery',x:.8,y:.8},
+  {kind:'player',x:NaN,y:.2},
+  null
+ ];
+ const before=JSON.stringify(marks,(k,v)=>Number.isNaN(v)?'NaN':v);
+ const out=vision.auditMarks(marks);
+ assert.equal(out.total,7);
+ assert.equal(out.valid_count,4);
+ assert.ok(out.issues.some(x=>x.type==='duplicate_mark'));
+ assert.ok(out.issues.some(x=>x.type==='category_collision'));
+ assert.ok(out.issues.some(x=>x.type==='out_of_bounds'));
+ assert.ok(out.issues.some(x=>x.type==='unknown_kind'));
+ assert.ok(out.issues.some(x=>x.type==='invalid_coordinate'));
+ assert.ok(out.issues.some(x=>x.type==='invalid_record'));
+ assert.equal(out.ready,false);
+ assert.equal(JSON.stringify(marks,(k,v)=>Number.isNaN(v)?'NaN':v),before);
+});
+test('annotation audit accepts valid separated marks and rejects non-array input',()=>{
+ const out=vision.auditMarks([{kind:'player',x:.1,y:.5},{kind:'enemy',x:.8,y:.5},{kind:'tnt',x:.5,y:.2}]);
+ assert.equal(out.ready,true);
+ assert.equal(out.issue_count,0);
+ assert.deepEqual(out.valid_indices,[0,1,2]);
+ assert.throws(()=>vision.auditMarks({}),/array/);
+});

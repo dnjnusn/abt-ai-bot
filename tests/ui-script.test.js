@@ -162,7 +162,7 @@ test('ONNX evaluation exports class-confusion pairs separately from localization
 
 test('mission review syncs actual execution into experiment database without duplicates',()=>{
  const html=fs.readFileSync('mission.html','utf8');
- for(const snippet of ['id="actualAction"',"const key='abt-field-tests-v1'","predicted:safe(state.items[0]?.action||'',100)","localStorage.setItem(key,JSON.stringify([...rows,row]))","相同记录已存在","backupKey=key+'-backup-v1'"])assert.ok(html.includes(snippet),'missing '+snippet);
+ for(const snippet of ['id="actualAction"',"const key='abt-field-tests-v1'","predicted:safe(state.items[0]?.action||'',100)","write(key,[...rows,row])","相同记录已存在","backupKey=key+'-backup-v1'"])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>')[1].split('</script>')[0];
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'mission.html:inline-script'}));
 });
@@ -197,7 +197,7 @@ test('experiment failure taxonomy matches mission review categories',()=>{
 
 test('mission sync keeps the selected failure cause instead of overwriting it',()=>{
  const html=fs.readFileSync('mission.html','utf8');
- const match=html.match(/row=\{level:state\.level,[^}]+\}/);
+ const match=html.match(/row=stableId\(\{played_at:new Date\(\)\.toISOString\(\),level:state\.level,[^}]+\}/);
  assert.ok(match,'mission database row exists');
  assert.equal((match[0].match(/failure:/g)||[]).length,1,'failure key must occur once');
  assert.ok(match[0].includes('failure:state.failure'),'selected cause is persisted');
@@ -429,7 +429,7 @@ test('mission board handles local storage quota failures without breaking the UI
  const html=fs.readFileSync('mission.html','utf8');
  assert.match(html,/保存失败：浏览器存储空间不足或权限受限/);
  assert.match(html,/自动保存失败：请导出报告后清理浏览器存储/);
- assert.match(html,/const save=\(\)=>\{try\{localStorage\.setItem\(KEY/);
+ assert.match(html,/const save=\(\)=>\{try\{write\(KEY,state\)/);
 });
 
 test('aim solver selects the highest-ranked reachable tactical target instead of the nearest mark',()=>{
@@ -484,7 +484,7 @@ test('mission decision imports merge tasks without overwriting completed work',(
  const source=html.slice(start,end).replace(/function mergeItems\([\s\S]*?\n\}/,'');
  const safe=(v,max=300)=>String(v??'').slice(0,max);
  const mergeSource=html.slice(start,end);
- const merge=vm.runInNewContext(mergeSource+'; mergeItems',{safe});
+ const merge=vm.runInNewContext(mergeSource+'; mergeItems',{safe,stableId:(record,prefix)=>({...record,id:record.id||prefix+'-test-'+Math.random()})});
  const existing=[{action:'攻击射手',reason:'优先压制',done:true}],incoming=[{action:'攻击射手',reason:'优先压制'},{action:'检查 TNT',reason:'确认爆炸范围'}];
  const result=merge(existing,incoming);
  assert.equal(result.added,1);
