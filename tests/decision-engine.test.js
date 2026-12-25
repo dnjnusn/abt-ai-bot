@@ -36,7 +36,7 @@ test('aspect ratio corrects tactical distance for wide screenshots',()=>{const m
 test('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});
 test('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});
 
-test('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,speed:10,gravity:5,speed_mad:1,gravity_mad:1,speed_relative_mad:.1,gravity_relative_mad:.2,reliability:'波动较大：建议继续校准'});});
+test('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,inlier_count:2,outlier_count:1,speed:10,gravity:5,speed_mad:1,gravity_mad:1,speed_relative_mad:.1,gravity_relative_mad:.2,quality_status:'存在异常校准样本：请复核原始记录',reliability:'存在异常校准样本：请复核原始记录'});});
 test('calibration rejects invalid samples and mismatched weapons',()=>{assert.equal(summarizeCalibration([{character:'A',weapon:'X',speed:0,gravity:2},{character:'A',weapon:'Y',speed:2,gravity:2},{character:'A',weapon:'X',speed:2,gravity:2}],{character:'A',weapon:'X'}),null);});
 
 test('weapon-specific policies never mix results from another weapon',()=>{const p={policies:[{level:'1-1',character:'红鸟',weapon:'主炮',action:'主炮策略',tests:5,status:'validated_candidate',success_rate:.8,avg_damage:0},{level:'1-1',character:'红鸟',weapon:'副炮',action:'副炮策略',tests:5,status:'validated_candidate',success_rate:1,avg_damage:0}]};const a=rank([],p,{level:'1-1',character:'红鸟',weapon:'主炮'});assert.ok(a.some(x=>x.action==='参考实测策略：主炮策略'));assert.equal(a.some(x=>x.action==='参考实测策略：副炮策略'),false);assert.equal(rank([],p,{level:'1-1',character:'红鸟'}).some(x=>x.action.startsWith('参考实测策略：')),false);});
@@ -68,7 +68,7 @@ test('TNT chain edges are undirected and preserve multi-node connectivity',()=>{
 test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/连通组 2 个/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
 
-test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.equal(r.reliability,'波动较大：建议继续校准')});
+test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.match(r.reliability,/异常校准样本/);assert.equal(r.outlier_count,1)});
 
 test('spatial indexing preserves TNT chains, nearby threats, and buddy clusters',()=>{
  const {rank}=require('../decision-engine.js');
@@ -270,3 +270,17 @@ test('confidence penalties are bounded and only applied to model-sourced evidenc
 
 test('overlapping model classes use the least confident evidence conservatively',()=>{const marks=[{kind:'player',x:.1,y:.5},{kind:'enemy',x:.8,y:.5,source:'model',confidence:.95},{kind:'shooter',x:.8,y:.5,source:'model',confidence:.6}];const out=rank(marks);for(const action of ['攻击敌方目标','压制敌方射手']){const item=out.find(x=>x.action===action);assert.ok(item);assert.match(item.reason,/模型识别置信度 60%/);}});
 test('low-confidence model threat still produces an urgent manual-review candidate',()=>{const out=rank([{kind:'player',x:.1,y:.5},{kind:'danger',x:.15,y:.5,source:'model',confidence:.6}]);const urgent=out.find(x=>x.action==='紧急规避：危险接近角色');assert.ok(urgent);assert.ok(urgent.priority<=2);assert.match(urgent.reason,/人工核验/);});
+
+test('calibration identifies isolated extreme samples even when MAD looks deceptively small',()=>{
+ const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));
+ const r=summarizeCalibration(rows,{character:'A',weapon:'X'});
+ assert.equal(r.speed,10);assert.equal(r.gravity,5);
+ assert.equal(r.outlier_count,1);assert.equal(r.inlier_count,2);
+ assert.match(r.quality_status,/异常校准样本/);
+});
+test('calibration keeps consistent samples clean and reports zero outliers',()=>{
+ const rows=[9.9,10,10.1,10.05].map(speed=>({character:'A',weapon:'X',speed,gravity:5}));
+ const r=summarizeCalibration(rows,{character:'A',weapon:'X'});
+ assert.equal(r.outlier_count,0);assert.equal(r.inlier_count,4);
+ assert.match(r.quality_status,/波动较低/);
+});
