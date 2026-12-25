@@ -1,0 +1,90 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const vision=require('../vision-evidence');
+
+const frame=(id,timestamp,x=.3,confidence=.9)=>({id,timestamp,detections:[{kind:'enemy',x,y:.5,source:'onnx',confidence}]});
+
+test('prepare filters low-confidence model detections but preserves manual marks',()=>{
+ const out=vision.prepare([
+  {kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.59},
+  {kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.8},
+  {kind:'player',x:.2,y:.7,source:'manual'},
+  {kind:'enemy',x:2,y:.5,source:'manual'}
+ ]);
+ assert.equal(out.length,2);
+ assert.equal(out[0].evidence,'model_candidate');
+ assert.equal(out[1].confidence,1);
+ assert.throws(()=>vision.prepare([],{minConfidence:1.1}),/invalid vision input/);
+});
+
+test('fusion ignores stale, future, malformed and duplicate frame IDs',()=>{
+ const now=100000;
+ const frames=[
+  frame('same',now-30,.3),
+  frame('same',now-20,.31),
+  frame('current',now,.32),
+  frame('stale',now-5000,.33),
+  frame('future',now+500,.34),
+  {id:'broken',timestamp:now,detections:null}
+ ];
+ const out=vision.fuse(frames,{now,minFrames:2,maxAgeMs:1000,radius:.05});
+ assert.equal(out.length,1);
+ assert.equal(out[0].evidence_count,2);
+ assert.deepEqual(out[0].frame_ids,['same','current']);
+});
+
+test('fusion tracks a moving target across frames using its estimated velocity',()=>{
+ const now=200000,frames=[
+  frame('a',now-200,.2),
+  frame('b',now-100,.23),
+  frame('c',now,.29)
+ ];
+ const out=vision.fuse(frames,{now,minFrames:3,radius:.04});
+ assert.equal(out.length,1);
+ assert.equal(out[0].evidence_count,3);
+ assert.ok(Math.abs(out[0].x-.24)<.02);
+});
+
+test('fusion does not merge two same-kind targets from one frame',()=>{
+ const now=300000,frames=[
+  {id:'a',timestamp:now-10,detections:[{kind:'enemy',x:.2,y:.5,source:'onnx',confidence:.9},{kind:'enemy',x:.8,y:.5,source:'onnx',confidence:.9}]},
+  {id:'b',timestamp:now,detections:[{kind:'enemy',x:.21,y:.5,source:'onnx',confidence:.9},{kind:'enemy',x:.79,y:.5,source:'onnx',confidence:.9}]}
+ ];
+ const out=vision.fuse(frames,{now,minFrames:2,radius:.05});
+ assert.equal(out.length,2);
+ assert.deepEqual(out.map(x=>x.evidence_count),[2,2]);
+});
+
+test('pipeline bounds its frame buffer, rejects stale and duplicate frames, and resets cleanly',()=>{
+ const now=400000,p=vision.createPipeline({maxFrames:2,minFrames:2,maxAgeMs:1000});
+ assert.equal(p.push(frame('a',now-20),null,{},now).summary.stable_targets,0);
+ assert.equal(p.push(frame('b',now-10),null,{},now).summary.stable_targets,1);
+ assert.throws(()=>p.push(frame('b',now-9),null,{},now),/duplicate pipeline frame/);
+ assert.throws(()=>p.push(frame('old',now-5000),null,{},now),/stale pipeline frame/);
+ p.push(frame('c',now),null,{},now);
+ assert.deepEqual(p.status().frame_ids,['b','c']);
+ assert.equal(p.reset().buffered_frames,0);
+});
+
+test('pipeline action plans retain mandatory manual confirmation and no automatic input',()=>{
+ const now=500000,p=vision.createPipeline({maxFrames:3,minFrames:2,maxAgeMs:1000});
+ const make=(id,t)=>({id,timestamp:t,detections:[
+  {kind:'player',x:.1,y:.5,source:'onnx',confidence:.99},
+  {kind:'enemy',x:.8,y:.5,source:'onnx',confidence:.95}
+ ]});
+ p.push(make('a',now-10),null,{},now);
+ p.push(make('b',now),null,{},now);
+ const plan=p.plan(null,{character:'test'},now);
+ assert.equal(plan.safety.automatic_input_enabled,false);
+ assert.equal(plan.control_mode,'manual_confirmation_required');
+ assert.ok(plan.actions.every(x=>x.execute===false&&x.requires_confirmation===true));
+});
+
+test('fusion accepts tiny spatial radii without relying on packed numeric cell keys',()=>{
+ const now=600000,frames=[
+  {id:'a',timestamp:now-1,detections:[{kind:'enemy',x:.000001,y:.065536,source:'onnx',confidence:.9},{kind:'enemy',x:.000002,y:0,source:'onnx',confidence:.9}]},
+  {id:'b',timestamp:now,detections:[{kind:'enemy',x:.000001,y:.065536,source:'onnx',confidence:.9},{kind:'enemy',x:.000002,y:0,source:'onnx',confidence:.9}]}
+ ];
+ const out=vision.fuse(frames,{now,minFrames:2,radius:.000001});
+ assert.equal(out.length,2);
+ assert.ok(out.every(x=>x.evidence_count===2));
+});
