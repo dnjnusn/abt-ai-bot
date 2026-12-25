@@ -26,6 +26,7 @@ test('device execution stays disabled unless explicit configuration and matching
 });
 test('even enabled execution requires verified device capability and action-bound confirmation',async()=>{
  const {loop}=fixture({automaticInputEnabled:true,deviceBridge:{capabilities:{canRunAutopilot:false},execute:async()=>({ok:true})}});
+ loop.observe({id:'frame-1'});
  assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'cycle-1'})).code,'DEVICE_CAPABILITY_UNVERIFIED');
  const {loop:loop2}=fixture({automaticInputEnabled:true});
  loop2.observe({id:'frame-1'});
