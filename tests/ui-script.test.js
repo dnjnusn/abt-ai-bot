@@ -438,3 +438,11 @@ test('ballistic overlay is cleared when screenshot or marks are reset',()=>{
  assert.match(html,/\$\('clear'\)\.onclick=\(\)=>\{marks=\[\];aimPath=null/);
  assert.match(html,/\$\('undo'\)\.onclick=\(\)=>\{marks\.pop\(\);aimPath=null/);
 });
+
+test('dataset import deduplicates boxes through a spatial hash, not a full-array scan',()=>{
+ const html=fs.readFileSync('dataset.html','utf8');
+ assert.match(html,/const cell=\.002,index=new Map\(\)/);
+ assert.match(html,/for\(let y=cy-1;y<=cy\+1&&!exists;y\+\+\)for\(let x=cx-1;x<=cx\+1&&!exists;x\+\+\)/);
+ assert.match(html,/Math\.abs\(prior\.x-b\.x\)<cell&&Math\.abs\(prior\.y-b\.y\)<cell/);
+ assert.doesNotMatch(html,/target\.boxes\.some\(x=>x\.kind===b\.kind/);
+});
