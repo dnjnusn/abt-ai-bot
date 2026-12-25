@@ -5,7 +5,8 @@ import SwiftUI
 final class CaptureHostModel: ObservableObject {
     @Published private(set) var status = "尚未授权采集"
     @Published private(set) var frameCount = 0
-    @Published private(set) var latestText = "等待本地文字识别"\n    @Published private(set) var latestOutcomeJSON = "等待终局证据"
+    @Published private(set) var latestText = "等待本地文字识别"
+    @Published private(set) var latestOutcomeJSON = "等待终局证据"
     private var picker: ABTScreenCapturePicker?
 
     func presentPicker() {
@@ -28,8 +29,14 @@ final class CaptureHostModel: ObservableObject {
                 do {
                     let results = try recognizer.recognize(frame)
                     let summary = results.prefix(8).map(\.text).joined(separator: " · ")
+                    let outcome = ABTOCRBattleState.classify(
+                        frameID: frame.id, timestampMs: frame.timestampMs, rows: results
+                    )
+                    let payload = (try? JSONEncoder().encode(outcome))
+                        .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
                     Task { @MainActor [weak self] in
                         self?.latestText = summary.isEmpty ? "当前帧未识别到清晰文字" : summary
+                        self?.latestOutcomeJSON = payload
                     }
                 } catch {
                     Task { @MainActor [weak self] in
@@ -72,6 +79,8 @@ struct CaptureHostView: View {
             Text(model.status).font(.body).multilineTextAlignment(.center)
             Text("已接收帧数：\(model.frameCount)").font(.footnote).monospacedDigit()
             Text("本地 OCR：\(model.latestText)").font(.footnote).multilineTextAlignment(.center)
+            Text("终局证据 JSON：\(model.latestOutcomeJSON)")
+                .font(.caption2).textSelection(.enabled).multilineTextAlignment(.leading)
             Button("选择并授权整屏采集") { model.presentPicker() }
                 .buttonStyle(.borderedProminent)
             Button("停止采集") { model.stopCapture() }
