@@ -44,6 +44,15 @@ test('fusion tracks a moving target across frames using its estimated velocity',
  assert.ok(Math.abs(out[0].x-.24)<.02);
 });
 
+test('motion forecast reliability is high for steady motion and low after abrupt reversal',()=>{
+ const now=310000;
+ const steady=vision.fuse([frame('s1',now-200,.2),frame('s2',now-100,.25),frame('s3',now,.3)],{now,minFrames:3,radius:.12})[0];
+ const reversal=vision.fuse([frame('r1',now-200,.2),frame('r2',now-100,.26),frame('r3',now,.21)],{now,minFrames:3,radius:.12})[0];
+ assert.ok(steady.motion.reliability>=.99);
+ assert.ok(reversal.motion.reliability<.65);
+ assert.ok(reversal.motion.mean_residual_radius_units>0.75);
+});
+
 test('fusion does not merge two same-kind targets from one frame',()=>{
  const now=300000,frames=[
   {id:'a',timestamp:now-10,detections:[{kind:'enemy',x:.2,y:.5,source:'onnx',confidence:.9},{kind:'enemy',x:.8,y:.5,source:'onnx',confidence:.9}]},
