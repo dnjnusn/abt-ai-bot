@@ -53,3 +53,7 @@ xcodebuild build-for-testing \
 ```
 
 A GitHub Actions workflow runs this build gate on macOS for iOS-source changes. The XCTest target covers BGRA buffer copying, timestamp rejection and pixel-format rejection. A successful simulator build is not evidence that an actual iPad can capture the game; the hardware checklist above remains mandatory. No dynamic touch executor is included and `automatic_input_enabled` remains false.
+
+## Local OCR stage
+
+`ABTFrameTextRecognizer.swift` uses Apple's Vision `VNRecognizeTextRequest` on-device to extract up to 24 HUD/debug text candidates from a copied BGRA frame. The capture host runs OCR on a dedicated serial worker queue once every six frames (nominally about 2 Hz at the configured 12 FPS), keeping Vision work off the ScreenCaptureKit callback queue. The UI displays a short text preview. This is generic OCR only: it does not identify pigs, vehicles, transformers, weapons, projectiles, health bars, or win/loss state, and must not be represented as the trained game detector. Two XCTest cases reject wrong-format and truncated payloads.
