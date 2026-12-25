@@ -124,3 +124,12 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_prelabel_inverts_rounded_letterbox_with_independent_axis_scales(self):
+        source = (ROOT / "prelabel.html").read_text(encoding="utf-8")
+        self.assertIn("scaleX=nw/w,scaleY=nh/h", source)
+        self.assertIn("(data[k]-padX)/scaleX", source)
+        self.assertIn("(data[k+1]-padY)/scaleY", source)
+        self.assertIn("bw/scaleX", source)
+        self.assertIn("bh/scaleY", source)
+
