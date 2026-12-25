@@ -16,8 +16,7 @@ test('ONNX adapter rejects duplicate names, too many frames and excessive annota
  const a=image('same.png'),b=image('same.png');
  assert.throws(()=>adapter.toTrackingFrames(bundle([a,b]),{levelId:'L1',battleId:'B1'}),/文件名重复/);
  assert.throws(()=>adapter.toTrackingFrames(bundle(Array(31).fill(image('x.png'))),{levelId:'L1',battleId:'B1'}),/最多支持30张/);
- const perFrame=image('per-frame.png');perFrame.boxes=Array(501).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5});assert.throws(()=>adapter.toTrackingFrames(bundle([perFrame]),{levelId:'L1',battleId:'B1'}),/元数据无效/);\n const many=image('many.png');many.boxes=Array(12001).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5});
- assert.throws(()=>adapter.toTrackingFrames(bundle([many]),{levelId:'L1',battleId:'B1'}),/超过12000/);
+ const perFrame=image('per-frame.png');perFrame.boxes=Array(501).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5});assert.throws(()=>adapter.toTrackingFrames(bundle([perFrame]),{levelId:'L1',battleId:'B1'}),/元数据无效/);\n const dense=Array.from({length:25},(_,i)=>({file_name:'dense-'+i+'.png',width:100,height:100,boxes:Array(500).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5})}));assert.throws(()=>adapter.toTrackingFrames(bundle(dense),{levelId:'L1',battleId:'B1'}),/超过12000/);
 });
 
 test('adapter clamps floating-point center drift at the normalized edge',()=>{
