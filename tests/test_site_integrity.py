@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
-REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html"}
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html"}
 
 
 class AssetParser(HTMLParser):
