@@ -808,3 +808,9 @@ test('tactical workbench loads sequence tracker and accepts bounded annotation f
  for(const x of ['vision-sequence.js','id="annotationFrames"','annotationFrames,structureNodes','身份轨迹','所有输入合计不超过 2 MB'])assert.ok(html.includes(x),x);
  const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v9'));
 });
+
+test('batch model comparison previews and exports the best-scoring model rather than the last model',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['bestModelFailures=[]','bestModelFailures=[...failures]','results=bestModelResults.map','failures=[...bestModelFailures]','当前预览已切换为最佳模型'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:batch-evaluation'}));
+});
