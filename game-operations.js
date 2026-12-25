@@ -17,6 +17,7 @@ jenga:['Jenga 模式',['检查模式是否解锁和本次奖励','利用额外�
 plasma_gate:['Plasma 大门',['核对大门需求与当前 Plasma 库存','优先从每日奖励、每日任务和箱子等免费来源补充','达到需求后再确认修复，不为缺口直接购买']],
 unknown:['未知界面',['先识别界面和按钮，不执行猜测性操作','保存截图并补充界面标注，再生成操作建议']]
 };
+const areas={pig_city:['Pig City',['查看当前地图节点与该区域专属敌人','优先利用角色武器特性处理高价值目标','留意金属覆盖物，命中后收集能量方块为 Energonicon 充能']],cobalt_plateaus:['Cobalt Plateaus',['留意速度 / 慢动作区域及其对瞄准节奏的影响','提前观察坠落障碍和敌方火力，保留变形躲避窗口','优先选择适合当前关卡结构的角色武器']],jungle:['Jungle / Challenge Run 区域',['先确认区域是否已解锁及当前挑战入口','Challenge Run 有 7 个联赛等级，按当前等级准备组合','不为解锁或补充挑战资源默认消耗 Gems']],caves:['Caves / 洞穴',['确认洞穴入口与当前可用角色','关注 Batpigs 等洞穴相关目标与 Plasma 进度','优先合并每日任务、活动任务的目标一起完成']],beach:['Beach / Jenga 区域',['确认 Jenga 模式是否已解锁','检查 Driver、Gunner 和路线障碍','保留 Turbo 用于跨越关键缺口，不要过早耗尽']],other:['其他地图区域',['识别当前区域的特殊目标、障碍和资源','按角色武器、血量和关卡目标选择出战组合','首次遇到新机制先截图记录，验证后再加入策略库']]};
 const rarities=['common','uncommon','rare','epic','legendary'];
 function buildPlan(input={}){const s={screen:'map',healthPercent:100,repairThreshold:30,crystals:{},crystalMergeThreshold:20,crystalStoragePercent:0,dailyRewardClaimed:false,freeSteelCrateClaimed:false,adAvailable:false,adPurpose:'',rank:0,firstFiveUnlocked:false,missionReady:false,labAvailable:true,...input},tasks=[];
 const add=(id,priority,title,reason,steps,kind='review')=>tasks.push({id,priority,title,reason,steps,kind,execute:false,requires_confirmation:true});
@@ -27,13 +28,15 @@ if(!s.freeSteelCrateClaimed)add('free-steel-crate',1,'领取免费钢铁箱','�
 const crystal=s.crystals||{},count=rarities.slice(0,4).reduce((n,k)=>n+Math.max(0,Number(crystal[k])||0),0);
 if(s.labAvailable&&count>0&&(Number(s.crystalStoragePercent)>=80||count>=Number(s.crystalMergeThreshold||20)))add('crystal-lab',2,'水晶库存偏多：前往 Pig Lab 评估合成',`普通至史诗水晶合计 ${count}。实验室可制作更高等级水晶、Energonicons、金币或 Gems；传奇水晶不能用于该合成。`,['打开 Professor Pig’s Lab','查看实际配方和投入数量','优先评估富余低等级水晶','核对目标产出后再确认合成','保留稀有及用途明确的水晶'],'craft');
 if(s.adAvailable&&String(s.adPurpose||'').trim())add('rewarded-ad',3,'评估观看奖励广告',`当前广告用途：${s.adPurpose}。仅考虑明确标注奖励、时长和无付费条件的 Rewarded Ad。`,['确认是奖励广告而非购买入口','核对完成广告后的奖励','愿意观看后再手动开始','结束后核对奖励到账'],'ad');
+if(s.screen==='map'&&Number(s.mapCoinsAvailable)>0)add('map-coins',1,'领取地图关卡累积金币',`地图上有 ${Math.floor(Number(s.mapCoinsAvailable))} 个可领取金币点。先领取可见金币，再检查是否被敌方 Eggbot 重新覆盖。`,['返回 Piggy Island 地图','点按已完成关卡上方的金币图标','核对金币余额是否增加','检查被重新覆盖的关卡，避免把未到账金币计入库存'],'claim');
 if(['battle','map'].includes(s.screen))add('coin-farming',4,'金币收集策略','普通关卡中击破敌人、建筑和金色资源块可收集金币；优先安全收益。',['优先攻击安全可命中的金色资源块','兼顾敌人与结构破坏，不为金币承受高风险','结算时核对金币增量'],'farm');
 const [title,steps]=screens[s.screen]||screens.unknown;add('screen-playbook',5,title,'当前界面的操作预案：',steps,'guide');
 if(s.screen==='live_event')add('event-prep',2,'活动开打前检查',`优先目标：${s.eventTarget||'以活动信息页为准'}；推荐小队：${s.promotedSquad||'以角色选择页为准'}。`,['检查活动主题、角色限制和优先目标','优先选 promoted 角色与推荐小队加成','优先使用自然恢复电池，不默认花 Gems','每局后核对分数、代币与里程碑'],'event');
 if(s.screen==='spark_run'&&(!(Number(s.rank)>=20)||s.firstFiveUnlocked!==true))add('spark-eligibility',1,'Spark Run 尚未满足准入条件','官方条件：Rank 至少 20，且前五名角色已解锁。',['提升 Rank','解锁前五名角色','满足条件后再安排三名角色'],'gate');
 if(s.screen==='mission_portal'&&s.missionReady)add('mission-claim',1,'领取已完成任务奖励','任务结束后领取礼物箱，避免奖励滞留。',['打开已完成任务门户','逐个打开可领取礼物箱','核对材料、金币和其他奖励'],'claim');
 if(s.screen==='pig_lab'&&Number(crystal.legendary)>0)add('legendary-warning',0,'保护传奇水晶','官方说明传奇水晶目前不能用于 Professor Pig 实验室合成。',['不要将传奇水晶投入普通合成配方','保留给传奇配件及高等级角色相关用途'],'warning');
+if(s.levelArea&&areas[s.levelArea])add('level-area-prep',3,areas[s.levelArea][0],'关卡区域预备方案：',areas[s.levelArea][1],'level');
 tasks.sort((a,b)=>a.priority-b.priority);return {schema_version:'1.0',generated_at:new Date().toISOString(),screen:s.screen,health_percent:health,repair_threshold:threshold,tasks,control_mode:'manual_confirmation_required',automatic_input_enabled:false};}
 function summarizeInventory(c={}){return rarities.map(r=>({rarity:r,count:Math.max(0,Number(c[r])||0),craftable:r!=='legendary'}))}
-const api={buildPlan,summarizeInventory,screens,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+const api={buildPlan,summarizeInventory,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
