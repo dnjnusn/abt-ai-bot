@@ -1,0 +1,35 @@
+name: ABTAutoPilotCaptureHost
+options:
+  bundleIdPrefix: com.abt
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_NSScreenCaptureUsageDescription: "用于在你明确授权后分析 Angry Birds Transformers 游戏画面。"
+    CODE_SIGNING_ALLOWED: NO
+targets:
+  ABTAutoPilotCaptureHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: AutoPilotCaptureHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost
+        PRODUCT_NAME: ABT AutoPilot Capture Host
+        SWIFT_STRICT_CONCURRENCY: targeted
+  ABTAutoPilotCaptureHostTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: AutoPilotCaptureHostTests
+    dependencies:
+      - target: ABTAutoPilotCaptureHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost.tests
+        GENERATE_INFOPLIST_FILE: YES
