@@ -40,3 +40,55 @@ final class ABTOCREventJournalTests: XCTestCase {
         try? FileManager.default.removeItem(at: directory)
     }
 }
+
+    func testConcurrentAppendsRemainCompleteAndWithinLimit() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = directory.appendingPathComponent("events.jsonl")
+        let journal = ABTOCREventJournal(fileURL: url, maxBytes: 65_536)
+        let event = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: "concurrent",
+            timestampMs: 1_700_000_000_000, status: "unknown", confirmed: false,
+            evidence: [], conflict: false
+        )
+        let queue = DispatchQueue(label: "abt.journal.concurrent", attributes: .concurrent)
+        let group = DispatchGroup()
+        let accepted = NSLock()
+        var count = 0
+        for _ in 0..<100 {
+            group.enter()
+            queue.async {
+                if (try? journal.append(event)) == true {
+                    accepted.lock()
+                    count += 1
+                    accepted.unlock()
+                }
+                group.leave()
+            }
+        }
+        group.wait()
+        let data = try Data(contentsOf: url)
+        let lines = String(data: data, encoding: .utf8)!.split(separator: "\\n")
+        XCTAssertEqual(lines.count, count)
+        XCTAssertGreaterThan(count, 0)
+        XCTAssertLessThanOrEqual(data.count, 65_536)
+        for line in lines {
+            let decoded = try JSONDecoder().decode(ABTOCRBattleState.self, from: Data(line.utf8))
+            XCTAssertEqual(decoded.frameID, "concurrent")
+        }
+        try journal.clear()
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    func testSingleOversizedEventIsRejectedWithoutCreatingFile() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = directory.appendingPathComponent("events.jsonl")
+        let journal = ABTOCREventJournal(fileURL: url, maxBytes: 16_384)
+        let event = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: String(repeating: "x", count: 20_000),
+            timestampMs: 1_700_000_000_000, status: "unknown", confirmed: false,
+            evidence: [], conflict: false
+        )
+        XCTAssertFalse(try journal.append(event))
+        XCTAssertNil(journal.exportURL())
+        try? FileManager.default.removeItem(at: directory)
+    }
