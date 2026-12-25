@@ -133,7 +133,7 @@ function importSessionHistory(data){
  imported.forEach(item=>merged.set(item.id,item));
  readSessions().forEach(item=>{if(item&&typeof item.id==='string'&&!merged.has(item.id))merged.set(item.id,item)});
  const sessions=Array.from(merged.values()).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))).slice(0,30);
- localStorage.setItem(HISTORY,JSON.stringify(sessions));
+ writeContract(HISTORY,sessions);
  renderSessionHistory();
  return {imported:imported.length,total:sessions.length};
 }
