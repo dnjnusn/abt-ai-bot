@@ -27,6 +27,8 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('picker.present()', source)
         self.assertIn('didUpdateWith filter: SCContentFilter', source)
         self.assertIn('host.start(filter: filter)', source)
+        host = (ROOT / 'ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift').read_text(encoding='utf-8')
+        self.assertIn('config.pixelFormat = kCVPixelFormatType_32BGRA', host)
 
     def test_capture_host_does_not_enable_dynamic_input(self):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
