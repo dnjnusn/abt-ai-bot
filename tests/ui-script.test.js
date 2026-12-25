@@ -792,3 +792,9 @@ test('main dashboard links to the multi-source tactical synthesis workbench',()=
 });
 
 test('gameplay workbench supports bounded JSON file import and waits for catalog',()=>{const html=fs.readFileSync('gameplay-workbench.html','utf8');for(const x of ['id="snapshot-file"','file.size>2*1024*1024','await file.text()','ABTGameplayWorkbench.parseAndValidate(raw)','await catalogReady','endsWith(\'.json\')'])assert.ok(html.includes(x),x);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'gameplay-workbench.html:inline'}));});
+
+test('ONNX prelabel bounds decoded screenshot dimensions and inference output workload',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8');
+ for(const snippet of ['w>12000','h>12000','w*h>40000000','size>2048','size<64','t.data.length>2000000','shape[1]>100000','count>100000','!Number.isFinite(score)'])assert.ok(html.includes(snippet),'missing '+snippet);
+ const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inference'}));
+});
