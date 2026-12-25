@@ -18,7 +18,13 @@ function toViewport(action,viewport){
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)fail('invalid action coordinates');
  return {x:Math.round(viewport.left+x*viewport.width),y:Math.round(viewport.top+y*viewport.height)};
 }
-const api={create,validate,toViewport};
+function compile(plan,viewport,now=Date.now(),maxAgeMs=15000){
+ const clean=validate(plan),created=Date.parse(clean.created_at);
+ if(!Number.isFinite(created)||!Number.isFinite(now)||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||created>now+1000||now-created>maxAgeMs)fail('stale action plan');
+ if(!viewport||viewport.width<=0||viewport.height<=0)fail('invalid viewport');
+ return clean.actions.map(a=>({sequence:a.sequence,type:a.type,label:a.label,priority:a.priority,point:toViewport(a,viewport),requires_confirmation:true,execute:false}));
+}
+const api={create,validate,toViewport,compile};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.ABTActionPlan=api;
 })();
