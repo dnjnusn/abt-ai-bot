@@ -1,0 +1,7 @@
+'use strict';
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTRoutines=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+const groups={daily:['map','daily_quests','mission_portal','astrotrain','live_event'],weekly:['challenge_run','war_pass','token_exchange','plasma_gate','caves','jenga']};
+function build(mode,screens,completed=[]){if(!Object.prototype.hasOwnProperty.call(groups,mode))throw new TypeError('mode must be daily or weekly');if(!screens||typeof screens!=='object'||!Array.isArray(completed))throw new TypeError('screens and completed IDs are required');const done=new Set(completed.filter(x=>typeof x==='string'));const items=[];for(const screenId of groups[mode]){const screen=screens[screenId];if(!Array.isArray(screen)||!Array.isArray(screen[1]))continue;screen[1].forEach((title,index)=>items.push({id:screenId+':'+index,screen_id:screenId,screen_title:String(screen[0]||screenId),title:String(title),done:done.has(screenId+':'+index)}))}return {mode,total:items.length,completed:items.filter(x=>x.done).length,remaining:items.filter(x=>!x.done).length,items}}
+function update(completed,id,value){if(!Array.isArray(completed)||typeof id!=='string'||typeof value!=='boolean')throw new TypeError('invalid checklist update');const set=new Set(completed.filter(x=>typeof x==='string'));if(value)set.add(id);else set.delete(id);return [...set]}
+return {groups,build,update};
+});
