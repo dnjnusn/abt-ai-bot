@@ -62,3 +62,7 @@ The `ios-capture-host` job in `.github/workflows/abt-tests.yml` is configured to
 ## Alternative if iPad input remains unavailable
 
 Keep the iPad as the authorized capture/monitor/control surface, but run the game in a separate environment that provides a legitimate automation input API. Connect the local decision engine to that environment's documented API. This is a separate-host architecture, not direct automation of the iPad game app.
+
+## Repository-level configuration tests
+
+`tests/test_ios_capture_host_config.py` adds five standard-library Python checks for plist syntax/privacy/background declarations, XcodeGen app/test target wiring, consent-gated picker flow, default-off input safety, and the macOS native build job. These run under the existing Python unittest discovery command; the native XCTest target remains separate and still requires Xcode.
