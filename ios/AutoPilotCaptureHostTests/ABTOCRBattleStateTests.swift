@@ -62,6 +62,7 @@ final class ABTOCRBattleStateTests: XCTestCase {
             let state = ABTOCRBattleState.classify(frameID: frameID, timestampMs: timestamp, rows: rows)
             XCTAssertEqual(state.status, "unknown")
             XCTAssertEqual(state.timestampMs, 0)
+            XCTAssertNoThrow(try JSONEncoder().encode(state))
             XCTAssertFalse(state.confirmed)
             XCTAssertTrue(state.evidence.isEmpty)
         }
