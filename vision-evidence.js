@@ -27,7 +27,7 @@ function auditMarks(marks=[]){
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
  const out=[];
- for(const m of marks)if(m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence))out.push({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'});
+ for(const m of marks){if(!m||typeof m!=='object'||Array.isArray(m)||typeof m.kind!=='string'||!TAXONOMY?.isKnown(m.kind)||!Number.isFinite(m.x)||!Number.isFinite(m.y)||m.x<0||m.x>1||m.y<0||m.y>1)continue;const hasConfidence=m.confidence!==undefined&&m.confidence!==null;if(hasConfidence&&(!Number.isFinite(m.confidence)||m.confidence<0||m.confidence>1))continue;if(MODEL.has(m.source)&&(!hasConfidence||m.confidence<minConfidence))continue;out.push({...m,confidence:hasConfidence?m.confidence:1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'})}
  return out;
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
