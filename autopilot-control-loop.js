@@ -19,7 +19,11 @@ function create(options={}){
  async function executeConfirmed(action,confirmation){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
   if(options.automaticInputEnabled!==true)return fail('EXECUTION_DISABLED','自动输入开关关闭；仅生成建议，不执行设备动作');
-  if(!confirmation||confirmation.confirmed!==true||confirmation.actionId!==String(action&&action.id||''))return fail('CONFIRMATION_REQUIRED','必须对同一动作提供明确人工确认');
+  if(!lastCycle)return fail('NO_ACTIVE_CYCLE','必须先完成观察和决策');
+  if(!action||!action.id||!lastCycle.decision||!lastCycle.decision.plan||!Array.isArray(lastCycle.decision.plan.actions))return fail('ACTION_NOT_PLANNED','动作必须来自当前周期的战术计划');
+  const planned=lastCycle.decision.plan.actions.find(item=>item&&String(item.id||'')===String(action.id));
+  if(!planned||JSON.stringify(planned)!==JSON.stringify(action))return fail('ACTION_NOT_PLANNED','拒绝执行不属于当前周期计划的动作');
+  if(!confirmation||confirmation.confirmed!==true||confirmation.actionId!==String(action.id)||confirmation.cycleId!==lastCycle.id)return fail('CONFIRMATION_REQUIRED','必须对当前周期中的同一动作提供明确人工确认');
   if(!device||!device.capabilities||device.capabilities.canRunAutopilot!==true)return fail('DEVICE_CAPABILITY_UNVERIFIED','设备实时画面和动态触控能力尚未双重验证');
   if(!action||!['tap','swipe','wait'].includes(action.type))return fail('INVALID_ACTION','动作类型无效');
   const result=await device.execute(action);log('execution_result',{ok:!!(result&&result.ok),code:result&&result.code||null});
@@ -28,12 +32,14 @@ function create(options={}){
  }
  function verify(input={}){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
+  if(!lastCycle)return fail('NO_ACTIVE_CYCLE','没有可验证的战斗周期');
   const outcome=pipeline.detectOutcome(input);if(lastCycle)lastCycle.verification=outcome;
   log('outcome_verified',{status:outcome.status,confirmed:outcome.confirmed===true});
   return outcome;
  }
  function learn(input={}){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
+  if(!lastCycle||!lastCycle.verification)return fail('VERIFICATION_REQUIRED','必须先完成结果验证，再进行复盘');
   const result=pipeline.review({...input,outcome:input.outcome||(lastCycle&&lastCycle.verification)||{status:'unknown',confirmed:false},now:clock()});
   if(lastCycle)lastCycle.learning={recorded:!!result.recorded,unresolved:!!result.unresolved};
   log('review_completed',{recorded:!!result.recorded,unresolved:!!result.unresolved});
