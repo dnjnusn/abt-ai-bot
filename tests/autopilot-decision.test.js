@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),Decision=require('../autopilot-decision-adapter');
+test('decision adapter safely handles missing catalog and roster',()=>{const r=Decision.analyze();assert.equal(r.strategy_matches.length,0);assert.equal(r.team.characters.length,0);assert.equal(r.automatic_selection,false)});
+test('decision adapter reuses local playbook matching',()=>{const r=Decision.analyze({catalog:{playbooks:[{id:'p1',name:'Boss assault',scope:['boss'],when:['boss stage'],steps:['target boss']}]},query:{goal:'boss'}});assert.equal(r.strategy_matches[0].id,'p1');assert.equal(r.decision_mode,'advisory_only')});
+test('decision adapter reuses character and weapon ranking without auto-selecting',()=>{const r=Decision.analyze({characters:[{id:'c1',health_percent:90,verified_samples:5,verified_success_rate:.8}],weapons:[{id:'w1',effective_targets:['boss'],verified_samples:5,verified_success_rate:.8}],context:{target:'boss'}});assert.equal(r.team.characters[0].id,'c1');assert.equal(r.team.weapons[0].id,'w1');assert.equal(r.automatic_selection,false)});
