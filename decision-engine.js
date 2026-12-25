@@ -35,7 +35,7 @@ function rank(input=[],policy,context={}){
  const marks=[],byKind=new Map();
  (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;marks.push(m);let group=byKind.get(m.kind);if(group)group.push(m);else byKind.set(m.kind,[m])});
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
- const empirical=new Map(),level=String(context.level||''),character=String(context.character||''),weapon=String(context.weapon||'');
+ const empirical=new Map(),level=String(context.level||'').trim(),character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
  if(level&&character&&Array.isArray(policy?.policies))for(const p of policy.policies){
   if(!p||p.level!==level||p.character!==character||(weapon?p.weapon!==weapon:!!p.weapon)||typeof p.action!=='string'||!p.action.trim()||p.status!=='validated_candidate'||!Number.isInteger(p.tests)||p.tests<5||!Number.isFinite(p.conservative_success_rate)||p.conservative_success_rate<0||p.conservative_success_rate>1||!Number.isFinite(p.avg_damage)||p.avg_damage<0)continue;
   const prior=empirical.get(p.action);if(!prior||p.tests>prior.tests)empirical.set(p.action,p);
@@ -60,7 +60,7 @@ function rank(input=[],policy,context={}){
 
  const blastNodes=tnts.concat(targets),blastNear=spatial(blastNodes,.14),blastSeen=new Set();tnts.forEach(t=>{const hits=blastNear(t).filter(i=>i>=tnts.length&&near(t,blastNodes[i],.12)).length;if(hits)emit({action:'优先引爆 TNT（连锁收益候选）',priority:Math.max(1,2-hits),reason:'TNT 周围 '+hits+' 个关联目标标记；需人工确认爆炸范围与遮挡',target:{x:t.x,y:t.y},confidence:'坐标邻近启发式，非物理模拟'})});tnts.forEach((start,index)=>{if(blastSeen.has(index))return;const queue=[index],component=[];let head=0;blastSeen.add(index);while(head<queue.length){const at=queue[head++],node=tnts[at];component.push(node);blastNear(node).forEach(j=>{if(j<tnts.length&&!blastSeen.has(j)&&near(node,tnts[j],.12)){blastSeen.add(j);queue.push(j)}})}const affected=new Set();component.forEach(node=>blastNear(node).forEach(j=>{if(j>=tnts.length&&near(node,blastNodes[j],.12)&&['enemy','shooter','structure','wood','glass'].includes(blastNodes[j].kind))affected.add(j)}));if(component.length>=2&&affected.size)emit({action:'TNT 连锁路径：优先检查引爆起点',priority:1,reason:'TNT 连通组包含 '+component.length+' 个 TNT 与 '+affected.size+' 个潜在受影响目标；仅按 TNT-TNT 距离建立连锁，仍需人工核验爆炸半径、遮挡和连接关系。',target:{x:start.x,y:start.y},confidence:'归一化坐标连通图启发式；未进行爆炸物理模拟'})});
  of('structure').filter(m=>!player||m.x>=player.x).forEach(p=>{if(hostileNear.has(p))emit({action:'检查敌方附近支撑结构',priority:3,reason:'支撑点靠近敌方标记，可能存在连锁机会；需核验连接关系',target:{x:p.x,y:p.y},confidence:'坐标邻近启发式，非结构力学模拟'})});
- level=level.trim(),character=character.trim(),weapon=weapon.trim();
+
  const knowledge=context.knowledge;
  const profile=context.characterProfile;
  if(character&&profile&&Array.isArray(profile.profiles)){
