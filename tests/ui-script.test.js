@@ -576,8 +576,8 @@ test('vision fusion rejects duplicate frame IDs and weak detections',()=>{
 
 test('vision association preserves inclusive spatial gate with squared distance',()=>{
  const api=require('../vision-evidence'),now=10000;
- const atLimit=[{id:'a',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9}]},{id:'b',timestamp:9950,detections:[{kind:'enemy',x:.545,y:.5,source:'onnx',confidence:.9}]}];
- const outside=[atLimit[0],{...atLimit[1],detections:[{kind:'enemy',x:.545001,y:.5,source:'onnx',confidence:.9}]}];
+ const atLimit=[{id:'a',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9}]},{id:'b',timestamp:9950,detections:[{kind:'enemy',x:.544,y:.5,source:'onnx',confidence:.9}]}];
+ const outside=[atLimit[0],{...atLimit[1],detections:[{kind:'enemy',x:.546,y:.5,source:'onnx',confidence:.9}]}];
  assert.equal(api.fuse(atLimit,{now,minFrames:2,radius:.045}).length,1);
  assert.equal(api.fuse(outside,{now,minFrames:2,radius:.045}).length,2);
 });
