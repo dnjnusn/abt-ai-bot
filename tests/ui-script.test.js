@@ -277,10 +277,12 @@ test('experiment failure display includes the denominator and labels cause share
 
 test('decision engine validates and indexes marks in one pass',()=>{
  const source=fs.readFileSync('decision-engine.js','utf8');
- assert.match(source,/const marks=\[\],byKind=new Map\(\)/);
+ assert.match(source,/const byKind=new Map\(\)/);
  assert.match(source,/\(Array\.isArray\(input\)\?input:\[\]\)\.forEach\(m=>\{/);
  assert.match(source,/targets=\[\],hostiles=\[\],tnts=\[\]/);assert.match(source,/distanceCache=new WeakMap\(\)/);assert.match(source,/distanceCache\.get\(m\)/);
  assert.doesNotMatch(source,/const marks=\(Array\.isArray\(input\)\?input:\[\]\)\.filter/);
+ assert.doesNotMatch(source,/marks\.push\(m\)/);
+ assert.match(source,/for\(const \[kind,items\] of byKind\)/);
  assert.doesNotMatch(source,/\['enemy','shooter','structure','wood','glass'\]\.flatMap\(of\)/);
 });
 test('prelabel preview resolves source files through a name index',()=>{
