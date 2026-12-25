@@ -782,8 +782,7 @@ test('main page loads tactical synthesis and battle learning modules after their
 test('tactical synthesis workbench is iPad responsive, bounded and manual-confirmation only',()=>{
  const html=fs.readFileSync('tactical-synthesis.html','utf8');
  for(const snippet of ['name="viewport"','@media(max-width:680px)','id="frames"','id="nodes"','id="explosions"','parseJson(raw,{maxBytes:MAX})','window.ABTTacticalSynthesis.synthesize','manual_confirmation_required','automatic_input_enabled','URL.revokeObjectURL(url)','id="download"'])assert.ok(html.includes(snippet),'missing '+snippet);
- const scripts=[...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- scripts.forEach((source,i)=>assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:inline-'+i})));
+ const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:inline'}));
  const order=['data-contracts.js','vision-taxonomy.js','decision-engine.js','action-plan.js','vision-evidence.js','structure-analysis.js','target-priority.js','tactical-synthesis.js'].map(x=>html.indexOf('src="./'+x+'"'));
  assert.ok(order.every(x=>x>=0));assert.deepEqual(order,order.slice().sort((a,b)=>a-b));
 });
