@@ -190,3 +190,30 @@ test('sequence comparison rejects malformed frames instead of silently skipping 
   assert.throws(() => Sequence.compareSequence([frame('ok', '2026-01-01'), { id: 'bad' }]),
     /frames must contain valid frames/);
 });
+
+
+test('sequence matching maximizes matched annotations before choosing nearest pairs', () => {
+  const before = frame('match-before', '2026-05-01', [
+    { kind: 'enemy', x: 0.44, y: 0.5 },
+    { kind: 'enemy', x: 0.50, y: 0.5 }
+  ]);
+  const after = frame('match-after', '2026-05-02', [
+    { kind: 'enemy', x: 0.47, y: 0.5 },
+    { kind: 'enemy', x: 0.40, y: 0.5 }
+  ]);
+  const result = Sequence.compare(before, after, { matchRadius: 0.06 });
+  assert.equal(result.matched, 2);
+  assert.equal(result.added, 0);
+  assert.equal(result.removed, 0);
+});
+
+test('sequence matching accounts for display aspect ratio and validates it', () => {
+  const before = frame('wide-before', '2026-06-01', [
+    { kind: 'enemy', x: 0.2, y: 0.5 }
+  ]);
+  const after = frame('wide-after', '2026-06-02', [
+    { kind: 'enemy', x: 0.25, y: 0.5 }
+  ]);
+  assert.equal(Sequence.compare(before, after, { matchRadius: 0.06, aspectRatio: 2 }).matched, 0);
+  assert.throws(() => Sequence.compare(before, after, { aspectRatio: 0 }), /invalid frame comparison/);
+});
