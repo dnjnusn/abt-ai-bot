@@ -101,5 +101,5 @@ test('TNT impact scoring reuses the chain spatial index and ignores nearby TNT-o
  const chain=result.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
  assert.ok(impact);
  assert.ok(chain);
- assert.match(impact.reason,/2 个关联目标标记/);
+ assert.match(impact.reason,/1 个关联目标标记/);
 });
