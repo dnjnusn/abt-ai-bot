@@ -101,3 +101,11 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - `autopilot-decision-adapter.js` now reuses the existing `gameplay-advanced.rankLoadouts()` scorer alongside existing character and weapon rankings. It returns a bounded top-8 combined loadout advisory and evidence status; it does not auto-select or read the live game roster.
 - Added `tests/autopilot-loadout-integration.test.js` for target-fit/evidence ranking and missing-catalog behavior.
 - This closes a software integration gap for task 08, not live-game roster recognition or battle-tested loadout optimization.
+
+
+## OCR 胜负信号闭环与 iPadOS 输入边界（2026-12-25）
+
+- 新增 `autopilot-ocr-state-adapter.js`：仅接受高置信度精确终局词，矛盾信号、普通 HUD 和低置信度文本均保持 unknown。
+- `autopilot-orchestrator.detectOutcome({ocr})` 将 OCR 信号送入现有胜负检测器；新增 `tests/autopilot-ocr-state-adapter.test.js` 覆盖正向、低置信度、非精确文本、矛盾信号和集成路径。
+- Apple ScreenCaptureKit 文档支持用户授权的 iPadOS 画面流；Apple 将 XCUIAutomation 定义为 Xcode UI 测试工具，而不是普通上架 App 对其他 App 动态注入触控的通用 API。当前审计未找到可用于本产品的公开动态跨 App 触控 API。
+- 当前原生 Swift OCR 结果仍只显示在 Capture Host UI，尚未直接传输到 JS orchestrator；该跨运行时数据桥仍未完成。动态触控仍未实现，`automatic_input_enabled=false`。
