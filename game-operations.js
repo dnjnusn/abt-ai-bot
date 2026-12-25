@@ -61,5 +61,32 @@ function getCrateCooldown(lastClaimedAt,now=Date.now()){const claimed=typeof las
 function createProgress(tasks=[],saved={}){const out={};for(const task of tasks){if(!task||typeof task.id!=='string'||!task.id.trim())continue;const value=saved&&saved[task.id];out[task.id]={done:value===true||value?.done===true,updated_at:Number.isFinite(value?.updated_at)?value.updated_at:null}}return out}
 function updateProgress(progress={},taskId,done,now=Date.now()){if(typeof taskId!=='string'||!taskId.trim()||typeof done!=='boolean'||!Number.isFinite(now))throw new TypeError('invalid task progress');return {...progress,[taskId]:{done,updated_at:now}}}
 function summarizeProgress(tasks=[],progress={}){const total=Array.isArray(tasks)?tasks.length:0,completed=Array.isArray(tasks)?tasks.reduce((n,t)=>n+(progress?.[t.id]?.done===true?1:0),0):0;return {total,completed,remaining:total-completed,percent:total?Math.round(completed/total*100):0}}
-const api={buildPlan,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+
+function detectOperationConflicts(items=[],limits={}){
+ if(!Array.isArray(items))throw new TypeError('operations must be an array');
+ const rows=[],seen=new Set();
+ for(const x of items.slice(0,100)){
+  const id=String(x?.id??'').trim().slice(0,80),start=Date.parse(x?.start_at||''),end=Date.parse(x?.end_at||'');
+  if(!id||seen.has(id)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)continue;
+  seen.add(id);const resources=[...new Set((Array.isArray(x.resource_ids)?x.resource_ids:[]).map(v=>String(v??'').trim()).filter(Boolean))].slice(0,30);
+  const costs={};for(const [key,value] of Object.entries(x.resource_costs||{}).slice(0,30)){const n=Number(value);if(key&&Number.isFinite(n)&&n>0)costs[key]=n}
+  rows.push({id,title:String(x.title||id).slice(0,100),start,end,resources,costs});
+ }
+ const conflicts=[],add=(type,ids,resource,details)=>conflicts.push({type,operation_ids:[...new Set(ids)].sort(),resource:resource||null,...details});
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j],start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);if(start>=end)continue;
+  const shared=a.resources.filter(r=>b.resources.includes(r));
+  for(const resource of shared)add('resource_overlap',[a.id,b.id],resource,{overlap_start:new Date(start).toISOString(),overlap_end:new Date(end).toISOString(),message:'同一角色或资源被安排在重叠时间段。'});
+ }
+ const keys=new Set(rows.flatMap(x=>Object.keys(x.costs)));
+ for(const key of keys){
+  const limit=Number(limits?.[key]);if(!Number.isFinite(limit)||limit<0)continue;
+  const points=rows.filter(x=>x.costs[key]>0).flatMap(x=>[{time:x.start,delta:x.costs[key],id:x.id,order:1},{time:x.end,delta:-x.costs[key],id:x.id,order:0}]).sort((a,b)=>a.time-b.time||a.order-b.order);
+  let used=0,active=new Set();
+  for(const p of points){used+=p.delta;if(p.delta>0)active.add(p.id);else active.delete(p.id);if(used>limit+1e-9)add('resource_budget',[...active],key,{used:+used.toFixed(4),limit,at:new Date(p.time).toISOString(),message:'重叠计划的资源需求超过输入预算。'})}
+ }
+ conflicts.sort((a,b)=>a.type.localeCompare(b.type)||String(a.resource).localeCompare(String(b.resource))||a.operation_ids.join('|').localeCompare(b.operation_ids.join('|')));
+ return {checked_operations:rows.length,conflict_count:conflicts.length,conflicts,valid:conflicts.length===0};
+}
+const api={buildPlan,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
