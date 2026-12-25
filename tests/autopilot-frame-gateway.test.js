@@ -45,3 +45,11 @@ test('frame gateway refuses reset while inference is still running',async()=>{
  const pending=g.submit(frame(1000));assert.equal(g.reset().reason,'inference_in_progress');
  release();assert.equal((await pending).accepted,true);assert.equal(g.reset().ok,true);
 });
+
+test('frame gateway rejects unsupported pixel formats and oversized frames before inference',async()=>{
+ let calls=0;const g=Gateway.create({now:()=>1000,maxPixels:4096,detect:async()=>{calls++;return []}});
+ const base=frame(1000);
+ assert.equal((await g.submit({...base,pixelFormat:'yuv420'})).reason,'unsupported_pixel_format');
+ assert.equal((await g.submit({...base,width:65,height:65,rowBytes:260,data:new Uint8Array(4)})).reason,'frame_too_large');
+ assert.equal(calls,0);assert.equal(g.snapshot().processed,0);
+});
