@@ -772,3 +772,10 @@ test('backup center enforces its documented 10MB JSON file limit through shared 
 test('tactical, combat, strategy, packaging and ONNX imports use bounded shared validation',()=>{for(const name of ['tactical-analysis.html','combat-knowledge.html','strategy-lab.html','prepare.html','prelabel.html'])assert.ok(fs.readFileSync(name,'utf8').includes('data-contracts.js'),name);assert.ok(fs.readFileSync('tactical-analysis.html','utf8').includes("parse('marks','array')"));assert.ok(fs.readFileSync('strategy-lab.html','utf8').includes('parseObject'));assert.ok(fs.readFileSync('prepare.html','utf8').includes('20*1024*1024'));assert.ok(fs.readFileSync('prelabel.html','utf8').includes('readJsonFile'))});
 
 test('Vision Lab user JSON file imports share a bounded file reader',()=>{const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('readJsonFile=async f'));assert.ok(html.includes('validateFile(f,{maxBytes:10*1024*1024,extensions:[\'json\']})'));for(const source of ['JSON.parse(await f.text())','JSON.parse(await file.text())'])assert.ok(!html.includes(source),source)});
+
+test('main page loads tactical synthesis and battle learning modules after their dependencies',()=>{
+ const html=fs.readFileSync('index.html','utf8'),ordered=['vision-evidence.js','structure-analysis.js','target-priority.js','tactical-synthesis.js','game-operations.js','game-battle-log.js','strategy-planner.js','battle-learning-loop.js'];
+ const positions=ordered.map(name=>html.indexOf('src="./'+name+'"'));
+ assert.ok(positions.every(x=>x>=0),'all integration modules must be loaded');
+ assert.deepEqual(positions,[...positions].slice().sort((a,b)=>a-b),'integration scripts must preserve dependency order');
+});
