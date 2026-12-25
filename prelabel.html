@@ -32,11 +32,10 @@ function evaluate(gt,confidenceThreshold=0){
   imageClasses.forEach(kind=>counts.set(kind,{tp:0,fp:0,fn:0,iou:0,mis:0}));
   const seen=new Set;
   for(const p of sorted){
-   let best=-1,score=0;const [x0,y0,x1,y1]=range(p),candidates=[];seen.clear();
-   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(const i of grid[y*20+x])if(!seen.has(i)){seen.add(i);candidates.push(i)}
-   for(const i of candidates){if(used.has(i)||truth.boxes[i].kind!==p.kind)continue;const g=truth.boxes[i];if(g.x>=p.x+p.w||g.x+g.w<=p.x||g.y>=p.y+p.h||g.y+g.h<=p.y)continue;const v=iou(g,p);if(v>score){score=v;best=i}}
+   let best=-1,score=0,wrong=-1,wrongIou=0;const [x0,y0,x1,y1]=range(p);seen.clear();
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(const i of grid[y*20+x])if(!seen.has(i)){seen.add(i);if(used.has(i))continue;const g=truth.boxes[i];if(g.x>=p.x+p.w||g.x+g.w<=p.x||g.y>=p.y+p.h||g.y+g.h<=p.y)continue;const v=iou(g,p);if(v>wrongIou){wrongIou=v;wrong=i}if(g.kind===p.kind&&v>score){score=v;best=i}}
    if(best>=0&&score>=.5){used.add(best);const row=counts.get(p.kind);row.tp++;row.iou+=score}
-   else{let wrong=-1,wrongIou=0;for(const i of candidates){if(used.has(i))continue;const g=truth.boxes[i];if(g.x>=p.x+p.w||g.x+g.w<=p.x||g.y>=p.y+p.h||g.y+g.h<=p.y)continue;const v=iou(g,p);if(v>wrongIou){wrongIou=v;wrong=i}}const row=counts.get(p.kind);row.fp++;if(wrong>=0&&wrongIou>=.5){row.mis++;const key=truth.boxes[wrong].kind+' → '+p.kind;confusion[key]=(confusion[key]||0)+1}}
+   else{const row=counts.get(p.kind);row.fp++;if(wrong>=0&&wrongIou>=.5){row.mis++;const key=truth.boxes[wrong].kind+' → '+p.kind;confusion[key]=(confusion[key]||0)+1}}
   }
   truth.boxes.forEach((g,i)=>{if(!used.has(i))counts.get(g.kind).fn++});
   for(const [kind,count] of counts){let row=rowByKind.get(kind);if(!row){row={kind,tp:0,fp:0,fn:0,iou:0,mis:0};rowByKind.set(kind,row);rows.push(row)}row.tp+=count.tp;row.fp+=count.fp;row.fn+=count.fn;row.iou+=count.iou;row.mis+=count.mis}
