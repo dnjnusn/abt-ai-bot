@@ -8,13 +8,18 @@ import CoreVideo
 /// This type captures frames only; it does not inject touches into other apps.
 @available(iOS 27.0, *)
 final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
-    typealias FrameHandler = (CVPixelBuffer, CMTime) -> Void
+    typealias FrameHandler = (ABTPixelFrame) -> Void
+    typealias ErrorHandler = (Error) -> Void
     private let queue = DispatchQueue(label: "abt.capture.frames", qos: .userInitiated)
     private let onFrame: FrameHandler
+    private let onFrameError: ErrorHandler
     private var stream: SCStream?
     private(set) var isRunning = false
 
-    init(onFrame: @escaping FrameHandler) { self.onFrame = onFrame }
+    init(onFrame: @escaping FrameHandler, onFrameError: @escaping ErrorHandler = { _ in }) {
+        self.onFrame = onFrame
+        self.onFrameError = onFrameError
+    }
 
     func start(filter: SCContentFilter, width: Int = 1280, height: Int = 720) async throws {
         guard stream == nil else { return }
@@ -42,7 +47,14 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
         guard outputType == .screen,
               CMSampleBufferIsValid(sampleBuffer),
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        onFrame(pixelBuffer, CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
+        do {
+            let frame = try ABTPixelBufferAdapter.copyBGRA(
+                pixelBuffer, presentationTime: CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
+            )
+            onFrame(frame)
+        } catch {
+            onFrameError(error)
+        }
     }
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
