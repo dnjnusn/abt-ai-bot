@@ -18,3 +18,12 @@ test('critical workflow keeps pre-existing local record on backup conflict',()=>
  const bundle=backup.createBundle(remote),preview=backup.inspectBundle(bundle,local);assert.equal(preview.conflicts,1);backup.restoreBundle(bundle,local);
  assert.deepEqual(JSON.parse(local.getItem('abt-battle-journal-v1')),[{id:'same',result:'local'},{id:'new',result:'win'}]);
 });
+
+test('end-to-end synthesis fuses multi-frame vision, structure, blast and target priority with manual gate',()=>{
+ const api=require('../tactical-synthesis'),now=100000,detections=[{kind:'enemy',x:.7,y:.4,source:'onnx',confidence:.95},{kind:'tnt',x:.5,y:.5,source:'onnx',confidence:.93}],frames=[{id:'f1',timestamp:now-100,detections},{id:'f2',timestamp:now,detections}],nodes=[{id:'beam',kind:'wood',x:.5,y:.5,load:.8,resistance:.2,support_links:['pillar']},{id:'pillar',kind:'stone',x:.5,y:.7,load:.5,resistance:.9}],r=api.synthesize({frames,structureNodes:nodes,explosions:[{id:'blast',x:.5,y:.5,radius:.3}],now});
+ assert.equal(r.control.automatic_input,false);assert.equal(r.vision.summary.frames_seen,2);assert.ok(r.vision.evidence.length>=2);assert.equal(r.structure.edge_count,1);assert.ok(r.blast.items.some(x=>x.id==='beam'));assert.ok(r.priorities.items.some(x=>x.id.startsWith('vision:tnt:')));assert.ok(r.priorities.items.some(x=>x.id==='structure:beam'));
+});
+test('tactical synthesis rejects excessive frames, detections, annotations and malformed input',()=>{
+ const api=require('../tactical-synthesis');assert.throws(()=>api.synthesize(null),/object/);assert.throws(()=>api.synthesize({frames:Array(31).fill({detections:[]})}),/frames/);assert.throws(()=>api.synthesize({frames:[{detections:Array(501).fill({})}]}),/frames/);assert.throws(()=>api.synthesize({structureNodes:Array(301).fill({})}),/structure/);assert.throws(()=>api.synthesize({explosions:Array(101).fill({})}),/explosions/);
+});
+test('empty synthesis remains safe and clearly requests review',()=>{const r=require('../tactical-synthesis').synthesize({frames:[],now:100000});assert.equal(r.vision.summary.frames_seen,0);assert.ok(r.warnings.some(x=>x.includes('没有有效')));assert.equal(r.control.manual_confirmation_required,true)});
