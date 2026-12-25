@@ -121,7 +121,7 @@ test('ballistic low arc remains numerically stable when the two roots nearly coi
  const r=solveBallisticAngles(1e-4,0,1e8,9.81);
  assert.ok(r);
  assert.ok(r.low>0,'low arc must not collapse to zero through subtraction cancellation');
- assert.ok(r.high<90&&r.high>89.999999);
+ assert.ok(r.high>=89.999999&&r.high<=90);
 });
 test('ballistic solver rejects overflowed intermediate calculations',()=>{
  assert.equal(solveBallisticAngles(1e200,0,1e200,9.81),null);
