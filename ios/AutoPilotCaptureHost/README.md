@@ -33,3 +33,23 @@ Official references:
 ## Frame payload adapter
 
 `ABTPixelBufferAdapter.copyBGRA` copies a ScreenCaptureKit `CVPixelBuffer` into owned `Data` while the pixel buffer is read-locked. It emits `bgra8`, row stride, dimensions, UUID, and presentation timestamp in milliseconds, matching the JavaScript frame-gateway input contract. Padded row strides are preserved. Unsupported pixel formats, invalid timestamps, oversized frames, and buffer access errors are rejected. The host forwards conversion errors to its error callback. This Swift source is still uncompiled/unverified on hardware.
+
+## iPadOS app shell and consent picker
+
+The directory now includes an XcodeGen project specification (`ios/project.yml`), a minimal SwiftUI app entry point (`ABTAutoPilotApp.swift`), and `ABTScreenCapturePicker.swift`. The app presents Apple's shared `SCContentSharingPicker`; it registers as an observer before presentation and only starts `SCStream` after receiving the user's selected `SCContentFilter`. Cancel and explicit stop both stop the stream. No capture begins automatically.
+
+The app Info.plist declares `NSScreenCaptureUsageDescription` and the documented `screen-capture` background mode so a full-display stream can continue when the capture host is no longer frontmost. The user must still grant sharing in Apple's system UI, and the app must keep a clear capture status visible. Background continuation and actual target-game visibility require physical iPad validation.
+
+Generate the project on a Mac with XcodeGen:
+
+```sh
+cd ios
+xcodegen generate --spec project.yml
+ xcodebuild build-for-testing \
+  -project ABTAutoPilotCaptureHost.xcodeproj \
+  -scheme ABTAutoPilotCaptureHost \
+  -destination "generic/platform=iOS Simulator" \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+A GitHub Actions workflow runs this build gate on macOS for iOS-source changes. The XCTest target covers BGRA buffer copying, timestamp rejection and pixel-format rejection. A successful simulator build is not evidence that an actual iPad can capture the game; the hardware checklist above remains mandatory. No dynamic touch executor is included and `automatic_input_enabled` remains false.
