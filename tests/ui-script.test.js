@@ -527,17 +527,27 @@ test('controller session requires fresh frames and explicit per-action confirmat
  const plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:'2026-12-25T00:00:00.000Z',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击目标',priority:1,target:{x:.5,y:.5},requires_confirmation:true,execute:false}]});
  const now=Date.parse('2026-12-25T00:00:05.000Z'),s=api.create(plan,{left:0,top:0,width:200,height:100},now);
  assert.throws(()=>api.propose(s,now-2000,now),/stale/);
- const p=api.propose(s,now,now);assert.equal(p.point.x,100);assert.equal(p.execute,false);
- assert.throws(()=>api.confirm(s,1,false),/confirmation/);
- assert.equal(api.confirm(s,1,true).execute,false);
+ const p=api.propose(s,now,now,1500,'frame-a');assert.equal(p.point.x,100);assert.equal(p.execute,false);
+ assert.throws(()=>api.confirm(s,1,false,'frame-a',now),/confirmation/);
+ assert.equal(api.confirm(s,1,true,'frame-a',now).execute,false);
  assert.equal(api.report(s,1,'succeeded').status,'completed');
 });
 test('controller session pauses after uncertain outcomes and supports safe abort',()=>{
  const api=require('../controller-session');
  const plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:'2026-12-25T00:00:00.000Z',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击目标',priority:1,target:{x:.5,y:.5},requires_confirmation:true,execute:false},{sequence:2,type:'tap_target',label:'第二目标',priority:2,target:{x:.7,y:.5},requires_confirmation:true,execute:false}]});
  const now=Date.parse('2026-12-25T00:00:05.000Z'),s=api.create(plan,{left:0,top:0,width:200,height:100},now);
- api.propose(s,now,now);api.confirm(s,1,true);assert.equal(api.report(s,1,'failed').status,'paused');
+ api.propose(s,now,now,1500,'frame-a');api.confirm(s,1,true,'frame-a',now);assert.equal(api.report(s,1,'failed').status,'paused');
  assert.throws(()=>api.propose(s,now,now),/ready/);
- api.resume(s);assert.equal(api.propose(s,now,now).sequence,2);
+ api.resume(s);assert.equal(api.propose(s,now,now,1500,'frame-b').sequence,2);
  assert.equal(api.abort(s).status,'aborted');assert.equal(s.pending,null);
+});
+
+test('controller session invalidates confirmation when the game frame changes',()=>{
+ const api=require('../controller-session');
+ const plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:'2026-12-25T00:00:00.000Z',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击目标',priority:1,target:{x:.5,y:.5},requires_confirmation:true,execute:false}]});
+ const now=Date.parse('2026-12-25T00:00:05.000Z'),s=api.create(plan,{left:0,top:0,width:200,height:100},now);
+ api.propose(s,now,now,1500,'scene-1');
+ assert.throws(()=>api.confirm(s,1,true,'scene-2',now),/frame changed/);
+ assert.equal(api.status(s).status,'paused');
+ assert.equal(api.status(s).pending_sequence,null);
 });

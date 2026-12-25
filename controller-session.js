@@ -5,17 +5,18 @@ function create(plan,viewport,now=Date.now(),maxAgeMs=15000){
  const steps=engine.compile(plan,viewport,now,maxAgeMs);
  return {status:'ready',steps,at:0,pending:null,history:[]};
 }
-function propose(session,frameAt,now=Date.now(),maxFrameAgeMs=1500){
+function propose(session,frameAt,now=Date.now(),maxFrameAgeMs=1500,frameId){
  if(!session||session.status!=='ready'||session.pending)fail('session is not ready');
- if(!Number.isFinite(frameAt)||!Number.isFinite(now)||!Number.isFinite(maxFrameAgeMs)||maxFrameAgeMs<=0||frameAt>now+100||now-frameAt>maxFrameAgeMs)fail('stale or invalid frame');
+ if(!Number.isFinite(frameAt)||!Number.isFinite(now)||!Number.isFinite(maxFrameAgeMs)||maxFrameAgeMs<=0||frameAt>now+100||now-frameAt>maxFrameAgeMs||typeof frameId!=='string'||!frameId.trim())fail('stale or invalid frame');
  if(session.at>=session.steps.length){session.status='completed';return null}
  const step=session.steps[session.at];
- session.pending={...step,frame_at:frameAt,status:'awaiting_confirmation'};
+ session.pending={...step,frame_at:frameAt,frame_id:frameId,status:'awaiting_confirmation'};
  return {...session.pending,execute:false,requires_confirmation:true};
 }
-function confirm(session,sequence,confirmed){
+function confirm(session,sequence,confirmed,currentFrameId,now=Date.now(),maxFrameAgeMs=1500){
  if(!session?.pending||session.status!=='ready'||session.pending.sequence!==sequence)fail('no matching pending action');
  if(confirmed!==true)fail('explicit confirmation required');
+ if(typeof currentFrameId!=='string'||currentFrameId!==session.pending.frame_id||!Number.isFinite(now)||now-session.pending.frame_at>maxFrameAgeMs||now<session.pending.frame_at-100){session.pending=null;session.status='paused';fail('frame changed or expired; session paused')} 
  session.pending.status='confirmed';
  return {...session.pending,execute:false,requires_confirmation:true};
 }
