@@ -135,3 +135,5 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - 新增测试覆盖：119/120 命中、漏检、重复误检、数据切分、非法边界框、模型摘要和 AP/IoU 确定性。
 - 评估器不包含 ABT 训练模型或标注截图。必须由用户提供本地模型输出和有许可、代表真实游戏场景的标注数据，才会产生有意义的实际指标。
 - 即使评估达标，也只允许标记为候选 advisory 模型；`executionEligible=false`，不会开启设备自动输入。
+
+- 评估器现在还强制要求每张图像提供 SHA-256，并将图像摘要与标注、split 一起纳入数据集指纹，避免只哈希标注文本却忽略源图像变更。
