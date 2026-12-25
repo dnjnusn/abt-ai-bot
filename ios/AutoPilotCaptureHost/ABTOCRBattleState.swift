@@ -22,7 +22,7 @@ struct ABTOCRBattleState: Codable, Equatable {
         let minConfidence = threshold.isFinite ? max(0.5, min(1.0, threshold)) : 0.92
         guard !frameID.isEmpty, timestampMs.isFinite, timestampMs > 0 else {
             return Self(schema: "abt-ocr-battle-state-v1", frameID: frameID,
-                        timestampMs: timestampMs, status: "unknown",
+                        timestampMs: 0, status: "unknown",
                         confirmed: false, evidence: [], conflict: false)
         }
         let accepted = rows.compactMap { row -> Evidence? in
