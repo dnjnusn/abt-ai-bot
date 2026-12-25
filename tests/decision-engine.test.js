@@ -308,3 +308,5 @@ test('calibration quality gate blocks outliers, noisy samples, and insufficient 
 test('TNT chain ignition considers connectivity as well as direct target value',()=>{const marks=[{kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'wood',x:.57,y:.5}];const before=JSON.stringify(marks),r=rank(marks),candidate=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(candidate);assert.deepEqual(candidate.target,{x:.4,y:.5});assert.match(candidate.reason,/相邻 TNT 连通奖励/);assert.match(candidate.reason,/潜在覆盖 0 个敌方目标、1 个结构目标/);assert.equal(JSON.stringify(marks),before);});
 
 test('tactical ranking rejects oversized mark and empirical policy batches before scoring',()=>{assert.throws(()=>rank(Array(5001).fill({kind:'enemy',x:.5,y:.5})),/safety limits/);assert.throws(()=>rank([],{policies:Array(2001).fill({})}),/safety limits/);assert.deepEqual(rank({}),[])});
+
+test('tactical ranking retains the ten-thousand-mark workload and rejects excessive batches',()=>{assert.doesNotThrow(()=>rank(Array(10001).fill({kind:'enemy',x:.5,y:.5})));assert.throws(()=>rank(Array(12001).fill({kind:'enemy',x:.5,y:.5})),/safety limits/)});
