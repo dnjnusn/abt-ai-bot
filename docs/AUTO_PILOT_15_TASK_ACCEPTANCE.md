@@ -126,3 +126,12 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - The detector adapter reports `evaluationQualified` and structured rejection reasons when a report is supplied. It deliberately keeps `modelValidated:false` and `executionEligible:false`: a JSON report is not independent proof of model quality or real-game accuracy.
 - Added `tests/autopilot-model-validation.test.js` for qualified reports, data leakage/duplicate IDs, weak metrics/missing provenance, and detector-adapter integration.
 - This closes a software acceptance gap for model evaluation; it does not supply a trained Angry Birds Transformers model, real gameplay dataset, or measured precision/recall. Real model qualification requires running the evaluator against a separately labelled, licensed, representative dataset.
+
+
+## P1 本地标注数据集评估器（2026-12-25）
+
+- 新增 `autopilot-dataset-evaluator.js`：直接从本地标注图像记录和模型预测计算 IoU=0.5 的类别 AP、mAP50、Precision、Recall；不接受调用方直接填写指标作为评估结果。
+- 评估仅使用 test split 计算指标；生成训练/验证/测试 ID 列表、模型 SHA-256、数据集指纹和评估运行标识，再交给现有质量门禁。
+- 新增测试覆盖：119/120 命中、漏检、重复误检、数据切分、非法边界框、模型摘要和 AP/IoU 确定性。
+- 评估器不包含 ABT 训练模型或标注截图。必须由用户提供本地模型输出和有许可、代表真实游戏场景的标注数据，才会产生有意义的实际指标。
+- 即使评估达标，也只允许标记为候选 advisory 模型；`executionEligible=false`，不会开启设备自动输入。
