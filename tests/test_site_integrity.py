@@ -172,7 +172,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
             self.assertIn("min-height:44px", source)
         strategy = (ROOT / "strategy-lab.html").read_text(encoding="utf-8")
         self.assertNotRegex(strategy, r"""<label(?![^>]*\bfor=)[^>]*>""")
-        self.assertRegex(strategy, r"""role="status" aria-live="polite"""")
+        self.assertIn('role="status" aria-live="polite"', strategy)
         index = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn('aria-label="快速开始"', index)
 
