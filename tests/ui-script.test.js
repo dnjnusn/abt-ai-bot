@@ -446,3 +446,15 @@ test('dataset import deduplicates boxes through a spatial hash, not a full-array
  assert.match(html,/Math\.abs\(prior\.x-b\.x\)<cell&&Math\.abs\(prior\.y-b\.y\)<cell/);
  assert.doesNotMatch(html,/target\.boxes\.some\(x=>x\.kind===b\.kind/);
 });
+
+test('adding or importing a mark invalidates the previous ballistic overlay',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/aimPath=null;marks\.push\(\{kind:\$\('kind'\)/);
+ assert.match(html,/aimPath=null;marks=data\.marks\.filter/);
+});
+test('dataset spatial index is initialized once before iterating imported boxes',()=>{
+ const html=fs.readFileSync('dataset.html','utf8');
+ const init=html.indexOf('const cell=.002,index=new Map()'),loop=html.indexOf('for(const b of im.boxes)',init);
+ assert.ok(init>=0&&loop>init);
+ assert.equal(html.indexOf('const cell=.002,index=new Map()',loop),-1);
+});

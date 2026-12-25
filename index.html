@@ -144,7 +144,7 @@ function renderCandidateList(){
   const kind=b.kind||$('kind').value,label=({enemy:'敌人',player:'玩家',tnt:'TNT',wood:'木结构',stone:'石结构',glass:'玻璃',structure:'支撑结构',danger:'危险',shooter:'敌方射手',projectile:'来袭弹体',resource:'资源',other:'其他'})[kind]||kind;
   const info=document.createElement('span');info.textContent='候选 '+(i+1)+' · '+label+' · '+Math.round(b.x*100)+'%/'+Math.round(b.y*100)+'%'+(Number.isFinite(b.score)?' · 置信度 '+Math.round(b.score*100)+'%':Number.isFinite(b.pixels)?' · '+b.pixels+' 像素':'');
   const btn=document.createElement('button');btn.type='button';btn.textContent='确认此目标';btn.style.cssText='font-size:12px;padding:7px 9px;white-space:nowrap';
-  btn.addEventListener('click',()=>{marks.push({kind,x:Number((b.x+b.w/2).toFixed(5)),y:Number((b.y+b.h/2).toFixed(5)),note:b.source==='onnx'?'ONNX预测，用户人工确认'+(Number.isFinite(b.score)?' confidence='+b.score.toFixed(3):''):'候选框人工确认'});candidates.splice(i,1);$('status').textContent='已人工确认候选 '+(i+1)+'：'+label+'。';render()});
+  btn.addEventListener('click',()=>{aimPath=null;marks.push({kind,x:Number((b.x+b.w/2).toFixed(5)),y:Number((b.y+b.h/2).toFixed(5)),note:b.source==='onnx'?'ONNX预测，用户人工确认'+(Number.isFinite(b.score)?' confidence='+b.score.toFixed(3):''):'候选框人工确认'});candidates.splice(i,1);$('status').textContent='已人工确认候选 '+(i+1)+'：'+label+'。';render()});
   row.append(info,btn);host.appendChild(row);
  });
 }
@@ -257,7 +257,7 @@ $('prelabelImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;tr
  const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
  const hit=candidates.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
  const point=hit?{x:hit.x+hit.w/2,y:hit.y+hit.h/2}:{x,y};
- marks.push({kind:$('kind').value,x:Number(point.x.toFixed(5)),y:Number(point.y.toFixed(5)),note:$('note').value.trim()||(hit?'由候选框人工确认':'手动标记')});
+ aimPath=null;marks.push({kind:$('kind').value,x:Number(point.x.toFixed(5)),y:Number(point.y.toFixed(5)),note:$('note').value.trim()||(hit?'由候选框人工确认':'手动标记')});
  if(hit)candidates=candidates.filter(b=>b!==hit);
  $('note').value='';$('status').textContent='已添加第 '+marks.length+' 个标记。';render();
 });
@@ -321,7 +321,7 @@ $('import').addEventListener('change',async e=>{
   const data=JSON.parse(await f.text());
   if(!data.image||!Array.isArray(data.marks))throw new Error('格式不正确');
   if(image&&(data.image.width!==image.naturalWidth||data.image.height!==image.naturalHeight))throw new Error('截图尺寸不匹配，请导入对应截图的标注文件');
-  marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other','obstacle','ui'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
+  aimPath=null;marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other','obstacle','ui'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
   render();$('status').textContent='已导入 '+marks.length+' 个有效标记。';
  }catch(err){$('status').textContent='导入失败：'+err.message}
  e.target.value='';
