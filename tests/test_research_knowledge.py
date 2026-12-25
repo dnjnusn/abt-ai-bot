@@ -1,7 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.build_research_knowledge import add_record, deduplicate_records, topics_for
+from scripts.build_research_knowledge import add_record, build, deduplicate_records, source_fingerprint, topics_for
 
 class ResearchKnowledgeTests(unittest.TestCase):
     def test_classifies_tnt_and_structure(self):
@@ -55,6 +56,34 @@ class ResearchKnowledgeTests(unittest.TestCase):
         self.assertEqual(len(merged), 1)
         self.assertIn("weapons", merged[0]["topics"])
         self.assertEqual(merged[0]["also_from"], ["video"])
+
+
+    def test_unchanged_sources_keep_timestamp_and_skip_rewrites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            docs = root / "docs"
+            docs.mkdir()
+            refs = root / "dataset" / "visual-sources.json"
+            refs.parent.mkdir()
+            article = {"status":"collected","title":"TNT guide","url":"https://example.org/tnt","text":"TNT explosion"}
+            (docs / "official-learning-library.json").write_text(json.dumps({"generated_at":"first","articles":[article]}), encoding="utf-8")
+            (docs / "learning-library.json").write_text(json.dumps({"generated_at":"first","videos":[]}), encoding="utf-8")
+            refs.write_text(json.dumps({"research_references":[]}), encoding="utf-8")
+            first = build(docs, refs)
+            output = docs / "research-knowledge.json"
+            before = output.stat().st_mtime_ns
+            (docs / "official-learning-library.json").write_text(json.dumps({"generated_at":"second","articles":[article]}), encoding="utf-8")
+            second = build(docs, refs)
+            self.assertEqual(first["source_fingerprint"], second["source_fingerprint"])
+            self.assertEqual(first["generated_at"], second["generated_at"])
+            self.assertEqual(output.stat().st_mtime_ns, before)
+
+    def test_knowledge_fingerprint_ignores_collection_timestamps(self):
+        a = {"generated_at":"a","articles":[{"title":"Guide"}]}
+        b = {"generated_at":"b","articles":[{"title":"Guide"}]}
+        c = {"generated_at":"b","articles":[{"title":"Updated guide"}]}
+        self.assertEqual(source_fingerprint(a, {}, {}), source_fingerprint(b, {}, {}))
+        self.assertNotEqual(source_fingerprint(a, {}, {}), source_fingerprint(c, {}, {}))
 
 if __name__ == "__main__":
     unittest.main()
