@@ -57,12 +57,16 @@ jobs:
           git commit -m "Update ABT learning library"
           for attempt in 1 2 3; do
             git fetch origin main
-            git reset --soft origin/main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Learning-library rebase conflict; refusing to overwrite main."
+              exit 1
+            fi
             if git push origin HEAD:main; then
               echo "Learning library saved."
               exit 0
             fi
-            echo "Push attempt $attempt failed; syncing and retrying."
+            echo "Push attempt $attempt failed; fetching the latest main and retrying."
             sleep $((attempt * 2))
           done
           echo "Could not push learning library after 3 attempts."
