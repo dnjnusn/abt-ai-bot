@@ -269,5 +269,10 @@ class StaticSiteIntegrityTests(unittest.TestCase):
             self.assertTrue(target.exists(), asset)
         self.assertNotIn("localStorage.clear(", sw)
         self.assertNotIn("indexedDB.deleteDatabase(", sw)
+
+    def test_unverified_performance_claims_remain_partial(self):
+        tasks = (ROOT / "docs/ABT_50_MAJOR_TASKS.md").read_text(encoding="utf-8")
+        self.assertIn("48. [ ] **性能优化（部分实现）**", tasks)
+        self.assertIn("尚无足够前后版本对照证明实际提速", tasks)
 if __name__ == "__main__":
     unittest.main()
