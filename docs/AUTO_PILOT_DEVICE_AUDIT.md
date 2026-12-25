@@ -91,3 +91,10 @@ The new `autopilot-control-loop.js` composes observation, advisory decision, act
 - **Not accepted yet:** no XcodeGen generation/build result, no Swift test execution, no signing/install, no physical iPad capture, no target-game frame visibility/latency/FPS/power measurements. The native app currently reports a frame heartbeat; it does not yet forward frames into the JavaScript detector/inference pipeline.
 - Dynamic cross-app touch remains unimplemented and `automatic_input_enabled=false`. The native capture scaffold is not a full Auto Pilot app and does not demonstrate autonomous gameplay.
 - See `docs/IOS_CAPTURE_HOST_BUILD_AND_DEVICE_ACCEPTANCE.md` for exact acceptance steps and outstanding checks.
+
+
+## Local Vision OCR increment (2026-12-25)
+
+- Added on-device `VNRecognizeTextRequest` over owned BGRA frames; OCR runs off the capture callback queue, sampled every six frames, with bounded results and confidence threshold.
+- UI displays a small OCR preview. This proves only source-level OCR wiring, not target-game object recognition, game-state detection, or actual OCR accuracy.
+- Added Swift XCTest source and Python static wiring checks. Native compilation and physical iPad performance/accuracy remain unverified.
