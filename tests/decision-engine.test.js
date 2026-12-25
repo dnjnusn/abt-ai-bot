@@ -163,3 +163,19 @@ test('rank deduplicates repeated identical marks before selecting top candidates
  const result=rank(marks);
  assert.equal(result.filter(x=>x.target.x===.7&&x.target.y===.5).length,1);
 });
+
+test('reachable target selector follows tactical priority and skips unreachable targets',()=>{
+ const marks=[{kind:'player',x:.1,y:.5},{kind:'enemy',x:.8,y:.95},{kind:'shooter',x:.5,y:.5},{kind:'tnt',x:.7,y:.5}];
+ const ranked=[{action:'top but unreachable',priority:1,target:{x:.8,y:.95}},{action:'second reachable',priority:2,target:{x:.5,y:.5}},{action:'third reachable',priority:3,target:{x:.7,y:.5}}];
+ const selected=selectReachableTarget(marks,ranked,marks[0],1,1,1);
+ assert.equal(selected.target.kind,'shooter');
+ assert.equal(selected.action,'second reachable');
+ assert.ok(selected.angles.low>0&&selected.angles.high>=selected.angles.low);
+});
+test('reachable target selector rejects back-facing, malformed and missing candidates',()=>{
+ const player={x:.5,y:.5};
+ assert.equal(selectReachableTarget([{kind:'enemy',x:.2,y:.5}],[{target:{x:.2,y:.5}}],player,1,1),null);
+ assert.equal(selectReachableTarget([{kind:'enemy',x:.8,y:.5}],[{target:{x:.8,y:.5}}],player,0,1),null);
+ assert.equal(selectReachableTarget([],[],player,1,1),null);
+ assert.equal(selectReachableTarget([{kind:'enemy',x:.8,y:.5}],[{target:{x:.8,y:.5}}],null,1,1),null);
+});

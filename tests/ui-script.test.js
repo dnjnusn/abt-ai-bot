@@ -458,3 +458,12 @@ test('dataset spatial index is initialized once before iterating imported boxes'
  assert.ok(init>=0&&loop>init);
  assert.equal(html.indexOf('const cell=.002,index=new Map()',loop),-1);
 });
+
+test('Vision Lab delegates ranked reachable target selection to the shared decision engine',()=>{
+ const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
+ assert.match(block,/selectReachableTarget\(marks,ranked,player,speed,gravity/);
+ assert.doesNotMatch(block,/marks\.find\(m=>\['enemy','shooter','tnt'\]/);
+ const engine=fs.readFileSync('decision-engine.js','utf8');
+ assert.match(engine,/function selectReachableTarget/);
+ assert.match(engine,/module\.exports=.*selectReachableTarget/);
+});

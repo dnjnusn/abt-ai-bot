@@ -87,6 +87,21 @@ function rank(input=[],policy,context={}){
  }
  return best;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration};
-if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration};
+
+function selectReachableTarget(marks=[],ranked=[],player,speed,gravity,aspectRatio=1){
+ if(!player||![player.x,player.y,speed,gravity,aspectRatio].every(Number.isFinite)||speed<=0||gravity<=0||aspectRatio<=0||!Array.isArray(marks)||!Array.isArray(ranked))return null;
+ const candidates=new Map();
+ for(const m of marks)if(m&&['enemy','shooter','tnt'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=player.x){
+  const key=m.x+'|'+m.y,group=candidates.get(key);if(group)group.push(m);else candidates.set(key,[m]);
+ }
+ for(const item of ranked){
+  if(!item?.target)continue;
+  const group=candidates.get(item.target.x+'|'+item.target.y);
+  if(!group)continue;
+  for(const target of group){const angles=solveBallisticAngles((target.x-player.x)*aspectRatio,player.y-target.y,speed,gravity);if(angles)return {target,angles,action:item.action,priority:item.priority,reason:item.reason}}
+ }
+ return null;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration,selectReachableTarget};
+if(typeof window!=='undefined')window.ABTDecision={rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration,selectReachableTarget};
 })();

@@ -300,14 +300,7 @@ $('calculateAim').onclick=()=>{
  if(!(speed>0&&gravity>0)){$('aimResult').textContent='请输入大于 0 的实测初速度和重力（单位：画面高度/秒及其平方）。';return}
  const ranked=window.ABTDecision?.rank(marks,policy,{level:$('decisionLevel').value,character,weapon,knowledge,characterProfile,aspectRatio:image.naturalWidth/image.naturalHeight})||[];
  if(ranked[0]?.priority===0){aimPath=null;draw();$('aimResult').textContent='检测到紧急危险：'+ranked[0].action+'。先处理风险，不建议此时按普通攻击轨迹开火。';return}
- let target=null,result=null,chosen=null;
- for(const item of ranked){
-  if(!item.target)continue;
-  const mark=marks.find(m=>['enemy','shooter','tnt'].includes(m.kind)&&m.x===item.target.x&&m.y===item.target.y&&m.x>=player.x);
-  if(!mark)continue;
-  const dx=(mark.x-player.x)*image.naturalWidth/image.naturalHeight,dy=player.y-mark.y,angles=window.ABTDecision.solveBallisticAngles(dx,dy,speed,gravity);
-  if(angles){target=mark;result=angles;chosen=item;break}
- }
+ const selected=window.ABTDecision.selectReachableTarget(marks,ranked,player,speed,gravity,image.naturalWidth/image.naturalHeight),target=selected?.target,result=selected?.angles,chosen=selected;
  if(!target){aimPath=null;draw();$('aimResult').textContent='战术排序中的攻击目标在当前校准参数下均不可达；请检查标注、角色武器和校准数据。';return}
  aimPath=window.ABTDecision.sampleBallisticTrajectory((target.x-player.x)*image.naturalWidth/image.naturalHeight,player.y-target.y,speed,gravity,result.low)?.map(p=>({x:player.x+p.x/(image.naturalWidth/image.naturalHeight),y:player.y-p.y}))||null;draw();
  $('aimResult').textContent='战术优先目标（'+target.kind+'）：'+chosen.action+'｜优先级 '+chosen.priority+'；低弹道 '+result.low.toFixed(1)+'°，高弹道 '+result.high.toFixed(1)+'°。截图已叠加低弹道轨迹（绿色虚线）。角度相对水平向右，向上为正。恒定重力、无空气阻力、目标静止模型；参数来源：'+(calibrated?'同角色/武器 '+calibrated.evidence_count+' 次实测中位数；'+calibrated.reliability+'（速度相对 MAD '+(calibrated.speed_relative_mad*100).toFixed(1)+'%，重力相对 MAD '+(calibrated.gravity_relative_mad*100).toFixed(1)+'%）':'当前手动输入')+'；仍需实战验证。';
