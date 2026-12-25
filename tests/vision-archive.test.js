@@ -19,7 +19,7 @@ test('concurrent archive saves serialize count checks and never exceed 500 frame
 test('archive restore checks combined existing and imported frame count before writing',async()=>{const store=memory();for(let i=0;i<500;i++)await store.put(frame('old'+i,1));const archive=api.createArchive(store);await assert.rejects(archive.importAll({format:'abt-vision-archive',version:1,frames:[{id:'new',name:'new.png',type:'image/png',bytes:[1]}]}),/500张/);assert.equal((await store.getAll()).length,500)});
 
 test('archive validates image dimensions and capture timestamps when provided',()=>{
- assert.equal(api.validFrame({...frame(),width:12001,height:2}),false);assert.equal(api.validFrame({...frame(),width:100}),false);
+ assert.equal(api.validFrame({...frame(),width:12001,height:2}),false);const partial=frame();delete partial.height;assert.equal(api.validFrame({...partial,width:100}),false);
  assert.equal(api.validFrame({...frame(),width:10000,height:5000}),false);
  assert.equal(api.validFrame({...frame(),created_at:'not-a-date'}),false);
  assert.equal(api.validFrame({...frame(),width:100,height:100,created_at:'2026-01-01T00:00:00Z'}),true);
