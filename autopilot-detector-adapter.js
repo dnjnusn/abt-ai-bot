@@ -1,6 +1,6 @@
 'use strict';
 (function(root,factory){const state=typeof module==='object'&&module.exports?require('./autopilot-game-state'):root.ABTAutoGameState;const api=factory(state);if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTAutoDetectorAdapter=api})(typeof globalThis!=='undefined'?globalThis:this,function(GameState){
-const clamp=n=>Math.max(0,Math.min(1,n));
+const clamp=n=>Math.max(0,Math.min(1,n)),ModelValidation=typeof module==='object'&&module.exports?require('./autopilot-model-validation'):root.ABTAutoModelValidation;
 function normalize(predictions,options={}){
  if(!Array.isArray(predictions))return {valid:false,error:'predictions_must_be_array'};
  const threshold=Number.isFinite(options.minConfidence)?clamp(options.minConfidence):.55,limit=Math.max(1,Math.min(500,Number(options.maxDetections)||120)),rows=[],rejected={invalid:0,low_confidence:0,unknown_class:0};
