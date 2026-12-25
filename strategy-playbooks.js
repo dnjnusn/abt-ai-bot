@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTPlaybooks=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const str=(v,n=180)=>String(v??'').trim().slice(0,n);
 function validateCatalog(input){
- if(!input||input.schema_version!==1||!Array.isArray(input.playbooks)||!input.playbooks.length)throw new TypeError('invalid playbook catalog');
+ if(!input||input.schema_version!==1||!Array.isArray(input.playbooks)||!input.playbooks.length||input.playbooks.length>2000)throw new TypeError('invalid playbook catalog');
  const ids=new Set();
  for(const p of input.playbooks){
   if(!p||!str(p.id,100)||!str(p.name,120)||ids.has(p.id))throw new TypeError('missing or duplicate playbook ID');
