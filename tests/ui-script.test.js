@@ -344,7 +344,7 @@ test('experiment aggregates AI feedback during the primary records pass',()=>{
 
 test('aim target selection is linear and does not sort target arrays',()=>{
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
- assert.match(block,/marks\.reduce\(\(best,m\)=>/);assert.doesNotMatch(block,/targets\.sort/);
+ assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/for\(const item of ranked\)/);assert.doesNotMatch(block,/targets\.sort/);
 });
 test('decision feedback metrics share one aggregation pass',()=>{
  const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(level&&character&&Array.isArray(policy?.feedback_summary))'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
@@ -410,7 +410,7 @@ test('decision spatial index exposes allocation-free boolean proximity checks',(
 
 test('Vision Lab draws a calibrated low-arc trajectory over the screenshot',()=>{
  const html=fs.readFileSync('index.html','utf8');
- assert.match(html,/aimPath=result\?window\.ABTDecision\.sampleBallisticTrajectory/);
+ assert.match(html,/aimPath=window\.ABTDecision\.sampleBallisticTrajectory/);
  assert.match(html,/截图已叠加低弹道轨迹/);
  assert.match(html,/if\(aimPath\?\.length>1\)/);
 });
