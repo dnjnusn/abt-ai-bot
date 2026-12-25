@@ -118,3 +118,11 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - The JavaScript adapter validates the same envelope schema via `normalizeEnvelope`, and `autopilot-orchestrator.detectOutcome({ocrEnvelope})` routes valid evidence through the existing outcome verifier. JS tests cover valid and contradictory envelopes; Swift XCTest covers classification, Chinese phrases, conflict handling, and Codable round-trip.
 - **Remaining integration boundary:** this is a defined native-to-JS data contract, not a live transport. The standalone SwiftUI host currently displays the JSON; it does not yet send it to a running JavaScript engine. Do not claim a fully connected real-time native-to-JS closed loop.
 - Native Swift code and XCTest are not yet confirmed compiled or run on an iPad. Keep dynamic cross-app input disabled.
+
+
+## P1 detector evaluation qualification gate (2026-12-25)
+
+- Added `autopilot-model-validation.js` to validate a local detector evaluation report against explicit minimum test-set size, precision, recall, mAP50, per-class sample counts, per-class mAP50, SHA-256 identifiers, evaluation provenance, and disjoint train/validation/test image IDs.
+- The detector adapter reports `evaluationQualified` and structured rejection reasons when a report is supplied. It deliberately keeps `modelValidated:false` and `executionEligible:false`: a JSON report is not independent proof of model quality or real-game accuracy.
+- Added `tests/autopilot-model-validation.test.js` for qualified reports, data leakage/duplicate IDs, weak metrics/missing provenance, and detector-adapter integration.
+- This closes a software acceptance gap for model evaluation; it does not supply a trained Angry Birds Transformers model, real gameplay dataset, or measured precision/recall. Real model qualification requires running the evaluator against a separately labelled, licensed, representative dataset.
