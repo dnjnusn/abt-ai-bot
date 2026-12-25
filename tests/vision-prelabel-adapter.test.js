@@ -19,3 +19,9 @@ test('ONNX adapter rejects duplicate names, too many frames and excessive annota
  const perFrame=image('per-frame.png');perFrame.boxes=Array(501).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5});assert.throws(()=>adapter.toTrackingFrames(bundle([perFrame]),{levelId:'L1',battleId:'B1'}),/元数据无效/);\n const many=image('many.png');many.boxes=Array(12001).fill({x:.1,y:.1,w:.1,h:.1,kind:'enemy',score:.5});
  assert.throws(()=>adapter.toTrackingFrames(bundle([many]),{levelId:'L1',battleId:'B1'}),/超过12000/);
 });
+
+test('adapter clamps floating-point center drift at the normalized edge',()=>{
+ const edge={file_name:'edge.png',width:100,height:100,boxes:[{x:1,y:.5,w:.0000005,h:.2,kind:'enemy',score:1}]};
+ const result=adapter.toTrackingFrames(bundle([edge]),{levelId:'L',battleId:'B'});
+ assert.equal(result.frames[0].marks[0].x,1);
+});
