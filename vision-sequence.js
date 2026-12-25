@@ -14,7 +14,7 @@ function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}
  assignment.forEach((j,i)=>{if(j<0)return;const a=left[i],b=right[j],distance=Math.hypot((a.mark.x-b.mark.x)*aspectRatio,a.mark.y-b.mark.y);usedLeft.add(a.index);usedRight.add(b.index);matches.push({kind:a.mark.kind,distance:+distance.toFixed(5),status:distance>moveThreshold?'moved':'stable',from:{x:a.mark.x,y:a.mark.y},to:{x:b.mark.x,y:b.mark.y}})});
  const removed=left.filter(x=>!usedLeft.has(x.index)).map(x=>({kind:x.mark.kind,x:x.mark.x,y:x.mark.y}));
  const added=right.filter(x=>!usedRight.has(x.index)).map(x=>({kind:x.mark.kind,x:x.mark.x,y:x.mark.y}));
- return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},aspect_ratio:aspectRatio,limitation:'采用最大匹配数的同类标注匹配，并按画面宽高比计算距离；仅比较人工标注点，不分析原始像素或游戏物理。'};
+ return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},aspect_ratio:aspectRatio,limitation:'采用最大匹配数的同类标注匹配，并按画面宽高比计算距离；仅比较人工标注点，不分析原始像素，也不代表游戏物理变化或因果关系。'};
 }
 function compareSequence(frames,options){
  if(!Array.isArray(frames)||frames.some(x=>!validFrame(x)))throw new TypeError('frames must contain valid frames');
