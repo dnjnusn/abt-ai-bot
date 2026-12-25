@@ -38,6 +38,8 @@ jobs:
         run: node --test
       - name: Decision engine performance baseline
         run: node scripts/benchmark-decision-engine.js
-      - name: Vision fusion performance baseline\n        run: node scripts/benchmark-vision-fusion.js\n      - name: Python tests
+      - name: Vision fusion performance baseline
+        run: node scripts/benchmark-vision-fusion.js
+      - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v
