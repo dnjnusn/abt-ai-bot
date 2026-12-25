@@ -46,7 +46,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <section class="panel">
 <strong>📚 历史标注自动保存</strong>
 <p>每张截图单独保存，最多保留最近30份。重新导入同一个原始图片文件，会自动恢复对应标记；不同截图不会互相覆盖。清理 Safari 网站数据或更换设备前，请导出备份。</p>
-<div id="sessionHistory" class="hint">正在读取本机记录……</div>
+<div class="controls" style="margin:12px 0"><div><label for="sequenceLevel">关卡 / 活动标识（可选）</label><input id="sequenceLevel" type="text" maxlength="80" placeholder="例如：Beach Assault 3-4"></div><div><label for="sequenceBattle">战斗记录 ID（可选）</label><input id="sequenceBattle" type="text" maxlength="80" placeholder="例如：battle-2026-12-25-01"></div></div><p class="hint">当前记录会保存关卡和战斗关联标识，便于按同一关卡或同一场战斗筛选多帧。历史记录保存截图文件名、尺寸和标注，不会把原始图片二进制复制进本机存储；请自行保留原图。</p><div id="sessionHistory" class="hint">正在读取本机记录……</div><div class="actions"><button id="compareSequence" class="secondary" type="button">按关卡 / 战斗比较截图序列</button></div><div id="sequenceAnalysis" class="hint" aria-live="polite"></div>
 <div class="actions"><button id="exportHistory" class="secondary">导出全部历史标注</button><label class="secondary" for="importHistory" style="display:inline-block;padding:10px 14px;border-radius:8px;cursor:pointer">恢复历史备份</label><input id="importHistory" type="file" accept="application/json,.json" style="display:none"></div>
 <div id="sessionStatus" class="status" role="status"></div>
 </section>
@@ -94,7 +94,7 @@ function sessionId(file,width,height){return [file.name,file.size,file.lastModif
 function readSessions(){try{const value=JSON.parse(localStorage.getItem(HISTORY)||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
 function saveSession(){
  try{
-  const record={id:imageMeta.id,name:imageMeta.name,size:imageMeta.size,lastModified:imageMeta.lastModified,width:image.naturalWidth,height:image.naturalHeight,updated_at:new Date().toISOString(),marks};
+  const record={id:imageMeta.id,name:imageMeta.name,size:imageMeta.size,lastModified:imageMeta.lastModified,width:image.naturalWidth,height:image.naturalHeight,level_id:$('sequenceLevel')?.value.trim().slice(0,80)||'',battle_id:$('sequenceBattle')?.value.trim().slice(0,80)||'',updated_at:new Date().toISOString(),marks};
   const sessions=readSessions().filter(x=>x&&x.id!==record.id);sessions.unshift(record);
   localStorage.setItem(HISTORY,JSON.stringify(sessions.slice(0,30)));
   localStorage.setItem(STORE,JSON.stringify({width:record.width,height:record.height,marks:record.marks}));
@@ -112,6 +112,7 @@ function renderSessionHistory(){
  });
  $('sessionStatus').textContent='已在本机保存 '+sessions.length+' 份截图标注记录（最多保留30份）。';
 }
+function compareScreenshotSequence(){const host=$('sequenceAnalysis'),engine=window.ABTVisionSequence;if(!engine){host.textContent='截图序列模块尚未加载，请刷新页面。';return}try{const frames=engine.list(readSessions(),{levelId:$('sequenceLevel').value.trim(),battleId:$('sequenceBattle').value.trim()}),result=engine.compareSequence(frames);host.textContent='筛选得到 '+result.frame_count+' 帧；按保存时间排序。'+(result.comparisons.length?' 相邻帧变化：'+result.comparisons.map(x=>x.before_id.slice(0,18)+' → '+x.after_id.slice(0,18)+'（稳定 '+x.stable+'、移动 '+x.moved+'、新增 '+x.added+'、消失 '+x.removed+'）').join('；'):' 至少需要两帧才能比较。')+'。'+result.limitation}catch(e){host.textContent='序列比较失败：'+e.message}}
 function exportSessionHistory(){
  const sessions=readSessions();if(!sessions.length){$('sessionStatus').textContent='没有可导出的历史记录。';return}
  const blob=new Blob([JSON.stringify({project:'abt-ai-bot',schema_version:1,sessions},null,2)],{type:'application/json'});
@@ -325,7 +326,7 @@ $('export').onclick=()=>{
  a.href=url;a.download='abt-vision-labels.json';a.click();URL.revokeObjectURL(url);$('status').textContent='JSON 标注文件已导出。';
 };
 window.addEventListener('resize',()=>{if(image)draw()});
-$('exportHistory').onclick=exportSessionHistory;
+$('exportHistory').onclick=exportSessionHistory;$('compareSequence').onclick=compareScreenshotSequence;
 $('importHistory').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  try{const result=importSessionHistory(JSON.parse(await f.text()));$('sessionStatus').textContent='历史备份恢复成功：导入 '+result.imported+' 份，与本机记录合并后保留 '+result.total+' 份。';}
