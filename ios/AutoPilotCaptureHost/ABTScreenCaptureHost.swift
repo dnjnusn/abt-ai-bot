@@ -15,7 +15,7 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
     private let onFrame: FrameHandler
     private let onFrameError: ErrorHandler
     private var stream: SCStream?
-    private var isStarting = false
+    private var startingToken: Int?
     private var generation = 0
     private var running = false
     private var sampleCounter = 0
@@ -34,18 +34,18 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
     private func reserveStart() -> Int? {
         lifecycleLock.lock()
         defer { lifecycleLock.unlock() }
-        guard stream == nil, !isStarting else { return nil }
+        guard stream == nil, startingToken == nil else { return nil }
         generation += 1
-        isStarting = true
+        startingToken = generation
         return generation
     }
 
     private func install(_ candidate: SCStream, generation token: Int) -> Bool {
         lifecycleLock.lock()
         defer { lifecycleLock.unlock() }
-        guard generation == token, isStarting else { return false }
+        if startingToken == token { startingToken = nil }
+        guard generation == token else { return false }
         stream = candidate
-        isStarting = false
         running = true
         return true
     }
@@ -53,14 +53,13 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
     private func failStart(generation token: Int) {
         lifecycleLock.lock()
         defer { lifecycleLock.unlock() }
-        if generation == token { isStarting = false }
+        if startingToken == token { startingToken = nil }
     }
 
     private func detachStream() -> SCStream? {
         lifecycleLock.lock()
         defer { lifecycleLock.unlock() }
         generation += 1
-        isStarting = false
         running = false
         let current = stream
         stream = nil
@@ -74,7 +73,6 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
         stream = nil
         generation += 1
         running = false
-        isStarting = false
     }
 
     func start(filter: SCContentFilter, width: Int = 1280, height: Int = 720) async throws {
