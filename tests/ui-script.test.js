@@ -275,6 +275,7 @@ test('experiment failure display includes the denominator and labels cause share
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline-script'}));
 });
 
+test('vision lab exports a guarded normalized game action plan for controller integration',()=>{const html=fs.readFileSync('index.html','utf8');assert.match(html,/id="exportActionPlan"/);assert.match(html,/kind:'game_action_plan'/);assert.match(html,/coordinate_system:'normalized_0_to_1'/);assert.match(html,/automatic_input_enabled:false/);assert.match(html,/requires_confirmation:true/);assert.match(html,/execute:false/);assert.match(html,/stop_if_screenshot_changed:true/)});
 test('decision engine validates and indexes marks in one pass',()=>{
  const source=fs.readFileSync('decision-engine.js','utf8');
  assert.match(source,/const byKind=new Map\(\)/);
