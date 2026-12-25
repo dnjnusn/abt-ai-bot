@@ -137,3 +137,11 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - 即使评估达标，也只允许标记为候选 advisory 模型；`executionEligible=false`，不会开启设备自动输入。
 
 - 评估器现在还强制要求每张图像提供 SHA-256，并将图像摘要与标注、split 一起纳入数据集指纹，避免只哈希标注文本却忽略源图像变更。
+
+## P3/P4 native OCR offline handoff increment
+
+- Native iPad capture host writes sampled, versioned OCR battle-state envelopes to a bounded 2 MB JSONL journal and exposes an explicit ShareLink export action.
+- JavaScript `normalizeJSONL` imports and validates exported envelopes with byte/event caps, schema checks and per-line error reporting.
+- XCTest covers append/export/clear and journal size limits; Node tests cover valid batch import, malformed lines, oversized files and event-count limits.
+- This closes a user-mediated native-to-JS offline data handoff. It does not implement a live socket, automatic synchronization, or embedded JS runtime. Manual export/import remains necessary.
+- Native build and physical iPad verification remain pending; automatic touch execution remains disabled.
