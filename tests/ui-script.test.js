@@ -725,6 +725,16 @@ test('vision pipeline rejects invalid configuration at construction time',()=>{
  assert.equal(createPipeline({maxFrames:4,minFrames:4,radius:.03,minConfidence:.8}).status().max_frames,4);
 });
 
+test('vision tracking indexes fast-moving tracks at their predicted position',()=>{
+ const api=require('../vision-evidence'),now=125000;
+ const frames=[
+  {id:'dash-a',timestamp:now,detections:[{kind:'enemy',x:.2,y:.5,source:'onnx',confidence:.9}]},
+  {id:'dash-b',timestamp:now+16,detections:[{kind:'enemy',x:.225,y:.5,source:'onnx',confidence:.9}]},
+  {id:'dash-c',timestamp:now+64,detections:[{kind:'enemy',x:.34,y:.5,source:'onnx',confidence:.9}]}
+ ];
+ const tracks=api.fuse(frames,{now:now+64,minFrames:3,radius:.03});
+ assert.equal(tracks.length,1);assert.equal(tracks[0].evidence_count,3);
+});
 test('vision tracking predicts short-term motion across a missed spatial gate',()=>{
  const api=require('../vision-evidence'),now=120000;
  const frames=[
