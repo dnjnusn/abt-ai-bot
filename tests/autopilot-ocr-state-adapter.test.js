@@ -31,3 +31,25 @@ test('ordinary HUD text and weak OCR remain unresolved',()=>{
  const result=orchestrator.detectOutcome({ocr:[{text:'ENERGY 100',confidence:.99},{text:'DEFEAT',confidence:.6}]});
  assert.equal(result.status,'unknown');assert.equal(result.confirmed,false);
 });
+
+test('native Swift OCR JSON envelope enters the same outcome verifier',()=>{
+ const orchestrator=Orchestrator.create();
+ const result=orchestrator.detectOutcome({ocrEnvelope:{
+  schema:'abt-ocr-battle-state-v1',frameID:'native-frame-7',timestampMs:7000,
+  status:'win',confirmed:true,conflict:false,
+  evidence:[{text:'LEVEL COMPLETE',confidence:.98,label:'win'}]
+ }});
+ assert.equal(result.status,'win');assert.equal(result.confirmed,true);
+ assert.equal(result.ocr.meta.source,'native_ocr_json_envelope');
+});
+
+test('native OCR envelope rejects inconsistent or malformed terminal evidence',()=>{
+ const orchestrator=Orchestrator.create();
+ const result=orchestrator.detectOutcome({ocrEnvelope:{
+  schema:'abt-ocr-battle-state-v1',frameID:'bad',timestampMs:1,
+  status:'win',confirmed:true,conflict:false,
+  evidence:[{text:'DEFEAT',confidence:.99,label:'loss'}]
+ }});
+ assert.equal(result.status,'unknown');assert.equal(result.confirmed,false);
+ assert.equal(result.ocrEnvelopeError,'inconsistent_ocr_envelope_evidence');
+});
