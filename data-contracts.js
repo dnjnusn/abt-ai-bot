@@ -9,7 +9,7 @@ const VERSION=1,SCHEMAS={
 'abt-mission-v1':{version:1,shape:'array',id:'id',label:'任务记录'},
 'abt-dataset-labels-v1':{version:1,shape:'array',id:'id',label:'数据集标注'},
 'abt-operations-routines-v1':{version:1,shape:'object',required:['daily','weekly'],label:'每日/每周运营清单'},
-'abt-strategy-library-v1':{version:1,shape:'array',id:'id',required:['title','level','character','weapon','steps','source_url','evidence_status'],label:'关卡策略库'}
+'abt-strategy-library-v1':{version:1,shape:'array',id:'id',required:['title','level','character','weapon','steps','source_url','evidence_status'],label:'关卡策略库'},\n'abt-source-ledger-v1':{version:1,shape:'array',id:'id',required:['title','url','license_status','usage_restrictions'],label:'来源与版权台账'},\n'abt-knowledge-records-v1':{version:1,shape:'array',id:'id',required:['topic','title','claim','source_ids','game_version','status'],label:'结构化攻略知识'},\n'abt-reward-decisions-v1':{version:1,shape:'array',id:'id',required:['offer','reward_value','time_seconds','choice','automation'],label:'奖励决策记录'},\n'abt-model-review-queue-v1':{version:1,shape:'array',id:'id',required:['image_id','prediction','review_status','truth_eligible'],label:'模型人工复核队列'},\n'abt-model-evaluation-history-v1':{version:1,shape:'array',id:'id',required:['model_version','dataset_version','precision','recall','f1'],label:'模型评估历史'}
 };
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function validateNumber(value,{min=-Infinity,max=Infinity,integer=false}={}){const n=Number(value);return Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n))?{valid:true,value:n}:{valid:false,error:'数值超出范围或格式无效'}}
