@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.learn_from_videos import canonical_video_url, clean_vtt, MAX_CAPTION_ATTEMPTS, SEARCH_TIMEOUT, CAPTION_TIMEOUT
+from scripts.learn_from_videos import (canonical_video_url, clean_vtt, MAX_CAPTION_ATTEMPTS, MAX_CAPTION_WORKERS, SEARCH_TIMEOUT, CAPTION_TIMEOUT, apply_cached_caption, load_cached_videos)
 
 
 class VideoLearningTests(unittest.TestCase):
@@ -47,6 +47,25 @@ class VideoLearningTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(clean_vtt(path), 'Aim & fire: \'TNT\' "now"')
+
+    def test_reuses_successful_transcripts_without_network_requests(self):
+        video = {'id':'dQw4w9WgXcQ','captions_available':False,'transcript_excerpt':''}
+        cached = {'id':'dQw4w9WgXcQ','captions_available':True,'transcript_excerpt':'Aim, then fire.'}
+        self.assertTrue(apply_cached_caption(video, cached))
+        self.assertEqual(video['transcript_excerpt'], 'Aim, then fire.')
+        self.assertEqual(video['learning_status'], 'caption_reused')
+        self.assertFalse(apply_cached_caption(video, {'captions_available':True,'transcript_excerpt':''}))
+
+    def test_caption_extraction_is_parallel_but_bounded(self):
+        self.assertGreater(MAX_CAPTION_WORKERS, 1)
+        self.assertLessEqual(MAX_CAPTION_WORKERS, MAX_CAPTION_ATTEMPTS)
+
+    def test_missing_or_invalid_cache_is_a_safe_empty_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(load_cached_videos(Path(tmp) / 'missing.json'), [])
+            path = Path(tmp) / 'invalid.json'
+            path.write_text('{broken', encoding='utf-8')
+            self.assertEqual(load_cached_videos(path), [])
 
 if __name__ == "__main__":
     unittest.main()
