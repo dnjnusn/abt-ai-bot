@@ -16,7 +16,7 @@ function propose(session,frameAt,now=Date.now(),maxFrameAgeMs=1500,frameId){
 function confirm(session,sequence,confirmed,currentFrameId,now=Date.now(),maxFrameAgeMs=1500){
  if(!session?.pending||session.status!=='ready'||session.pending.sequence!==sequence)fail('no matching pending action');
  if(confirmed!==true)fail('explicit confirmation required');
- if(typeof currentFrameId!=='string'||currentFrameId!==session.pending.frame_id||!Number.isFinite(now)||now-session.pending.frame_at>maxFrameAgeMs||now<session.pending.frame_at-100){session.pending=null;session.status='paused';fail('frame changed or expired; session paused')} 
+ if(typeof currentFrameId!=='string'||currentFrameId!==session.pending.frame_id||!Number.isFinite(now)||!Number.isFinite(maxFrameAgeMs)||maxFrameAgeMs<=0||!Number.isFinite(session.pending.frame_at)||now-session.pending.frame_at>maxFrameAgeMs||now<session.pending.frame_at-100){session.pending=null;session.status='paused';fail('frame changed or expired; session paused')} 
  session.pending.status='confirmed';
  return {...session.pending,execute:false,requires_confirmation:true};
 }

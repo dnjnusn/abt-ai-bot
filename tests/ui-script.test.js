@@ -622,3 +622,15 @@ test('vision action-plan bridge excludes untargeted knowledge and audit advice',
  assert.ok(plan.actions.every(a=>a.target&&Number.isFinite(a.target.x)));
  assert.ok(!plan.actions.some(a=>a.label.includes('查看相关知识资料')));
 });
+
+test('controller rejects invalid freshness windows instead of bypassing frame expiry',()=>{
+ const controller=require('../controller-session'),now=70000;
+ const plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(now).toISOString(),control_mode:'manual_confirmation_required',safety:{automatic_input_enabled:false},screen:{coordinate_system:'normalized_0_to_1'},actions:[{sequence:1,type:'tap_candidate',label:'测试动作',priority:1,target:{x:.5,y:.5},execute:false,requires_confirmation:true}]});
+ const session=controller.create(plan,{left:0,top:0,width:100,height:100},now);
+ controller.propose(session,now,now,1000,'frame-a');
+ controller.confirm(session,1,true,'frame-a',now,1000);
+ const second=controller.create(plan,{left:0,top:0,width:100,height:100},now);
+ controller.propose(second,now,now,1000,'frame-b');
+ assert.throws(()=>controller.confirm(second,1,true,'frame-b',now,NaN),/frame changed or expired/);
+ assert.equal(second.status,'paused');
+});
