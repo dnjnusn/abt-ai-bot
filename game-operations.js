@@ -62,6 +62,22 @@ function createProgress(tasks=[],saved={}){const out={};for(const task of tasks)
 function updateProgress(progress={},taskId,done,now=Date.now()){if(typeof taskId!=='string'||!taskId.trim()||typeof done!=='boolean'||!Number.isFinite(now))throw new TypeError('invalid task progress');return {...progress,[taskId]:{done,updated_at:now}}}
 function summarizeProgress(tasks=[],progress={}){const total=Array.isArray(tasks)?tasks.length:0,completed=Array.isArray(tasks)?tasks.reduce((n,t)=>n+(progress?.[t.id]?.done===true?1:0),0):0;return {total,completed,remaining:total-completed,percent:total?Math.round(completed/total*100):0}}
 
+function planMissionWindows(missions=[],{now=Date.now(),offline_until=null}={}){
+ if(!Array.isArray(missions)||!Number.isFinite(now))throw new TypeError('invalid mission window input');
+ const offline=offline_until===null?null:Date.parse(offline_until);
+ if(offline!==null&&(!Number.isFinite(offline)||offline<now))throw new TypeError('invalid offline window');
+ const seen=new Set(),results=[];
+ for(const m of missions.slice(0,100)){
+  const id=String(m?.id??'').trim().slice(0,80),remaining=Number(m?.remaining_minutes),deadline=m?.deadline_at?Date.parse(m.deadline_at):null;
+  const accelerationMinutes=Number(m?.acceleration_minutes??0),accelerationCost=Number(m?.acceleration_cost??0),finishValue=Number(m?.finish_value??0);
+  if(!id||seen.has(id)||![remaining,accelerationMinutes,accelerationCost,finishValue].every(Number.isFinite)||remaining<0||accelerationMinutes<0||accelerationCost<0||finishValue<0||(deadline!==null&&!Number.isFinite(deadline)))continue;
+  seen.add(id);const finishAt=now+remaining*60000,deadlineMinutes=deadline===null?null:(deadline-now)/60000,overrun=deadlineMinutes===null?0:Math.max(0,remaining-deadlineMinutes),steps=overrun&&accelerationMinutes>0?Math.ceil(overrun/accelerationMinutes):0,requiredCost=steps*accelerationCost,canMeetDeadline=deadlineMinutes===null||remaining<=deadlineMinutes||steps>0&&steps*accelerationMinutes>=overrun,recommendAcceleration=overrun>0&&canMeetDeadline&&finishValue>requiredCost&&requiredCost>0;
+  const offlineConflict=offline!==null&&finishAt>offline;
+  results.push({id,title:String(m.title||id).slice(0,100),remaining_minutes:remaining,natural_finish_at:new Date(finishAt).toISOString(),deadline_at:deadline===null?null:new Date(deadline).toISOString(),deadline_margin_minutes:deadlineMinutes===null?null:+(deadlineMinutes-remaining).toFixed(2),offline_window_conflict:offlineConflict,acceleration_steps:steps,estimated_acceleration_cost:+requiredCost.toFixed(4),user_supplied_finish_value:finishValue,acceleration_recommendation:recommendAcceleration?'可评估加速：用户输入的完成价值高于估算成本':overrun>0&&!canMeetDeadline?'即使按输入加速幅度也无法赶上截止时间':overrun>0?'优先自然完成；加速成本不低于输入价值':'无需加速，按自然完成时间安排',priority:overrun>0&&canMeetDeadline?1:offlineConflict?2:3});
+ }
+ results.sort((a,b)=>a.priority-b.priority||((a.deadline_margin_minutes??Infinity)-(b.deadline_margin_minutes??Infinity))||a.id.localeCompare(b.id));
+ return {evaluated:results.length,offline_until:offline===null?null:new Date(offline).toISOString(),results,assumptions:'时间、截止时间、加速幅度、加速成本和完成价值均由用户输入；不代表游戏内固定加速规则。'};
+}
 function evaluateMissionEconomics(missions=[]){
  if(!Array.isArray(missions))throw new TypeError('missions must be an array');
  const seen=new Set(),rows=[];
@@ -100,5 +116,5 @@ function detectOperationConflicts(items=[],limits={}){
  conflicts.sort((a,b)=>a.type.localeCompare(b.type)||String(a.resource).localeCompare(String(b.resource))||a.operation_ids.join('|').localeCompare(b.operation_ids.join('|')));
  return {checked_operations:rows.length,conflict_count:conflicts.length,conflicts,valid:conflicts.length===0};
 }
-const api={buildPlan,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+const api={buildPlan,planMissionWindows,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
