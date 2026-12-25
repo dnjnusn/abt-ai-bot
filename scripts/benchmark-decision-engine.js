@@ -20,7 +20,7 @@ function measure(fn,iterations=35){
  return {p50_ms:+percentile(times,.5).toFixed(3),p95_ms:+percentile(times,.95).toFixed(3),iterations};
 }
 const report=[];
-for(const size of [500,2000,5000]){
+for(const size of [500,2000,5000,10000]){
  const marks=scene(size),ranked=rank(marks,{}, {aspectRatio:16/9});
  const ranking=measure(()=>rank(marks,{}, {aspectRatio:16/9}));
  const aiming=measure(()=>selectReachableTarget(marks,ranked,marks[0],1.4,1.1,16/9));

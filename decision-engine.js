@@ -50,7 +50,13 @@ function rank(input=[],policy,context={}){
   emit({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
  }
  const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];marks.forEach(m=>{if(player&&m.x<player.x)return;if(['enemy','shooter','structure','wood','glass'].includes(m.kind))targets.push(m);if(m.kind==='enemy'||m.kind==='shooter')hostiles.push(m);if(m.kind==='tnt')tnts.push(m)});
- const spatial=(nodes,r)=>{const cells=new Map(),key=(x,y)=>x+','+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];nodes.forEach((m,i)=>{const [x,y]=cell(m),k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});const query=m=>{const [x,y]=cell(m),found=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(near(m,nodes[i],r))found.push(i);return found};query.has=(m,skip=-1)=>{const [x,y]=cell(m);for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)for(const i of cells.get(key(xx,yy))||[])if(i!==skip&&near(m,nodes[i],r))return true;return false};return query};
+ const spatial=(nodes,r)=>{
+  const cells=new Map(),key=(x,y)=>x*65536+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];
+  for(let i=0;i<nodes.length;i++){const [x,y]=cell(nodes[i]),k=key(x,y),bucket=cells.get(k);if(bucket)bucket.push(i);else cells.set(k,[i])}
+  const query=m=>{const [x,y]=cell(m),found=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const bucket=cells.get(key(x+dx,y+dy));if(bucket)for(const i of bucket)if(near(m,nodes[i],r))found.push(i)}return found};
+  query.has=(m,skip=-1)=>{const [x,y]=cell(m);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const bucket=cells.get(key(x+dx,y+dy));if(bucket)for(const i of bucket)if(i!==skip&&near(m,nodes[i],r))return true}return false};
+  return query
+ };
  const hostileNear=spatial(hostiles,.16);
  if(of('buddy').length){
   const cluster=hostiles.find((a,i)=>hostileNear.has(a,i));

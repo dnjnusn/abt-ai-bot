@@ -201,3 +201,11 @@ test('empirical priority adjustment requires exact context and sufficient valida
   assert.doesNotMatch(result.reason,/实战弱校正/);
  }
 });
+
+test('rank remains bounded and stable with ten thousand mixed scene marks',()=>{
+ const marks=[{kind:'player',x:.04,y:.5}],kinds=['enemy','shooter','wood','glass','stone','structure','tnt','danger','projectile','buddy'];
+ for(let i=0;i<10000;i++)marks.push({kind:kinds[i%kinds.length],x:.05+(i%900)/1000,y:.02+((i*37)%950)/1000});
+ const first=rank(marks,null,{aspectRatio:16/9}),second=rank(marks,null,{aspectRatio:16/9});
+ assert.equal(first.length,8);
+ assert.deepEqual(first.map(x=>[x.action,x.priority,x.target]),second.map(x=>[x.action,x.priority,x.target]));
+});
