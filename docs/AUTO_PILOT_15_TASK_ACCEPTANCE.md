@@ -52,3 +52,12 @@
 - 设备桥紧急停止会关闭当前桥会话，并调用宿主 `emergencyStop`（若存在）；自动驾驶引擎的紧急停止会向设备桥传播停止信号。
 - 新增 `tests/autopilot-device-safety.test.js` 覆盖默认拒绝、动作边界、停止传播。
 - `verified/evidenceId` 是宿主适配器提供的声明字段，不是本仓库对真实 iPad 硬件能力的独立证明；实机采集与触控仍须单独验证。没有实机验证前，不得打开真实执行。
+
+
+## 2026-12-25 增量验收
+
+- **P1 detector 适配器**：新增 `autopilot-detector-adapter.js`，支持现有游戏类别白名单、归一化坐标校验、置信度阈值、最大检测数及拒绝原因计数；`modelValidated=false`，不代表已有游戏专用模型。
+- **P1 像素集成**：`ingestPixels()` 已把 detector 结果经适配器门禁后送入追踪/威胁分析；新增 `tests/autopilot-detector-adapter.test.js` 与 `tests/autopilot-pixel-integration.test.js`。
+- **P3 原生采集宿主原型**：新增 `ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift`，使用 ScreenCaptureKit 接收用户授权的 `SCContentFilter` 并输出带时间戳的 `CVPixelBuffer`。此为未编译原型；没有 Xcode 工程、签名、真机运行和目标游戏捕获证据。
+- **动态跨 App 触控**：仍未实现。不得以 Switch Control 预设手势或适配器声明冒充 AI 动态触控。
+- **自动战斗**：仍未通过实机闭环验收；执行保持关闭。
