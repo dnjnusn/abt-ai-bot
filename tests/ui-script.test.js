@@ -601,3 +601,24 @@ test('vision tracks follow gradual movement across spatial hash cells',()=>{
  const result=api.fuse(frames,{now,minFrames:6,radius:.04});
  assert.equal(result.length,1);assert.equal(result[0].evidence_count,6);assert.ok(result[0].x>.25);
 });
+
+test('vision evidence compiles ranked multi-frame targets into a safe action plan',()=>{
+ const vision=require('../vision-evidence'),planEngine=require('../action-plan'),now=50000;
+ const frames=[0,1].map(i=>({id:'plan'+i,timestamp:now-5+i,detections:[
+  {kind:'player',x:.2,y:.5,source:'onnx',confidence:.99},
+  {kind:'enemy',x:.8,y:.5,source:'onnx',confidence:.95}
+ ]}));
+ const plan=vision.toActionPlan(frames,null,{}, {now,minFrames:2});
+ assert.equal(plan.kind,'game_action_plan');assert.equal(plan.safety.automatic_input_enabled,false);
+ assert.ok(plan.actions.some(a=>a.label==='攻击敌方目标'));
+ assert.ok(plan.actions.every(a=>a.execute===false&&a.requires_confirmation===true));
+ const compiled=planEngine.compile(plan,{left:0,top:0,width:1000,height:500},now);
+ assert.ok(compiled.every(a=>a.execute===false&&a.point.x>=0&&a.point.x<=1000));
+});
+test('vision action-plan bridge excludes untargeted knowledge and audit advice',()=>{
+ const vision=require('../vision-evidence'),now=60000;
+ const frames=[0,1].map(i=>({id:'audit'+i,timestamp:now-2+i,detections:[{kind:'enemy',x:.7,y:.4,source:'onnx',confidence:.9}]}));
+ const plan=vision.toActionPlan(frames,null,{knowledge:{records:[{title:'guide',url:'https://example.org',topics:['characters'] }]}},{now,minFrames:2});
+ assert.ok(plan.actions.every(a=>a.target&&Number.isFinite(a.target.x)));
+ assert.ok(!plan.actions.some(a=>a.label.includes('查看相关知识资料')));
+});

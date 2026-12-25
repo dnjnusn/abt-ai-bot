@@ -29,7 +29,14 @@ function analyze(frames,policy,context={},options={}){
  const decisions=engine.rank(evidence,policy,context);
  return {evidence,decisions,summary:{frames_seen:new Set((frames||[]).filter(f=>f&&typeof f.id==='string').map(f=>f.id)).size,stable_targets:evidence.length,decision_count:decisions.length,manual_confirmation_required:true,automatic_input_enabled:false}};
 }
-const api={prepare,fuse,analyze};
+function toActionPlan(frames,policy,context={},options={}){
+ const result=analyze(frames,policy,context,options),actions=result.decisions.filter(d=>d&&typeof d.action==='string'&&d.target&&Number.isFinite(d.target.x)&&Number.isFinite(d.target.y)&&d.target.x>=0&&d.target.x<=1&&d.target.y>=0&&d.target.y<=1).slice(0,8).map((d,i)=>({sequence:i+1,type:'tap_candidate',label:d.action,priority:d.priority,target:{x:d.target.x,y:d.target.y},execute:false,requires_confirmation:true,reason:d.reason,confidence:d.confidence}));
+ const plan={project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(options.now??Date.now()).toISOString(),control_mode:'manual_confirmation_required',safety:{automatic_input_enabled:false},screen:{coordinate_system:'normalized_0_to_1'},actions,evidence:{frames_seen:result.summary.frames_seen,stable_targets:result.summary.stable_targets,frame_ids:result.evidence.flatMap(x=>x.frame_ids||[])}};
+ const engine=typeof module!=='undefined'&&module.exports?require('./action-plan'):window.ABTActionPlan;
+ if(!engine?.create)fail('action plan engine unavailable');
+ return engine.create(plan);
+}
+const api={prepare,fuse,analyze,toActionPlan};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.ABTVisionEvidence=api;
 })();
