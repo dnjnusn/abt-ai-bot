@@ -10,7 +10,7 @@ function fixture(overrides={}){
   review:input=>({recorded:input.outcome.status==='win',unresolved:input.outcome.status!=='win'}),
   stop:reason=>calls.push(['stop',reason])
  };
- const device={capabilities:{canRunAutopilot:true},execute:async action=>{calls.push(['execute',action]);return {ok:true}}};
+ const device={capabilities:{canRunAutopilot:true},execute:async action=>{calls.push(['execute',action]);return {ok:true}},emergencyStop:async reason=>calls.push(['emergencyStop',reason])};
  return {loop:Loop.create({orchestrator,deviceBridge:device,now:()=>1234,...overrides}),calls};
 }
 test('control loop runs observation and advisory decision without executing input',()=>{
@@ -44,7 +44,6 @@ test('unknown outcome is retained as unresolved and stop blocks later operations
  loop.stop('test-stop');assert.equal(loop.observe({id:'frame-2'}).code,'LOOP_STOPPED');
  assert.deepEqual(calls,[['stop','test-stop']]);
 });
-
 test('unplanned or altered actions cannot be executed even with user confirmation',async()=>{
  const {loop,calls}=fixture({automaticInputEnabled:true});loop.observe({id:'frame-1'});
  const forged={id:'tap-1',type:'tap',x:.99,y:.99};
@@ -55,20 +54,46 @@ test('review is blocked until the current cycle has a verified outcome',()=>{
  const {loop}=fixture();loop.observe({id:'frame-1'});
  assert.equal(loop.learn().code,'VERIFICATION_REQUIRED');
 });
-
 test('pixel frames enter the same observation and decision cycle',async()=>{
  const calls=[];
- const orchestrator={
-  ingest:input=>({valid:true}),ingestPixels:async frame=>{calls.push(frame.id);return {valid:true,tracks:[{kind:'enemy'}]}},
-  decide:()=>({valid:true,plan:{actions:[]}}),detectOutcome:()=>({status:'unknown',confirmed:false}),
-  review:()=>({recorded:false,unresolved:true})
- };
+ const orchestrator={ingest:input=>({valid:true}),ingestPixels:async frame=>{calls.push(frame.id);return {valid:true,tracks:[{kind:'enemy'}]}},
+  decide:()=>({valid:true,plan:{actions:[]}}),detectOutcome:()=>({status:'unknown',confirmed:false}),review:()=>({recorded:false,unresolved:true})};
  const loop=Loop.create({orchestrator,now:()=>99});
  const result=await loop.observePixels({id:'pixel-1'});
- assert.equal(result.ok,true);assert.equal(result.cycle.observation.tracks.length,1);
- assert.deepEqual(calls,['pixel-1']);
+ assert.equal(result.ok,true);assert.equal(result.cycle.observation.tracks.length,1);assert.deepEqual(calls,['pixel-1']);
 });
 test('pixel path fails closed when no pixel ingestion adapter is available',async()=>{
- const {loop}=fixture();
- assert.equal((await loop.observePixels({id:'pixel-1'})).code,'PIXEL_INGEST_UNAVAILABLE');
+ const {loop}=fixture();assert.equal((await loop.observePixels({id:'pixel-1'})).code,'PIXEL_INGEST_UNAVAILABLE');
+});
+test('late pixel inference cannot overwrite a newer observation',async()=>{
+ let resolve;const orchestrator={ingest:input=>({valid:true,id:input.id}),ingestPixels:()=>new Promise(r=>{resolve=r}),decide:()=>({valid:true,plan:{actions:[]}})};
+ const loop=Loop.create({orchestrator,now:()=>10});
+ const pending=loop.observePixels({id:'slow-frame'});loop.observe({id:'fresh-frame'});resolve({valid:true,id:'slow-frame'});
+ assert.equal((await pending).code,'OBSERVATION_SUPERSEDED');assert.equal(loop.snapshot().lastCycle.observation.id,'fresh-frame');
+});
+test('stop invalidates in-flight pixel inference and requests device emergency stop',async()=>{
+ let resolve;const orchestrator={ingest:()=>({valid:true}),ingestPixels:()=>new Promise(r=>{resolve=r}),decide:()=>({valid:true,plan:{actions:[]}})};
+ const loop=Loop.create({orchestrator,deviceBridge:{emergencyStop:async()=>{}},now:()=>10});
+ const pending=loop.observePixels({id:'slow-frame'});loop.stop('user-stop');resolve({valid:true});
+ assert.equal((await pending).code,'OBSERVATION_SUPERSEDED');assert.equal(loop.snapshot().lastCycle,null);
+});
+test('a cycle action is single-attempt and cannot be duplicated',async()=>{
+ let release;const device={capabilities:{canRunAutopilot:true},execute:()=>new Promise(r=>{release=r})};
+ const {loop}=fixture({automaticInputEnabled:true,deviceBridge:device});loop.observe({id:'frame-1'});
+ const action={id:'tap-1',type:'tap',x:.5,y:.5},confirm={confirmed:true,actionId:'tap-1',cycleId:'cycle-1'};
+ const first=loop.executeConfirmed(action,confirm);
+ assert.equal(loop.snapshot().lastCycle.execution,'in_flight');
+ assert.equal((await loop.executeConfirmed(action,confirm)).code,'EXECUTION_ALREADY_ATTEMPTED');
+ release({ok:true});assert.equal((await first).ok,true);
+});
+test('a late execution result cannot mutate the newer cycle',async()=>{
+ let release;const device={capabilities:{canRunAutopilot:true},execute:()=>new Promise(r=>{release=r})};
+ const {loop}=fixture({automaticInputEnabled:true,deviceBridge:device});loop.observe({id:'frame-1'});
+ const first=loop.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'cycle-1'});
+ loop.observe({id:'frame-2'});release({ok:true});
+ assert.equal((await first).code,'EXECUTION_CONTEXT_CHANGED');assert.equal(loop.snapshot().lastCycle.id,'cycle-2');assert.equal(loop.snapshot().lastCycle.execution,'not_attempted');
+});
+test('stop propagates emergency stop to the device bridge',async()=>{
+ const {loop,calls}=fixture();loop.stop('panic');await new Promise(r=>setImmediate(r));
+ assert.ok(calls.some(x=>x[0]==='emergencyStop'&&x[1]==='panic'));
 });
