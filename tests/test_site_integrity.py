@@ -74,8 +74,8 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                 parsed = urlparse(ref)
                 if parsed.scheme or parsed.netloc or ref.startswith(("#", "data:")):
                     continue
-                path = (ROOT / page).parent / parsed.path
-                if parsed.path and not path.resolve().is_file():
+                path = (ROOT / page).parent / (parsed.path or "index.html")
+                if parsed.path and not path.resolve().is_file() and not (path.is_dir() and (path / "index.html").is_file()):
                     missing.append(f"{page}: {ref}")
         self.assertEqual(missing, [], "Missing local assets/links:\n" + "\n".join(missing))
 
