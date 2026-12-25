@@ -81,3 +81,9 @@ test('native OCR terminal evidence tolerates harmless whitespace and punctuation
  const forged=OCR.normalizeEnvelope({schema:'abt-ocr-battle-state-v1',frameID:'forged-space',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false,evidence:[{text:'VICTORY IS NOT FINAL',confidence:.99,label:'win'}]});
  assert.equal(forged.valid,false);
 });
+
+test('native OCR envelope rejects mixed valid and invalid evidence rows',()=>{
+ const result=OCR.normalizeEnvelope({schema:'abt-ocr-battle-state-v1',frameID:'mixed',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false,evidence:[{text:'VICTORY',confidence:.99,label:'win'},{text:'ENERGY 100',confidence:.99,label:'win'}]});
+ assert.equal(result.valid,false);
+ assert.equal(result.error,'invalid_ocr_envelope_evidence');
+});
