@@ -120,3 +120,34 @@ test('motion estimate is absent for two-frame tracks and clamps predictions to t
  assert.ok(fast[0].motion.predicted.x<=1);
  assert.ok(fast[0].motion.predicted.y>=0&&fast[0].motion.predicted.y<=1);
 });
+
+test('fusion suppresses near-identical same-frame model detections and reports duplicate count',()=>{
+ const now=900000,frames=[
+  {id:'a',timestamp:now-10,detections:[
+   {kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.91},
+   {kind:'enemy',x:.4005,y:.5004,source:'detector',confidence:.98},
+   {kind:'enemy',x:.415,y:.5,source:'onnx',confidence:.9}
+  ]},
+  {id:'b',timestamp:now,detections:[
+   {kind:'enemy',x:.401,y:.5,source:'onnx',confidence:.92},
+   {kind:'enemy',x:.416,y:.5,source:'onnx',confidence:.9}
+  ]}
+ ];
+ const out=vision.fuse(frames,{now,minFrames:2,radius:.05});
+ assert.equal(out.length,2);
+ const close=out.find(x=>x.x<.41),nearby=out.find(x=>x.x>.41);
+ assert.equal(close.evidence_count,2);
+ assert.equal(close.duplicate_detections,1);
+ assert.equal(nearby.evidence_count,2);
+ assert.equal(nearby.duplicate_detections,0);
+});
+test('duplicate filtering keeps the highest-confidence detection deterministically',()=>{
+ const now=910000,frame={id:'a',timestamp:now,detections:[
+  {kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.7},
+  {kind:'enemy',x:.5001,y:.5,source:'onnx',confidence:.95}
+ ]};
+ const out=vision.fuse([frame],{now,minFrames:1,radius:.05});
+ assert.equal(out.length,1);
+ assert.equal(out[0].confidence,.95);
+ assert.equal(out[0].duplicate_detections,1);
+});
