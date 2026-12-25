@@ -36,7 +36,7 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('VNRecognizeTextRequest', recognizer)
         self.assertIn('recognizer.recognize(frame)', app)
         self.assertIn('receivedFrames % 6 == 0', app)
-        self.assertIn('不是游戏物体检测器', recognizer) if '不是游戏物体检测器' in recognizer else self.assertIn('not a game-object detector', recognizer)
+        self.assertIn('not a game-object detector', recognizer)
 
     def test_capture_host_does_not_enable_dynamic_input(self):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
