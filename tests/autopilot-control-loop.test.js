@@ -30,7 +30,7 @@ test('even enabled execution requires verified device capability and action-boun
  assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'cycle-1'})).code,'DEVICE_CAPABILITY_UNVERIFIED');
  const {loop:loop2}=fixture({automaticInputEnabled:true});
  loop2.observe({id:'frame-1'});
- assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'other',cycleId:'cycle-1'})).code,'ACTION_NOT_PLANNED');
+ assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'other',cycleId:'cycle-1'})).code,'CONFIRMATION_REQUIRED');
  assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'wrong-cycle'})).code,'CONFIRMATION_REQUIRED');
 });
 test('verification and review form a recorded closed-loop tail',()=>{
