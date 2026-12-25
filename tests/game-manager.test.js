@@ -30,3 +30,6 @@ test('mission candidate and bot JSON are included in save and restore paths',()=
  assert.match(html,/missionCandidates:'missionCandidates',missionBots:'missionBots'/);
  assert.match(html,/e\.value=JSON\.stringify\(s\[k\],null,2\)/);
 });
+
+test('Game Manager provides versioned settings backup and guarded restore',()=>{assert.match(html,/id="exportState"/);assert.match(html,/id="stateBackupFile"/);assert.match(html,/id="importState"/);assert.match(html,/schema_version:1/);assert.match(html,/file\.size>1024\*1024/);assert.match(html,/abt-game-ops-state-backup/);assert.match(html,/恢复备份将替换当前保存的游戏运营配置/);assert.match(html,/当前配置未被覆盖/)});
+test('Game Manager restore validates screen, inventory and mission collections before replacing state',()=>{assert.match(html,/window\.ABTGameOperations\.screens\[s\.screen\]/);assert.match(html,/Array\.isArray\(s\.missionCandidates\)/);assert.match(html,/Array\.isArray\(s\.missionBots\)/);assert.match(html,/location\.reload\(\)/)});
