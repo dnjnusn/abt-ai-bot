@@ -12,7 +12,9 @@ function create(options={}){
   if(!frame||typeof frame!=='object')return 'frame_required';
   const {width,height,timestamp,data,rowBytes,pixelFormat='rgba8'}=frame;
   if(!finite(width)||!finite(height)||!finite(timestamp)||!Number.isInteger(width)||!Number.isInteger(height))return 'invalid_dimensions_or_timestamp';
-  if(width*height>maxPixels)return 'frame_too_large';\n  if(!['rgba8','bgra8'].includes(String(pixelFormat).toLowerCase()))return 'unsupported_pixel_format';\n  if(timestamp>now+100||now-timestamp>maxAge)return 'stale_or_future_frame';
+  if(width*height>maxPixels)return 'frame_too_large';
+  if(!['rgba8','bgra8'].includes(String(pixelFormat).toLowerCase()))return 'unsupported_pixel_format';
+  if(timestamp>now+100||now-timestamp>maxAge)return 'stale_or_future_frame';
   if(timestamp<=lastTimestamp)return 'non_monotonic_timestamp';
   if(!Number.isInteger(rowBytes)||rowBytes<width*4||!data||typeof data.length!=='number'||data.length<rowBytes*height)return 'invalid_pixel_buffer';
   return null;
