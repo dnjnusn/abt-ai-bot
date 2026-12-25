@@ -98,3 +98,10 @@ The new `autopilot-control-loop.js` composes observation, advisory decision, act
 - Added on-device `VNRecognizeTextRequest` over owned BGRA frames; OCR runs off the capture callback queue, sampled every six frames, with bounded results and confidence threshold.
 - UI displays a small OCR preview. This proves only source-level OCR wiring, not target-game object recognition, game-state detection, or actual OCR accuracy.
 - Added Swift XCTest source and Python static wiring checks. Native compilation and physical iPad performance/accuracy remain unverified.
+
+
+## 角色—武器组合决策复用增量 (2026-12-25)
+
+- `autopilot-decision-adapter.js` now reuses the existing `gameplay-advanced.rankLoadouts()` scorer alongside existing character and weapon rankings. It returns a bounded top-8 combined loadout advisory and evidence status; it does not auto-select or read the live game roster.
+- Added `tests/autopilot-loadout-integration.test.js` for target-fit/evidence ranking and missing-catalog behavior.
+- This closes a software integration gap for task 08, not live-game roster recognition or battle-tested loadout optimization.
