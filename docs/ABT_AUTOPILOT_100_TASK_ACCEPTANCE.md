@@ -156,3 +156,10 @@ Status key:
 - Target tracker now validates every detection index explicitly and rejects sparse arrays and array-shaped detection records instead of silently skipping holes.
 - Added regression tests proving malformed arrays do not enter retained tracking history.
 - This closes an input-shape ambiguity at the tracker boundary; exact-head CI is pending.
+
+
+## Current increment — detector/tracker malformed-input and lifecycle coverage (2026-12-25)
+- Both detector adapter and target tracker now reject sparse arrays and array-shaped records at their input boundaries.
+- Added tracker tests for exact stale/future timestamp boundaries, reset semantics, bounded frame history and snapshot ownership.
+- Added detector tests ensuring malformed rows are counted as invalid rather than silently accepted or misclassified as unknown game classes.
+- Exact-head CI must pass before treating these checks as accepted. No model accuracy, real-time iPad performance or dynamic input claim is made.
