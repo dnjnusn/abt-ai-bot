@@ -24,9 +24,9 @@ function report(session,sequence,outcome){
  if(!['succeeded','failed','skipped'].includes(outcome))fail('invalid controller outcome');
  session.history.push({sequence,outcome});
  session.pending=null;
+ session.at++;
  if(outcome!=='succeeded')session.status='paused';
- else if(session.at+1===session.steps.length){session.at++;session.status='completed'}
- else session.at++;
+ else if(session.at===session.steps.length)session.status='completed';
  return status(session);
 }
 function pause(session){if(!session||session.status!=='ready')fail('session cannot be paused');session.status='paused';return status(session)}
