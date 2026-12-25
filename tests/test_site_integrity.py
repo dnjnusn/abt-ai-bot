@@ -333,7 +333,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         source = (ROOT / "service-worker.js").read_text(encoding="utf-8")
         self.assertNotIn("abt-ai-bot-static-v4", source)
         for asset in ("./tactical-analysis.html", "./combat-knowledge.html", "./vision-archive.js",
-                      "./gameplay-workbench.html", "./gameplay-workbench.js", "./data-contracts.js"):
+                      "./gameplay-workbench.html", "./gameplay-workbench.js", "./data-contracts.js",
+                      "./tactical-synthesis.html", "./tactical-synthesis.js", "./battle-learning-loop.js",
+                      "./structure-analysis.js", "./target-priority.js"):
             self.assertIn("'" + asset + "'", source)
 
 if __name__ == "__main__":
