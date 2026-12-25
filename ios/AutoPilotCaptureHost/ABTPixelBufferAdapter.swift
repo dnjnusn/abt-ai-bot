@@ -38,7 +38,7 @@ enum ABTPixelBufferAdapter {
         let (byteCount, byteOverflow) = rowBytes.multipliedReportingOverflow(by: height)
         guard width > 0, height > 0, rowBytes >= minimumRowBytes,
               !pixelOverflow, !rowOverflow, !byteOverflow,
-              pixelCount <= 8_294_400 else {
+              pixelCount <= 8_294_400, byteCount <= 40_000_000 else {
             throw ABTPixelBufferAdapterError.invalidDimensions
         }
         guard CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess else {
