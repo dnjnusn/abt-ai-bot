@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
-REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html"}
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html", "strategy-library.html"}
 
 
 class AssetParser(HTMLParser):
@@ -178,7 +178,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                     self.fail(f"Insecure remote script source in {page}: {url}")
 
     def test_core_pages_have_mobile_viewports_keyboard_focus_and_touch_targets(self):
-        for name in ("index.html", "backup.html", "strategy-lab.html", "video-frame.html"):
+        for name in ("index.html", "backup.html", "strategy-lab.html", "strategy-library.html", "video-frame.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
             self.assertRegex(source, r"""name=["']viewport["']""")
             self.assertIn("@media", source)
@@ -192,7 +192,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_homepage_exposes_all_primary_workflows(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        for href in ("./mission.html", "./game-manager.html", "./experiment.html",
+        for href in ("./mission.html", "./game-manager.html", "./experiment.html", "./strategy-library.html",
                      "./strategy-lab.html", "./backup.html", "./dataset.html",
                      "./video-frame.html", "./prelabel.html", "./prepare.html", "./research.html"):
             self.assertIn('href="' + href + '"', source)
@@ -276,3 +276,21 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("尚无足够前后版本对照证明实际提速", tasks)
 if __name__ == "__main__":
     unittest.main()
+
+    def test_strategy_library_is_linked_cached_and_uses_validated_local_data(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        manager = (ROOT / "game-manager.html").read_text(encoding="utf-8")
+        page = (ROOT / "strategy-library.html").read_text(encoding="utf-8")
+        module = (ROOT / "strategy-playbooks.js").read_text(encoding="utf-8")
+        catalog = (ROOT / "docs/gameplay-strategy-playbooks.json").read_text(encoding="utf-8")
+        self.assertIn('href="./strategy-library.html"', index)
+        self.assertIn('href="./strategy-library.html"', manager)
+        self.assertIn("ABTPlaybooks.validateCatalog", page)
+        self.assertIn("ABTPlaybooks.search", page)
+        self.assertIn("textContent", page)
+        self.assertIn("duplicate playbook ID", module)
+        self.assertIn('"id": "beach-assault"', catalog)
+        self.assertIn('"id": "account-recovery"', catalog)
+        sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
+        for asset in ("./strategy-library.html", "./strategy-playbooks.js", "./docs/gameplay-strategy-playbooks.json"):
+            self.assertIn(asset, sw)
