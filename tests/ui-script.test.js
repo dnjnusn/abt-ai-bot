@@ -482,3 +482,11 @@ test('mission decision imports merge tasks without overwriting completed work',(
  assert.equal(result.items[0].done,true);
  assert.equal(result.items[1].action,'检查 TNT');
 });
+
+test('decision engine applies only exact-context validated empirical priority evidence',()=>{
+ const engine=fs.readFileSync('decision-engine.js','utf8');
+ assert.match(engine,/p\.status!=='validated_candidate'/);
+ assert.match(engine,/p\.tests<5/);
+ assert.match(engine,/p\.conservative_success_rate/);
+ assert.match(engine,/p\.level!==level/);
+});

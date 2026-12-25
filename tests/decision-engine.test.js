@@ -179,3 +179,25 @@ test('reachable target selector rejects back-facing, malformed and missing candi
  assert.equal(selectReachableTarget([],[],player,1,1),null);
  assert.equal(selectReachableTarget([{kind:'enemy',x:.8,y:.5}],[{target:{x:.8,y:.5}}],null,1,1),null);
 });
+
+test('same-scene verified empirical outcomes weakly adjust tactical priority',()=>{
+ const marks=[{kind:'player',x:.1,y:.5},{kind:'enemy',x:.8,y:.5}];
+ const base=rank(marks,null,{level:'L1',character:'Red',weapon:'Blaster'}).find(x=>x.action==='攻击敌方目标');
+ const strong=rank(marks,{policies:[{level:'L1',character:'Red',weapon:'Blaster',action:'攻击敌方目标',tests:10,status:'validated_candidate',conservative_success_rate:.9,avg_damage:0}]},{level:'L1',character:'Red',weapon:'Blaster'}).find(x=>x.action==='攻击敌方目标');
+ const weak=rank(marks,{policies:[{level:'L1',character:'Red',weapon:'Blaster',action:'攻击敌方目标',tests:10,status:'validated_candidate',conservative_success_rate:.1,avg_damage:0}]},{level:'L1',character:'Red',weapon:'Blaster'}).find(x=>x.action==='攻击敌方目标');
+ assert.equal(strong.priority,base.priority-1);
+ assert.equal(weak.priority,base.priority+1);
+ assert.match(strong.reason,/同关卡实战弱校正 10 次/);
+});
+test('empirical priority adjustment requires exact context and sufficient validated evidence',()=>{
+ const marks=[{kind:'player',x:.1,y:.5},{kind:'enemy',x:.8,y:.5}],base=rank(marks,null,{level:'L1',character:'Red',weapon:'Blaster'}).find(x=>x.action==='攻击敌方目标');
+ for(const policy of [
+  {level:'L2',character:'Red',weapon:'Blaster',action:'攻击敌方目标',tests:20,status:'validated_candidate',conservative_success_rate:.99,avg_damage:0},
+  {level:'L1',character:'Red',weapon:'Blaster',action:'攻击敌方目标',tests:4,status:'validated_candidate',conservative_success_rate:.99,avg_damage:0},
+  {level:'L1',character:'Red',weapon:'Blaster',action:'攻击敌方目标',tests:20,status:'provisional',conservative_success_rate:.99,avg_damage:0}
+ ]){
+  const result=rank(marks,{policies:[policy]},{level:'L1',character:'Red',weapon:'Blaster'}).find(x=>x.action==='攻击敌方目标');
+  assert.equal(result.priority,base.priority);
+  assert.doesNotMatch(result.reason,/实战弱校正/);
+ }
+});
