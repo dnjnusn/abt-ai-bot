@@ -36,7 +36,7 @@ test('aspect ratio corrects tactical distance for wide screenshots',()=>{const m
 test('ballistic solver returns low and high arcs for calibrated inputs',()=>{const r=solveBallisticAngles(5,0,10,10);assert.ok(r);assert.ok(r.low>0&&r.low<45);assert.ok(r.high>45&&r.high<90);});
 test('ballistic solver rejects unreachable targets and invalid calibration',()=>{assert.equal(solveBallisticAngles(20,0,5,10),null);assert.equal(solveBallisticAngles(5,0,0,10),null);assert.equal(solveBallisticAngles(-1,0,5,10),null);});
 
-test('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,inlier_count:2,outlier_count:1,speed:10,gravity:5,speed_mad:1,gravity_mad:1,speed_relative_mad:.1,gravity_relative_mad:.2,quality_status:'存在异常校准样本：请复核原始记录',reliability:'存在异常校准样本：请复核原始记录'});});
+test('calibration requires three matching samples and uses medians',()=>{const rows=[{character:'擎天柱',weapon:'主炮',speed:9,gravity:4},{character:'擎天柱',weapon:'主炮',speed:10,gravity:5},{character:'擎天柱',weapon:'主炮',speed:100,gravity:50},{character:'红鸟',weapon:'主炮',speed:1,gravity:1}];assert.equal(summarizeCalibration(rows.slice(0,2),{character:'擎天柱',weapon:'主炮'}),null);assert.deepEqual(summarizeCalibration(rows,{character:'擎天柱',weapon:'主炮'}),{character:'擎天柱',weapon:'主炮',evidence_count:3,inlier_count:2,outlier_count:1,speed:10,gravity:5,speed_mad:1,gravity_mad:1,speed_relative_mad:.1,gravity_relative_mad:.2,usable_for_target_selection:false,quality_status:'存在异常校准样本：请复核原始记录',reliability:'存在异常校准样本：请复核原始记录'});});
 test('calibration rejects invalid samples and mismatched weapons',()=>{assert.equal(summarizeCalibration([{character:'A',weapon:'X',speed:0,gravity:2},{character:'A',weapon:'Y',speed:2,gravity:2},{character:'A',weapon:'X',speed:2,gravity:2}],{character:'A',weapon:'X'}),null);});
 
 test('weapon-specific policies never mix results from another weapon',()=>{const p={policies:[{level:'1-1',character:'红鸟',weapon:'主炮',action:'主炮策略',tests:5,status:'validated_candidate',success_rate:.8,avg_damage:0},{level:'1-1',character:'红鸟',weapon:'副炮',action:'副炮策略',tests:5,status:'validated_candidate',success_rate:1,avg_damage:0}]};const a=rank([],p,{level:'1-1',character:'红鸟',weapon:'主炮'});assert.ok(a.some(x=>x.action==='参考实测策略：主炮策略'));assert.equal(a.some(x=>x.action==='参考实测策略：副炮策略'),false);assert.equal(rank([],p,{level:'1-1',character:'红鸟'}).some(x=>x.action.startsWith('参考实测策略：')),false);});
@@ -283,4 +283,23 @@ test('calibration keeps consistent samples clean and reports zero outliers',()=>
  const r=summarizeCalibration(rows,{character:'A',weapon:'X'});
  assert.equal(r.outlier_count,0);assert.equal(r.inlier_count,4);
  assert.match(r.quality_status,/波动较低/);
+});
+
+test('calibration quality gate permits only stable, outlier-free empirical parameters',()=>{
+ const rows=[9.9,10,10.1,10.05].map(speed=>({character:'A',weapon:'X',speed,gravity:5}));
+ const calibration=summarizeCalibration(rows,{character:'A',weapon:'X'});
+ assert.equal(calibration.usable_for_target_selection,true);
+ const marks=[{kind:'enemy',x:.8,y:.5}],ranked=[{action:'攻击敌方目标',priority:2,target:{x:.8,y:.5}}],player={x:.1,y:.5};
+ assert.ok(selectReachableTarget(marks,ranked,player,calibration));
+});
+test('calibration quality gate blocks outliers, noisy samples, and insufficient evidence',()=>{
+ const make=(speeds,gravities)=>speeds.map((speed,i)=>({character:'A',weapon:'X',speed,gravity:gravities[i]}));
+ const noisy=summarizeCalibration(make([5,10,15,20],[2,5,8,11]),{character:'A',weapon:'X'});
+ const outlier=summarizeCalibration(make([9,10,100],[4,5,50]),{character:'A',weapon:'X'});
+ const few=summarizeCalibration(make([10,10],[5,5]),{character:'A',weapon:'X'});
+ assert.equal(noisy.usable_for_target_selection,false);
+ assert.equal(outlier.usable_for_target_selection,false);
+ assert.equal(few,null);
+ const marks=[{kind:'enemy',x:.8,y:.5}],ranked=[{action:'攻击敌方目标',priority:2,target:{x:.8,y:.5}}],player={x:.1,y:.5};
+ for(const calibration of [noisy,outlier])assert.equal(selectReachableTarget(marks,ranked,player,calibration),null);
 });
