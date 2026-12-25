@@ -8,7 +8,7 @@ test('ONNX prelabels convert normalized boxes into bounded center-point tracking
 });
 test('ONNX adapter requires explicit scene identity and rejects malformed predictions',()=>{
  assert.throws(()=>adapter.toTrackingFrames(bundle([image('a.png')]),{levelId:'L1'}),/level_id 和 battle_id/);
- assert.throws(()=>adapter.toTrackingFrames(bundle([image('a.png')]),{levelId:'L1',battleId:'B1'}).frames[0].marks.length===0);
+ assert.throws(()=>adapter.toTrackingFrames(bundle([]),{levelId:'L1',battleId:'B1'}),/最多支持30张图片/);
  const bad=image('bad.png');bad.boxes[0].x=.9;bad.boxes[0].w=.2;
  assert.throws(()=>adapter.toTrackingFrames(bundle([bad]),{levelId:'L1',battleId:'B1'}),/预测框无效/);
 });
