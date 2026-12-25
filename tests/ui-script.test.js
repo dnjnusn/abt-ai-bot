@@ -798,3 +798,7 @@ test('ONNX prelabel bounds decoded screenshot dimensions and inference output wo
  for(const snippet of ['w>12000','h>12000','w*h>40000000','size>2048','size<64','t.data.length>2000000','shape[1]>100000','count>100000','!Number.isFinite(score)'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:inference'}));
 });
+
+test('vision archive retains export object URL briefly for mobile download handoff',()=>{
+ const html=fs.readFileSync('vision-archive.html','utf8');assert.ok(html.includes('setTimeout(()=>URL.revokeObjectURL(a.href),1500)'));assert.ok(!html.includes('a.click();URL.revokeObjectURL(a.href)'));
+});
