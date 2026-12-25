@@ -57,6 +57,22 @@ class OfficialSourceSecurityTests(unittest.TestCase):
         self.assertIn("Tap to aim", article["text"])
         self.assertEqual(len(links), 1)
 
+    def test_parser_extracts_article_heading_and_page_title(self):
+        parser = PageParser()
+        parser.feed('<html><head><title>Article title — Angry Birds Transformers Help Center</title></head><body><h1>Real article heading</h1></body></html>')
+        self.assertEqual(parser.article_title, "Real article heading")
+
+    def test_collect_page_prefers_heading_and_falls_back_to_page_title(self):
+        from unittest.mock import patch
+        url = "https://" + ALLOWED + "/hc/en/article"
+        for html, expected in (
+            ("<title>Page title</title><h1>Article heading</h1><p>Body</p>", "Article heading"),
+            ("<title>Page title — Angry Birds Transformers Help Center</title><p>Body</p>", "Page title"),
+        ):
+            with patch("scripts.collect_official_sources.fetch", return_value=html):
+                article, _ = collect_page(url)
+            self.assertEqual(article["title"], expected)
+
     def test_fetch_has_bounded_timeout_and_response_size(self):
         self.assertEqual(FETCH_TIMEOUT, 15)
         self.assertEqual(MAX_RESPONSE_BYTES, 2_000_000)
