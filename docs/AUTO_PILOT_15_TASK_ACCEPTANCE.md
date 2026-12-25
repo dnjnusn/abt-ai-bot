@@ -61,3 +61,6 @@
 - **P3 原生采集宿主原型**：新增 `ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift`，使用 ScreenCaptureKit 接收用户授权的 `SCContentFilter` 并输出带时间戳的 `CVPixelBuffer`。此为未编译原型；没有 Xcode 工程、签名、真机运行和目标游戏捕获证据。
 - **动态跨 App 触控**：仍未实现。不得以 Switch Control 预设手势或适配器声明冒充 AI 动态触控。
 - **自动战斗**：仍未通过实机闭环验收；执行保持关闭。
+
+
+- **BGRA buffer bridge increment:** Added `ABTPixelBufferAdapter.swift`, which copies BGRA `CVPixelBuffer` memory into owned `Data` with dimensions, row stride and millisecond presentation timestamp. `ABTScreenCaptureHost` now forwards this payload to its frame handler and reports conversion errors separately. Added JS gateway tests for padded BGRA8 row strides and truncated buffers. Swift compilation and iPad execution remain unverified.
