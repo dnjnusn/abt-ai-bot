@@ -1,0 +1,6 @@
+'use strict';
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTAutoOutcome=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+const LABELS={win:new Set(['victory','win','level_complete','胜利','关卡完成']),loss:new Set(['defeat','loss','game_over','失败','战败']),active:new Set(['battle','playing','战斗中','进行中'])};
+function detect(input={}){const explicit=String(input.phase||'').trim().toLowerCase();if(['win','loss','active'].includes(explicit))return {status:explicit,confidence:1,source:'explicit_state',confirmed:true};const labels=(Array.isArray(input.detections)?input.detections:[]).filter(x=>x&&x.kind==='ui'&&Number.isFinite(x.confidence)&&x.confidence>=.9).map(x=>String(x.label||'').trim().toLowerCase());for(const status of ['win','loss','active'])if(labels.some(x=>LABELS[status].has(x)))return {status,confidence:.9,source:'high_confidence_ui_label',confirmed:status!=='active'};return {status:'unknown',confidence:0,source:'insufficient_evidence',confirmed:false,requires_review:true,reason:'没有明确且高置信度的胜负界面证据；不猜测战斗结果'}}
+return {detect}
+});
