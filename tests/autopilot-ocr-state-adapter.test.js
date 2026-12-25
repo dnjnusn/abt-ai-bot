@@ -87,3 +87,24 @@ test('native OCR envelope rejects mixed valid and invalid evidence rows',()=>{
  assert.equal(result.valid,false);
  assert.equal(result.error,'invalid_ocr_envelope_evidence');
 });
+
+test('OCR row adapter rejects forged confidence above one and array-shaped rows',()=>{
+ const over=OCR.normalize([{text:'VICTORY',confidence:1.5}]);
+ assert.equal(over.status,'unknown');assert.equal(over.meta.rejected.invalid,1);
+ const shaped=OCR.normalize([Object.assign([1],{text:'VICTORY',confidence:.99})]);
+ assert.equal(shaped.status,'unknown');assert.equal(shaped.meta.rejected.invalid,1);
+});
+test('OCR row adapter accounts for sparse and unscanned evidence rows',()=>{
+ const sparse=new Array(2);sparse[1]={text:'VICTORY',confidence:.99};
+ const out=OCR.normalize(sparse);
+ assert.equal(out.status,'win');assert.equal(out.meta.rejected.invalid,1);assert.equal(out.meta.scanned,2);
+ const limited=OCR.normalize([{text:'ENERGY',confidence:.99},{text:'VICTORY',confidence:.99}],{maxRows:1});
+ assert.equal(limited.status,'unknown');assert.equal(limited.meta.unscanned,1);
+});
+test('native OCR envelope rejects sparse and array-shaped evidence rows',()=>{
+ const base={schema:'abt-ocr-battle-state-v1',frameID:'shape',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false};
+ const sparse=new Array(2);sparse[0]={text:'VICTORY',confidence:.99,label:'win'};
+ assert.equal(OCR.normalizeEnvelope({...base,evidence:sparse}).valid,false);
+ const shaped=Object.assign([1],{text:'VICTORY',confidence:.99,label:'win'});
+ assert.equal(OCR.normalizeEnvelope({...base,evidence:[shaped]}).valid,false);
+});
