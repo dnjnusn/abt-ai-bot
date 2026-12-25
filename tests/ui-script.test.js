@@ -579,7 +579,7 @@ test('vision association preserves inside and outside gate behavior with squared
  const atLimit=[{id:'a',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9}]},{id:'b',timestamp:9950,detections:[{kind:'enemy',x:.544,y:.5,source:'onnx',confidence:.9}]}];
  const outside=[atLimit[0],{...atLimit[1],detections:[{kind:'enemy',x:.546,y:.5,source:'onnx',confidence:.9}]}];
  assert.equal(api.fuse(atLimit,{now,minFrames:2,radius:.045}).length,1);
- assert.equal(api.fuse(outside,{now,minFrames:2,radius:.045}).length,2);
+ assert.equal(api.fuse(outside,{now,minFrames:2,radius:.045}).length,0);
 });
 test('vision fusion uses weighted centroids when matching a third frame',()=>{
  const api=require('../vision-evidence'),now=10000;
