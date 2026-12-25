@@ -834,3 +834,9 @@ test('batch completion replaces last-model predictions with the best-model previ
  const html=fs.readFileSync('prelabel.html','utf8'),start=html.indexOf("$('batchEvaluate').onclick"),end=html.indexOf("$('evaluate').onclick",start),batch=html.slice(start,end);
  assert.ok(start>=0&&end>start);assert.ok(batch.includes('results=bestModelResults.map'));assert.ok(batch.includes('failures=[...bestModelFailures]'));assert.ok(batch.includes('当前预览已切换为最佳模型'));
 });
+
+test('release audit requires hardened archive and battle learning modules',()=>{
+ const audit=fs.readFileSync('scripts/release-audit.js','utf8'),sw=fs.readFileSync('service-worker.js','utf8');
+ for(const asset of ["'vision-archive.js'","'battle-learning-loop.js'"])assert.ok(audit.includes(asset),asset);
+ for(const asset of ["'./vision-archive.js'","'./battle-learning-loop.js'"])assert.ok(sw.includes(asset),asset);
+});
