@@ -49,7 +49,7 @@ function rank(input=[],policy,context={}){
   const imminent=['danger','projectile'].some(k=>of(k).some(m=>dist(m)<.18));
   emit({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
  }
- const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];for(const [kind,items] of byKind){const visible=player?items.filter(m=>m.x>=player.x):items;if(['enemy','shooter','structure','wood','glass'].includes(kind))targets.push(...visible);if(kind==='enemy'||kind==='shooter')hostiles.push(...visible);if(kind==='tnt')tnts.push(...visible)}
+ const near=(a,b,r=.12)=>{const dx=(a.x-b.x)*aspectRatio,dy=a.y-b.y;return dx*dx+dy*dy<=r*r},targets=[],hostiles=[],tnts=[];for(const [kind,items] of byKind){const visible=player?items.filter(m=>m.x>=player.x):items;if(['enemy','shooter','structure','wood','glass'].includes(kind))targets.push(...visible);if(kind==='enemy'||kind==='shooter')hostiles.push(...visible);if(kind==='tnt')tnts.push(...visible)}
  const spatial=(nodes,r)=>{
   const cells=new Map(),key=(x,y)=>x*65536+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];
   for(let i=0;i<nodes.length;i++){const [x,y]=cell(nodes[i]),k=key(x,y),bucket=cells.get(k);if(bucket)bucket.push(i);else cells.set(k,[i])}
