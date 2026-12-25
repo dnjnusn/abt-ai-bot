@@ -1,32 +1,31 @@
 # ABT 研究知识索引
 
-- 更新时间：2026-12-25T04:50:37.610246+00:00
-- 索引记录：54
+- 更新时间：2026-12-25T07:29:30.014486+00:00
+- 索引记录：53
 - 可训练视觉素材：0（以独立授权审核报告为准）
 - 方法：公开资料关键词分类；不是AI模型推理或视频内容理解。
 
-## 角色与队友（53）
+## 角色与队友（52）
 
 - [3 BEST COMBOS for Missions! | Angry Birds Transformers](https://www.youtube.com/watch?v=BoYRr01-Mgw) — youtube_metadata / metadata_only
 - [Angry Birds 2 - Play as Leonard Tutorial](https://www.youtube.com/watch?v=pOE3odTt47U) — youtube_metadata / metadata_only
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
 - [Angry Birds Transformers (by Rovio Entertainment Ltd) - iOS / Android - Walkthrough - Part 1](https://www.youtube.com/watch?v=0VUHRQwb4Hw) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)](https://www.youtube.com/watch?v=D0pcEW549l0) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 15 - Thundercracker Goes Ballistic](https://www.youtube.com/watch?v=HCQlxuqzJgM) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 23 - Energon Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=Alro4vp5RF4) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 27 - New Update 2025 (iOS, Android)](https://www.youtube.com/watch?v=k4h74NBPQlE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown](https://www.youtube.com/watch?v=uxQcqjzKFYA) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers // Full Game Walkthrough](https://www.youtube.com/watch?v=9IMfboxXcA4) — youtube_metadata / metadata_only
 - [Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig](https://www.youtube.com/watch?v=9NODh3mo6Io) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Android Walkthrough - Part 3 -](https://www.youtube.com/watch?v=BZN3Y15EyZM) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Apple App Store listing](https://apps.apple.com/us/app/angry-birds-transformers/id869231055) — research_reference / reference_only
 - [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
 - [Angry Birds Transformers game image listing](https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers) — research_reference / reference_only
 - [Angry Birds Transformers Google Play listing](https://play.google.com/store/apps/details?id=com.rovio.angrybirdstransformers) — research_reference / reference_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
 - [Angry Birds Transformers Optimus Prime Gameplay Guide](https://www.youtube.com/watch?v=ROskZgjj494) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Soundblaster Gameplay Guide](https://www.youtube.com/watch?v=IduIEiQR9Q4) — youtube_metadata / metadata_only
 - [Can I backup my progress to iCloud / 3rd party backup application?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2139-can-i-backup-my-progress-to-icloud-3rd-party-backup-application) — official_support / article_text_collected
 - [Can you brief me on the controls?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2134-can-you-brief-me-on-the-controls) — official_support / article_text_collected
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account) — official_support / article_text_collected
@@ -90,27 +89,26 @@
 
 - [Live Events Explained](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained) — official_support / article_text_collected
 
-## 变形与载具（52）
+## 变形与载具（51）
 
 - [3 BEST COMBOS for Missions! | Angry Birds Transformers](https://www.youtube.com/watch?v=BoYRr01-Mgw) — youtube_metadata / metadata_only
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
 - [Angry Birds Transformers (by Rovio Entertainment Ltd) - iOS / Android - Walkthrough - Part 1](https://www.youtube.com/watch?v=0VUHRQwb4Hw) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)](https://www.youtube.com/watch?v=D0pcEW549l0) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 15 - Thundercracker Goes Ballistic](https://www.youtube.com/watch?v=HCQlxuqzJgM) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 23 - Energon Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=Alro4vp5RF4) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 27 - New Update 2025 (iOS, Android)](https://www.youtube.com/watch?v=k4h74NBPQlE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown](https://www.youtube.com/watch?v=uxQcqjzKFYA) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers // Full Game Walkthrough](https://www.youtube.com/watch?v=9IMfboxXcA4) — youtube_metadata / metadata_only
 - [Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig](https://www.youtube.com/watch?v=9NODh3mo6Io) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Android Walkthrough - Part 3 -](https://www.youtube.com/watch?v=BZN3Y15EyZM) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Apple App Store listing](https://apps.apple.com/us/app/angry-birds-transformers/id869231055) — research_reference / reference_only
 - [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
 - [Angry Birds Transformers game image listing](https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers) — research_reference / reference_only
 - [Angry Birds Transformers Google Play listing](https://play.google.com/store/apps/details?id=com.rovio.angrybirdstransformers) — research_reference / reference_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
 - [Angry Birds Transformers Optimus Prime Gameplay Guide](https://www.youtube.com/watch?v=ROskZgjj494) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Soundblaster Gameplay Guide](https://www.youtube.com/watch?v=IduIEiQR9Q4) — youtube_metadata / metadata_only
 - [Can I backup my progress to iCloud / 3rd party backup application?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2139-can-i-backup-my-progress-to-icloud-3rd-party-backup-application) — official_support / article_text_collected
 - [Can you brief me on the controls?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2134-can-you-brief-me-on-the-controls) — official_support / article_text_collected
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account) — official_support / article_text_collected
@@ -147,7 +145,7 @@
 
 ## 能量与资源（12）
 
-- [Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)](https://www.youtube.com/watch?v=D0pcEW549l0) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 23 - Energon Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=Alro4vp5RF4) — youtube_metadata / metadata_only
 - [Gameplay](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay) — official_support / article_text_collected
 - [Live Events Explained](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained) — official_support / article_text_collected
 - [Plasma Explained](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2153-plasma-explained) — official_support / article_text_collected
@@ -163,15 +161,15 @@
 ## 玩法与操作（38）
 
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
+- [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)](https://www.youtube.com/watch?v=D0pcEW549l0) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 15 - Thundercracker Goes Ballistic](https://www.youtube.com/watch?v=HCQlxuqzJgM) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 23 - Energon Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=Alro4vp5RF4) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 27 - New Update 2025 (iOS, Android)](https://www.youtube.com/watch?v=k4h74NBPQlE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
 - [Angry Birds Transformers Optimus Prime Gameplay Guide](https://www.youtube.com/watch?v=ROskZgjj494) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Soundblaster Gameplay Guide](https://www.youtube.com/watch?v=IduIEiQR9Q4) — youtube_metadata / metadata_only
 - [Can I backup my progress to iCloud / 3rd party backup application?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2139-can-i-backup-my-progress-to-icloud-3rd-party-backup-application) — official_support / article_text_collected
 - [Can you brief me on the controls?](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2134-can-you-brief-me-on-the-controls) — official_support / article_text_collected
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account) — official_support / article_text_collected
