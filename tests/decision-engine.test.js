@@ -128,7 +128,7 @@ test('ballistic solver rejects overflowed intermediate calculations',()=>{
 });
 
 test('spatial-index boolean queries preserve TNT and hostile proximity recommendations',()=>{
- const marks=[{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.49,y:.5},{kind:'enemy',x:.55,y:.5},{kind:'buddy',x:.2,y:.5},{kind:'structure',x:.56,y:.5}];
+ const marks=[{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.49,y:.5},{kind:'enemy',x:.55,y:.5},{kind:'shooter',x:.65,y:.5},{kind:'buddy',x:.2,y:.5},{kind:'structure',x:.56,y:.5}];
  const r=rank(marks);
  assert.ok(r.some(x=>x.action==='队友攻击候选：优先检查密集目标区'));
  assert.ok(r.some(x=>x.action==='检查敌方附近支撑结构'));
