@@ -199,3 +199,5 @@ Status key:
 - Repaired the SwiftUI capture host's journal integration and added explicit JSONL ShareLink export plus clear-log action. This remains file-based export, not live JS transport.
 - Added overflow-checked pixel-count, row-byte, and payload-size arithmetic before native frame copies and Vision OCR; added integer-overflow regression tests.
 - Source and static checks are updated; macOS XcodeGen/Swift build remains the required compiler gate.
+
+- Added a single-slot OCR worker permit: when Vision falls behind, sampled frames are skipped rather than queued as unbounded full-resolution buffers; skipped work is surfaced in the host UI.
