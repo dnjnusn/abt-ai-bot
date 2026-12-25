@@ -3,7 +3,9 @@ const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n));
 const MODEL=new Set(['model','onnx','detector']);
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
- return marks.filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence)).map(m=>({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'}));
+ const out=[];
+ for(const m of marks)if(m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence))out.push({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'});
+ return out;
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
  if(!Array.isArray(frames)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');

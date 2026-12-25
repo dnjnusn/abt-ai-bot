@@ -97,9 +97,13 @@ function rank(input=[],policy,context={}){
 }
 function selectReachableTarget(marks=[],ranked=[],player,speed,gravity,aspectRatio=1){
  if(!player||![player.x,player.y,speed,gravity,aspectRatio].every(Number.isFinite)||speed<=0||gravity<=0||aspectRatio<=0||!Array.isArray(marks)||!Array.isArray(ranked))return null;
+ const wanted=new Set();
+ for(const item of ranked)if(item?.target)wanted.add(item.target.x+'|'+item.target.y);
+ if(!wanted.size)return null;
  const candidates=new Map();
  for(const m of marks)if(m&&['enemy','shooter','tnt'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=player.x){
-  const key=m.x+'|'+m.y,group=candidates.get(key);if(group)group.push(m);else candidates.set(key,[m]);
+  const key=m.x+'|'+m.y;if(!wanted.has(key))continue;
+  const group=candidates.get(key);if(group)group.push(m);else candidates.set(key,[m]);
  }
  for(const item of ranked){
   if(!item?.target)continue;
