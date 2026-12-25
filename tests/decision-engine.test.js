@@ -240,3 +240,12 @@ test('vision fusion is deterministic when frames arrive out of timestamp order',
  assert.deepEqual(shuffled,chronological);
  assert.deepEqual(chronological.map(x=>x.frame_ids),[frames.map(x=>x.id),frames.map(x=>x.id)]);
 });
+test('reachable target index stores only coordinates requested by ranked candidates',()=>{
+ const player={x:.02,y:.5},marks=[{kind:'player',...player}],ranked=[];
+ for(let i=0;i<10000;i++)marks.push({kind:i%2?'enemy':'shooter',x:.05+(i%900)/1000,y:.02+((i*37)%950)/1000});
+ const target={kind:'tnt',x:.92,y:.5};marks.push(target);
+ ranked.push({action:'high priority',priority:1,target:{x:.92,y:.5}});
+ const selected=selectReachableTarget(marks,ranked,player,2,1,1);
+ assert.equal(selected.target,target);
+ assert.equal(selected.action,'high priority');
+});
