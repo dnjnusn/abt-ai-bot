@@ -191,8 +191,6 @@ class ConvertYoloTests(unittest.TestCase):
             report = json.loads((root / "validation-report.json").read_text())
             self.assertIn("Invalid annotation reference: 1", report["invalid_annotations"])
 
-if __name__ == "__main__":
-    unittest.main()
 
     def test_coco_pixel_boxes_use_image_index_without_changing_conversion(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -208,3 +206,37 @@ if __name__ == "__main__":
                 (root / "labels/shot.txt").read_text().strip(),
                 "0 0.200000 0.200000 0.200000 0.200000"
             )
+
+    def test_coco_image_ids_must_be_unique_non_negative_integers(self):
+        for image_id in ("1", -1, [], {}):
+            with self.subTest(image_id=image_id), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source = self.make_dataset(root, {
+                    "categories": [{"id": 1, "name": "enemy"}],
+                    "images": [{"id": image_id, "file_name": "shot.png", "width": 10, "height": 10}],
+                    "annotations": []
+                })
+                with self.assertRaises(ValueError):
+                    convert(source, root)
+                report = json.loads((root / "validation-report.json").read_text())
+                self.assertFalse(report["valid"])
+                self.assertTrue(any("image id" in error for error in report["invalid_annotations"]))
+
+    def test_coco_pixel_boxes_use_image_index_without_changing_conversion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "categories": [{"id": 7, "name": "enemy"}],
+                "images": [{"id": 41, "file_name": "shot.png", "width": 200, "height": 100}],
+                "annotations": [{"id": 9, "image_id": 41, "category_id": 7, "bbox": [20, 10, 40, 20]}]
+            })
+            report = convert(source, root)
+            self.assertTrue(report["valid"])
+            self.assertEqual(
+                (root / "labels/shot.txt").read_text().strip(),
+                "0 0.200000 0.200000 0.200000 0.200000"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

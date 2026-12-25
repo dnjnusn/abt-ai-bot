@@ -93,8 +93,8 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
         # COCO exports instead require unique numeric image IDs.
         if not native:
             image_id = image.get("id")
-            if image_id is None or image_id in by_id:
-                errors.append(f"Missing or duplicate image id: {image_id}")
+            if type(image_id) is not int or image_id < 0 or image_id in by_id:
+                errors.append(f"Missing, invalid, or duplicate image id: {image_id}")
             else:
                 by_id[image_id] = image
         try:
