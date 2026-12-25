@@ -109,3 +109,12 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - `autopilot-orchestrator.detectOutcome({ocr})` 将 OCR 信号送入现有胜负检测器；新增 `tests/autopilot-ocr-state-adapter.test.js` 覆盖正向、低置信度、非精确文本、矛盾信号和集成路径。
 - Apple ScreenCaptureKit 文档支持用户授权的 iPadOS 画面流；Apple 将 XCUIAutomation 定义为 Xcode UI 测试工具，而不是普通上架 App 对其他 App 动态注入触控的通用 API。当前审计未找到可用于本产品的公开动态跨 App 触控 API。
 - 当前原生 Swift OCR 结果仍只显示在 Capture Host UI，尚未直接传输到 JS orchestrator；该跨运行时数据桥仍未完成。动态触控仍未实现，`automatic_input_enabled=false`。
+
+
+## Native OCR terminal-state envelope increment (2026-12-25)
+
+- The iPad capture host now classifies only exact, high-confidence terminal phrases in English and Simplified Chinese using `ABTOCRBattleState`. Conflicting win/loss phrases remain unknown.
+- Each sampled OCR result is encoded as versioned JSON (`abt-ocr-battle-state-v1`) containing frame ID, presentation timestamp, status, confidence evidence, and conflict flag; the Capture Host UI exposes the JSON for inspection/copying.
+- The JavaScript adapter validates the same envelope schema via `normalizeEnvelope`, and `autopilot-orchestrator.detectOutcome({ocrEnvelope})` routes valid evidence through the existing outcome verifier. JS tests cover valid and contradictory envelopes; Swift XCTest covers classification, Chinese phrases, conflict handling, and Codable round-trip.
+- **Remaining integration boundary:** this is a defined native-to-JS data contract, not a live transport. The standalone SwiftUI host currently displays the JSON; it does not yet send it to a running JavaScript engine. Do not claim a fully connected real-time native-to-JS closed loop.
+- Native Swift code and XCTest are not yet confirmed compiled or run on an iPad. Keep dynamic cross-app input disabled.
