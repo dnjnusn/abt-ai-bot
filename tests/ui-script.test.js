@@ -790,3 +790,5 @@ test('tactical synthesis workbench is iPad responsive, bounded and manual-confir
 test('main dashboard links to the multi-source tactical synthesis workbench',()=>{
  const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('href="./tactical-synthesis.html"'));
 });
+
+test('gameplay workbench supports bounded JSON file import and waits for catalog',()=>{const html=fs.readFileSync('gameplay-workbench.html','utf8');for(const x of ['id="snapshot-file"','file.size>2*1024*1024','await file.text()','ABTGameplayWorkbench.parseAndValidate(raw)','await catalogReady','endsWith(\'.json\')'])assert.ok(html.includes(x),x);const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'gameplay-workbench.html:inline'}));});
