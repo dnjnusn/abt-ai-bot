@@ -90,6 +90,7 @@ function evaluateMissionEconomics(missions=[]){
  rows.sort((a,b)=>b.net_value_per_hour-a.net_value_per_hour||a.id.localeCompare(b.id));
  return {evaluated:rows.length,results:rows,assumptions:'奖励估值、资源成本估值和机会成本均由用户输入；不代表游戏内真实掉落或固定兑换比例。'};
 }
+function assessResourceBudget(resources=[]){if(!Array.isArray(resources)||resources.length>100)throw new TypeError('resources must be an array of at most 100 items');const seen=new Set(),rows=[];for(const x of resources){const id=String(x?.id??x?.name??'').trim().slice(0,80),balance=Number(x?.balance),reserve=Number(x?.reserve??0),planned=Number(x?.planned_spend??0);if(!id||seen.has(id)||![balance,reserve,planned].every(Number.isFinite)||balance<0||reserve<0||planned<0)continue;seen.add(id);const available=balance-reserve-planned;rows.push({id,name:String(x.name||id).slice(0,80),unit:String(x.unit||'单位').slice(0,20),balance,reserve,planned_spend:planned,remaining:available,status:available<0?'shortage':available===0?'at_reserve':'available',shortage:Math.max(0,-available),source:String(x.source||'玩家输入').slice(0,80)})}return {evaluated:rows.length,shortage_count:rows.filter(x=>x.shortage>0).length,resources:rows,assumptions:'余额、保留量和计划支出均由玩家输入；不读取或推测游戏账户，不执行购买或资源消耗。'}}
 function rankEventStrategies(candidates=[],objective='balanced'){
  const allowed=new Set(['score','clear','resource_efficiency','low_risk','balanced']);
  if(!Array.isArray(candidates)||!allowed.has(objective))throw new TypeError('invalid event strategy input');
@@ -130,5 +131,5 @@ function detectOperationConflicts(items=[],limits={}){
  conflicts.sort((a,b)=>a.type.localeCompare(b.type)||String(a.resource).localeCompare(String(b.resource))||a.operation_ids.join('|').localeCompare(b.operation_ids.join('|')));
  return {checked_operations:rows.length,conflict_count:conflicts.length,conflicts,valid:conflicts.length===0};
 }
-const api={buildPlan,rankEventStrategies,planMissionWindows,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+const api={buildPlan,assessResourceBudget,rankEventStrategies,planMissionWindows,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
