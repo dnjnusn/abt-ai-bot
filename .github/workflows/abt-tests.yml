@@ -14,6 +14,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - 'dataset/**'
+      - 'ios/**'
       - '.github/workflows/abt-tests.yml'
   pull_request:
     paths:
@@ -61,3 +62,30 @@ jobs:
       - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+
+  ios-capture-host:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify iOS 27 SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          xcodebuild -showsdks | grep -q "iOS 27" || {
+            echo "::error::Capture host requires an iOS 27 SDK."
+            exit 1
+          }
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+      - name: Compile app and unit tests
+        working-directory: ios
+        run: |
+          xcodebuild build-for-testing \
+            -project ABTAutoPilotCaptureHost.xcodeproj \
+            -scheme ABTAutoPilotCaptureHost \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO
