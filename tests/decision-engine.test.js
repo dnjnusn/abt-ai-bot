@@ -134,3 +134,18 @@ test('spatial-index boolean queries preserve TNT and hostile proximity recommend
  assert.ok(r.some(x=>x.action==='检查敌方附近支撑结构'));
  assert.ok(r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));
 });
+
+test('ballistic trajectory sampler reaches the target and exposes bounded samples',()=>{
+ const path=sampleBallisticTrajectory(5,0,10,10,30,12);
+ assert.equal(path.length,13);
+ assert.deepEqual(path[0],{x:0,y:0});
+ assert.deepEqual(path.at(-1),{x:5,y:0});
+ assert.ok(Math.max(...path.map(p=>p.y))>0);
+ assert.equal(sampleBallisticTrajectory(5,0,10,10,0),null);
+ assert.equal(sampleBallisticTrajectory(5,0,10,10,90),null);
+});
+test('ballistic trajectory sampler rejects non-finite inputs and bounds sample count',()=>{
+ assert.equal(sampleBallisticTrajectory(NaN,0,10,10,30),null);
+ const path=sampleBallisticTrajectory(5,0,10,10,30,1000);
+ assert.equal(path.length,129);
+});
