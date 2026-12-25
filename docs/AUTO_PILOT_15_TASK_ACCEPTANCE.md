@@ -1,0 +1,43 @@
+# ABT AI Bot Auto Pilot — 15 个总任务交付与验收矩阵
+
+## 本轮代码交付范围
+
+本轮在独立分支上新增设备门禁、状态契约、目标跟踪、动作建议、胜负检测、复盘和集成编排。所有输出均为本地分析或待确认建议；没有真实 iPad 设备执行适配器。
+
+| # | 总任务 | 代码/复用点 | 自动化验收 | 当前真实状态 |
+|---:|---|---|---|---|
+| 01 | 仓库与设备审计 | `AUTO_PILOT_DEVICE_AUDIT.md` | 文档与能力门禁 | 已完成静态审计 |
+| 02 | 统一游戏状态 | `autopilot-game-state.js` | schema、边界、来源测试 | 已实现基础契约 |
+| 03 | 实时视觉输入 | 复用 `vision-evidence.js`；设备桥 | 帧格式/时间校验 | 仅接受传入帧；实时 iPad 输入未实现 |
+| 04 | 目标识别 | 复用 `vision-evidence.js`、`prelabel.html` | 识别数据契约 | 现有 ONNX 是用户导入图片预标注，不是实时捕获 |
+| 05 | 目标跟踪 | `autopilot-target-tracker.js` + `vision-evidence.fuse` | 乱序/过期/缓冲测试 | 已实现对输入帧的跟踪 |
+| 06 | 威胁评估 | 复用 `threat-assessment.js` | 集成输出测试 | 已接入现有启发式评估 |
+| 07 | 战术决策 | 复用 `gameplay-intelligence.js`、策略库 | 计划格式与置信度门槛 | 只提供候选建议；真实策略自动闭环未完成 |
+| 08 | 阵容决策 | 复用 `gameplay-workbench.rankTeam` | 现有模块已有独立测试 | 尚未接入实时自动换阵容 |
+| 09 | 动作规划 | `autopilot-action-planner.js` | 坐标/动作/置信度测试 | 已实现非执行型建议计划 |
+| 10 | 设备执行桥 | `device-bridge.js` | 未授权能力拒绝测试 | 接口边界已实现；iPad 动态触控未实现 |
+| 11 | 执行安全 | `autopilot-engine.js`、planner | 停止/门禁测试 | 软件门禁已实现；设备端停止链路未验证 |
+| 12 | 胜负检测 | `autopilot-outcome-detector.js` | 不确定结果拒判测试 | 已实现显式状态/高置信 UI 标签检测 |
+| 13 | 自动复盘 | `autopilot-review.js` + `game-battle-log.js` | 仅记录已确认结果 | 已实现本地复盘数据生成 |
+| 14 | 自主策略优化 | `autopilot-review.js` + `gameplay-intelligence.js` | 样本阈值和禁止自动晋升 | 只输出学习候选；自动更新策略库未实现 |
+| 15 | 集成验收 | `autopilot-orchestrator.js` + tests | Node CI / Python CI | 软件集成测试；真实 iPad 验收未完成 |
+
+## 使用边界
+
+- 可以把人工截图或离线提取帧输入编排器，做状态标准化、跨帧跟踪、威胁评分和建议计划。
+- 不能把上传截图说成实时画面；`live_capture_verified` 默认 false。
+- 不能把建议计划说成已执行；`execute=false` 且 `automatic_input_enabled=false`。
+- 只有明确胜负状态或高置信 UI 标签才记录胜负；未知结果保持待复核。
+- 策略学习只形成候选，不自动改写正式策略库。
+- 不自动购买、消耗游戏货币或使用稀有资源。
+
+## iPad 实际操作路线
+
+1. 当前纯 Safari 网页：手动截图/视频抽帧 → 导入视觉分析 → 产生战场状态与动作建议。
+2. 若要真正实时：必须有经过 iPadOS 公开 API 权限验证的画面采集宿主。
+3. 若要动态跨 App 触控：必须有经过验证的执行宿主/设备桥；普通网页、快捷指令或预设辅助功能手势不等于任意动态触控 API。
+4. 若 iPadOS 无法提供所需能力，备选是将游戏运行在支持合法自动化接口的外部环境，并把 iPad 作为监控/控制面板；这不再是“游戏 App 直接在 iPad 上运行”的纯 iPad 方案。
+
+## 真实全自动验收门槛
+
+只有在真实设备上同时通过持续画面输入、动态触控执行、操作反馈、胜负确认、异常停止和连续战斗测试，才可标记 Auto Pilot 全自动完成。本轮不得标记全自动完成。
