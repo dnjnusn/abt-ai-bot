@@ -4,7 +4,7 @@ function create(options={}){
  if(!vision?.fuse)throw new Error('vision-evidence module required');
  const frames=[],maxFrames=Math.max(2,Math.min(30,Number(options.maxFrames)||8)),maxAgeMs=Math.max(100,Math.min(10000,Number(options.maxAgeMs)||2000)),maxDetections=Math.max(1,Math.min(500,Number(options.maxDetections)||200));
  const minConfidence=Number.isFinite(options.minConfidence)?Math.max(0,Math.min(1,options.minConfidence)):.6;let last=-Infinity;
- function fused(now){return vision.fuse(frames,{now,maxAgeMs,minFrames:2,minConfidence})}
+ function fused(now,minFrames=2){return vision.fuse(frames,{now,maxAgeMs,minFrames,minConfidence})}
  return Object.freeze({
   push(frame,now=Date.now()){
    if(!frame||typeof frame.id!=='string'||!frame.id||frame.id.length>128||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||!Number.isFinite(now))return {valid:false,error:'帧格式无效'};
@@ -14,7 +14,7 @@ function create(options={}){
    if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)return {valid:false,error:'帧已过期或来自未来'};
    const owned={id:frame.id,timestamp:frame.timestamp,detections:frame.detections.map(d=>({kind:d.kind,x:d.x,y:d.y,confidence:d.confidence,source:String(d.source||'model').slice(0,32),id:String(d.id||'').slice(0,128)}))};
    last=frame.timestamp;frames.push(owned);while(frames.length>maxFrames)frames.shift();
-   return {valid:true,tracks:fused(now),frame_count:frames.length,detections:owned.detections.length};
+   return {valid:true,tracks:fused(now,Math.min(2,frames.length)),frame_count:frames.length,detections:owned.detections.length};
   },
   snapshot(now=Date.now()){return {frame_count:frames.length,tracks:fused(now)}},
   reset(){frames.length=0;last=-Infinity;return true}
