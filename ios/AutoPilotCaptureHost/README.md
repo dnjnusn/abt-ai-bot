@@ -7,8 +7,8 @@ This is a native integration prototype, not a built or signed iPad app.
 - Target iOS/iPadOS 27+ and an Xcode SDK that exposes the current ScreenCaptureKit iOS APIs.
 - The containing app must present Apple's system content-sharing picker and pass the user-selected `SCContentFilter` to `ABTScreenCaptureHost.start(filter:)`.
 - The user must explicitly authorize screen sharing. The host does not silently start capture.
-- Frames are delivered as `CVPixelBuffer` plus presentation timestamp. Convert the pixel buffer to RGBA8/BGRA8 and forward it to the existing local frame gateway, preserving the capture timestamp.
-- This prototype does not include picker UI, app signing, an Xcode project, on-device compilation, or game-specific image recognition.
+- Frames are copied into owned BGRA payloads with the original presentation timestamp; the host now runs generic on-device Vision OCR on a bounded sampling schedule.
+- The repository includes a SwiftUI picker host and an XcodeGen project specification, but app signing, native build execution, physical-device installation, and game-specific object recognition remain unverified or unimplemented.
 
 ## Important execution boundary
 
