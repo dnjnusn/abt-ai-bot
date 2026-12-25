@@ -32,6 +32,8 @@ jobs:
           python-version: '3.11'
       - name: JavaScript tests
         run: node --test
+      - name: Decision engine performance baseline
+        run: node scripts/benchmark-decision-engine.js
       - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v
