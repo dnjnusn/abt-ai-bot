@@ -806,7 +806,7 @@ test('vision archive retains export object URL briefly for mobile download hando
 test('tactical workbench loads sequence tracker and accepts bounded annotation frames',()=>{
  const html=fs.readFileSync('tactical-synthesis.html','utf8');
  for(const x of ['vision-sequence.js','id="annotationFrames"','prelabels,structureNodes','身份轨迹','所有输入合计不超过 2 MB'])assert.ok(html.includes(x),x);
- const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v12'));
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v13'));
 });
 
 test('batch model comparison previews and exports the best-scoring model rather than the last model',()=>{
@@ -821,4 +821,11 @@ test('tactical workbench imports bounded ONNX predictions with explicit battle i
  const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:prelabels'}));
  const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v12'));
  const audit=fs.readFileSync('scripts/release-audit.js','utf8');assert.ok(audit.includes("'vision-prelabel-adapter.js'"));assert.ok(audit.includes("'tactical-synthesis.html'"));
+});
+
+test('best ONNX model can be handed directly to tactical synthesis with explicit scene IDs',()=>{
+ const pre=fs.readFileSync('prelabel.html','utf8'),workbench=fs.readFileSync('tactical-synthesis.html','utf8');
+ for(const snippet of ['id="tacticalLevelId"','id="tacticalBattleId"','id="sendBestToTactical"','abt-pending-tactical-prelabels-v1',"window.open('./tactical-synthesis.html','_blank')"])assert.ok(pre.includes(snippet),snippet);
+ for(const snippet of ['abt-pending-tactical-prelabels-v1','parseJson(raw,{maxBytes:MAX})','已载入来自 ONNX 实验室'])assert.ok(workbench.includes(snippet),snippet);
+ for(const [name,html] of [['prelabel',pre],['tactical-synthesis',workbench]]){const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:name+':handoff'}));}
 });
