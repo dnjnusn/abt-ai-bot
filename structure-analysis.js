@@ -13,5 +13,13 @@ function analyze(nodes,{limit=30}={}){
  const items=valid.map(n=>{const degree=adjacency.get(n.id).size,load=n.load,resistance=n.resistance,risk=n.player_risk??0,enemy=n.enemy_proximity??0,connectivity=Math.min(1,degree/3),score=clamp(load*.3+(1-resistance)*.25+connectivity*.2+enemy*.15-risk*.25)*100;return {id:n.id,kind:n.kind,score:+score.toFixed(2),degree,component_size:componentSize.get(n.id)||1,load,resistance,enemy_proximity:enemy,player_risk:risk,reason:'基于人工输入的承载压力、材料阻力、显式支撑连接、敌方邻近度与玩家风险排序；分数不是结构力学或游戏物理预测。'}}).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit);
  return {items,accepted:valid.length,rejected,warnings,edge_count:[...adjacency.values()].reduce((n,x)=>n+x.size,0)/2,limitation:'支撑连接必须由用户标注；未建模重力、爆炸半径、碰撞、材料游戏参数或真实受力。建议仅用于候选点排序，执行前人工核对截图。'};
 }
-return {MATERIALS:[...MATERIALS],analyze};
+function analyzeBlastCandidates(nodes,explosions=[],{aspectRatio=16/9,limit=30}={}){
+ if(!Array.isArray(nodes)||!Array.isArray(explosions)||nodes.length>300||explosions.length>100||!Number.isFinite(aspectRatio)||aspectRatio<.2||aspectRatio>5||!Number.isInteger(limit)||limit<1||limit>100)throw new TypeError('invalid blast analysis input');
+ const valid=nodes.filter(n=>n&&typeof n.id==='string'&&MATERIALS.has(n.kind)&&[n.x,n.y,n.load,n.resistance].every(Number.isFinite)&&[n.x,n.y,n.load,n.resistance].every(v=>v>=0&&v<=1));
+ const blasts=explosions.filter(e=>e&&typeof e.id==='string'&&e.id.trim()&&[e.x,e.y,e.radius].every(Number.isFinite)&&e.x>=0&&e.x<=1&&e.y>=0&&e.y<=1&&e.radius>0&&e.radius<=2);
+ const items=[];
+ for(const n of valid){let best=null;for(const e of blasts){const distance=Math.hypot((n.x-e.x)*aspectRatio,n.y-e.y),exposure=Math.max(0,1-distance/e.radius);if(!best||exposure>best.exposure)best={explosion_id:e.id,distance:+distance.toFixed(4),exposure:+exposure.toFixed(4)}}if(best&&best.exposure>0){const score=best.exposure*(.6+.4*n.load)*(1-.5*n.resistance)*100;items.push({id:n.id,kind:n.kind,explosion_id:best.explosion_id,distance:best.distance,exposure:best.exposure,score:+score.toFixed(2),reason:'按人工标注坐标、爆炸中心/半径及节点负载/阻力估算几何暴露候选；非游戏爆炸物理模拟。'})}}
+ return {items:items.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit),valid_node_count:valid.length,valid_explosion_count:blasts.length,rejected_explosion_count:explosions.length-blasts.length,aspect_ratio:aspectRatio,limitation:'爆炸中心、半径和节点坐标均须人工标注；未模拟遮挡、爆风传播、碰撞、重力、连锁坍塌或游戏内爆炸规则。结果仅用于截图复核排序，不代表真实伤害或摧毁预测。'};
+}
+return {MATERIALS:[...MATERIALS],analyze,analyzeBlastCandidates};
 });
