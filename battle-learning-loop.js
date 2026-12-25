@@ -1,6 +1,6 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTBattleLearning=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
-const MAX_RECORDS=2000,MAX_ANNOTATIONS=2000,RESULTS={win:'成功',loss:'失败',partial:'部分成功'};
+const MAX_RECORDS=2000,MAX_ANNOTATIONS=2000,RESULTS={win:'成功',loss:'失败',quit:'无法判断'};
 function modules(){if(typeof module==='object'&&module.exports)return {journal:require('./game-battle-log'),strategy:require('./strategy-planner')};return {journal:globalThis.ABTBattleJournal,strategy:globalThis.ABTStrategy}}
 function analyze(records=[],annotations=[]){
  if(!Array.isArray(records)||records.length>MAX_RECORDS||!Array.isArray(annotations)||annotations.length>MAX_ANNOTATIONS)throw new RangeError('battle learning input exceeds 2000 records');
