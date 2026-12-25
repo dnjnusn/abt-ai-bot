@@ -70,3 +70,12 @@ test('stopping during active inference immediately cancels its result',async()=>
  release();await new Promise(resolve=>setImmediate(resolve));
  assert.equal(g.snapshot().processed,0);assert.equal(g.snapshot().executionEnabled,false);
 });
+
+test('gateway event snapshots are detached and immutable',async()=>{
+ const gateway=Gateway.create({now:()=>1000,detect:async()=>[]});
+ await gateway.submit({id:'frame-1',width:1,height:1,timestamp:1000,rowBytes:4,data:new Uint8Array(4)});
+ const first=gateway.snapshot();
+ assert.throws(()=>{first.events[0].type='forged'},TypeError);
+ assert.throws(()=>{first.events.push({type:'forged'})},TypeError);
+ assert.notEqual(gateway.snapshot().events[0].type,'forged');
+});
