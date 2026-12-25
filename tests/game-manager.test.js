@@ -23,3 +23,10 @@ test('manager keeps explicit manual execution boundary visible',()=>{
  assert.match(html,/不会自动点击游戏、购买物品或启动广告/);
  assert.match(html,/不能读取另一个 App 的实时画面或向游戏注入触摸/);
 });
+
+test('mission candidate and bot JSON are included in save and restore paths',()=>{
+ assert.match(html,/missionCandidates:readArray\('missionCandidates'\)/);
+ assert.match(html,/missionBots:readArray\('missionBots'\)/);
+ assert.match(html,/missionCandidates:'missionCandidates',missionBots:'missionBots'/);
+ assert.match(html,/e\.value=JSON\.stringify\(s\[k\],null,2\)/);
+});
