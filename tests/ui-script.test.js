@@ -819,7 +819,7 @@ test('tactical workbench imports bounded ONNX predictions with explicit battle i
  const html=fs.readFileSync('tactical-synthesis.html','utf8');
  for(const x of ['vision-prelabel-adapter.js','id="prelabels"','parseObject(\'prelabels\')','prelabels,structureNodes','未人工复核','level_id','battle_id'])assert.ok(html.includes(x),x);
  const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:prelabels'}));
- const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v12'));
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v14'));
  const audit=fs.readFileSync('scripts/release-audit.js','utf8');assert.ok(audit.includes("'vision-prelabel-adapter.js'"));assert.ok(audit.includes("'tactical-synthesis.html'"));
 });
 
