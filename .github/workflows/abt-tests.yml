@@ -28,6 +28,7 @@ on:
       - 'scripts/**'
       - 'tests/**'
       - 'dataset/**'
+      - 'ios/**'
       - '.github/workflows/abt-tests.yml'
   workflow_dispatch:
 permissions:
