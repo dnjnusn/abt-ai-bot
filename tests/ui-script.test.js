@@ -806,7 +806,7 @@ test('vision archive retains export object URL briefly for mobile download hando
 test('tactical workbench loads sequence tracker and accepts bounded annotation frames',()=>{
  const html=fs.readFileSync('tactical-synthesis.html','utf8');
  for(const x of ['vision-sequence.js','id="annotationFrames"','prelabels,structureNodes','身份轨迹','所有输入合计不超过 2 MB'])assert.ok(html.includes(x),x);
- const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v14'));
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-sequence.js'"));assert.ok(sw.includes('abt-ai-bot-static-v15'));
 });
 
 test('batch model comparison previews and exports the best-scoring model rather than the last model',()=>{
@@ -819,7 +819,7 @@ test('tactical workbench imports bounded ONNX predictions with explicit battle i
  const html=fs.readFileSync('tactical-synthesis.html','utf8');
  for(const x of ['vision-prelabel-adapter.js','id="prelabels"','parseObject(\'prelabels\')','prelabels,structureNodes','未人工复核','level_id','battle_id'])assert.ok(html.includes(x),x);
  const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:prelabels'}));
- const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v14'));
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v15'));
  const audit=fs.readFileSync('scripts/release-audit.js','utf8');assert.ok(audit.includes("'vision-prelabel-adapter.js'"));assert.ok(audit.includes("'tactical-synthesis.html'"));
 });
 
@@ -828,4 +828,9 @@ test('best ONNX model can be handed directly to tactical synthesis with explicit
  for(const snippet of ['id="tacticalLevelId"','id="tacticalBattleId"','id="sendBestToTactical"','abt-pending-tactical-prelabels-v1','bestModelResults.length>30','boxCount>12000',"window.open('./tactical-synthesis.html','_blank')"])assert.ok(pre.includes(snippet),snippet);
  for(const snippet of ['abt-pending-tactical-prelabels-v1','parseJson(raw,{maxBytes:MAX})','已载入来自 ONNX 实验室'])assert.ok(workbench.includes(snippet),snippet);
  for(const [name,html] of [['prelabel',pre],['tactical-synthesis',workbench]]){const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:name+':handoff'}));}
+});
+
+test('batch completion replaces last-model predictions with the best-model preview',()=>{
+ const html=fs.readFileSync('prelabel.html','utf8'),start=html.indexOf("$('batchEvaluate').onclick"),end=html.indexOf("$('evaluate').onclick",start),batch=html.slice(start,end);
+ assert.ok(start>=0&&end>start);assert.ok(batch.includes('results=bestModelResults.map'));assert.ok(batch.includes('failures=[...bestModelFailures]'));assert.ok(batch.includes('当前预览已切换为最佳模型'));
 });
