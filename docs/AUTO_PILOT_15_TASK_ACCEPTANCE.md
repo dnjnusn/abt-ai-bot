@@ -87,3 +87,10 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - This is a source-level scaffold only. Native generation/compilation/test execution, signing, iPad installation, target-game capture, frame-to-detector forwarding, and physical performance acceptance remain unverified.
 - The frame heartbeat is not game recognition. Dynamic cross-app touch is still unavailable/unimplemented; no unattended game execution is accepted.
 - Detailed checklist: `docs/IOS_CAPTURE_HOST_BUILD_AND_DEVICE_ACCEPTANCE.md`.
+
+
+## Native OCR subtask (2026-12-25)
+
+- Implemented local Vision OCR for captured BGRA frames, sampled every six frames on a dedicated worker queue, with bounded output and confidence filtering.
+- Added tests for invalid frame formats/truncated buffers and static wiring checks.
+- This is text recognition only; target objects and game states are not recognized. Native build, XCTest execution, and iPad accuracy/performance remain unverified.
