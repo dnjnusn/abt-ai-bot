@@ -138,4 +138,19 @@ final class ABTOCREventJournalTests: XCTestCase {
         try? FileManager.default.removeItem(at: directory)
     }
 
+    func testRejectsForgedVictoryLabelWithUnrecognizedText() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = directory.appendingPathComponent("events.jsonl")
+        let journal = ABTOCREventJournal(fileURL: url, maxBytes: 32_768)
+        let forged = ABTOCRBattleState(
+            schema: "abt-ocr-battle-state-v1", frameID: "forged-text",
+            timestampMs: 1_700_000_000_000, status: "win", confirmed: true,
+            evidence: [.init(text: "NOT VICTORY", confidence: 0.99, label: "win")],
+            conflict: false
+        )
+        XCTAssertFalse(try journal.append(forged))
+        XCTAssertNil(journal.exportURL())
+        try? FileManager.default.removeItem(at: directory)
+    }
+
 }
