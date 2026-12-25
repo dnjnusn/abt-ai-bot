@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a transparent ABT topic index from collected public research metadata."""
 from __future__ import annotations
+import hashlib
 import json
 import re
 from datetime import datetime, timezone
@@ -76,38 +77,61 @@ def deduplicate_records(records):
     return list(unique.values())
 
 
-def build():
+
+def source_fingerprint(official_data, video_data, reference_data):
+    stable = {"official": official_data.get("articles", []),
+              "videos": video_data.get("videos", []),
+              "references": reference_data.get("research_references", [])}
+    raw = json.dumps(stable, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def write_if_changed(path, content):
+    path = Path(path)
+    if path.is_file() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
+def build(docs_dir=DOCS, refs_path=None):
+    docs_dir = Path(docs_dir)
+    refs_path = Path(refs_path) if refs_path else docs_dir.parent / "dataset/visual-sources.json"
+    official_path, videos_path = docs_dir / "official-learning-library.json", docs_dir / "learning-library.json"
+    official_data = json.loads(official_path.read_text(encoding="utf-8")) if official_path.exists() else {}
+    video_data = json.loads(videos_path.read_text(encoding="utf-8")) if videos_path.exists() else {}
+    reference_data = json.loads(refs_path.read_text(encoding="utf-8")) if refs_path.exists() else {}
     records = []
-    official = DOCS / "official-learning-library.json"
-    if official.exists():
-        data = json.loads(official.read_text(encoding="utf-8"))
-        for row in data.get("articles", []):
-            if row.get("status") == "collected":
-                add_record(records, row.get("title", "Rovio support"), row.get("url", ""),
-                           "official_support", row.get("text", ""), "article_text_collected")
-    videos = DOCS / "learning-library.json"
-    if videos.exists():
-        data = json.loads(videos.read_text(encoding="utf-8"))
-        for row in data.get("videos", []):
-            text = " ".join([row.get("title", ""), row.get("description", ""), row.get("transcript_excerpt", "")])
-            add_record(records, row.get("title", "ABT video"), row.get("url", ""),
-                       "youtube_metadata", text,
-                       "caption_collected" if row.get("captions_available") else "metadata_only")
-    refs = ROOT / "dataset/visual-sources.json"
-    if refs.exists():
-        data = json.loads(refs.read_text(encoding="utf-8"))
-        for row in data.get("research_references", []):
-            add_record(records, row.get("title", "Research reference"), row.get("url", ""),
-                       "research_reference", row.get("scope", ""), "reference_only")
+    for row in official_data.get("articles", []):
+        if row.get("status") == "collected":
+            add_record(records, row.get("title", "Rovio support"), row.get("url", ""),
+                       "official_support", row.get("text", ""), "article_text_collected")
+    for row in video_data.get("videos", []):
+        text = " ".join([row.get("title", ""), row.get("description", ""), row.get("transcript_excerpt", "")])
+        add_record(records, row.get("title", "ABT video"), row.get("url", ""),
+                   "youtube_metadata", text,
+                   "caption_collected" if row.get("captions_available") else "metadata_only")
+    for row in reference_data.get("research_references", []):
+        add_record(records, row.get("title", "Research reference"), row.get("url", ""),
+                   "research_reference", row.get("scope", ""), "reference_only")
     records = deduplicate_records(records)
     records.sort(key=lambda x: (x["topics"][0], x["title"].lower()))
     grouped = {key: [r for r in records if key in r["topics"]] for key in TOPICS}
+    fingerprint = source_fingerprint(official_data, video_data, reference_data)
+    output_path = docs_dir / "research-knowledge.json"
+    previous = {}
+    if output_path.exists():
+        try:
+            previous = json.loads(output_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    generated_at = previous.get("generated_at") if previous.get("source_fingerprint") == fingerprint else None
+    generated_at = generated_at or datetime.now(timezone.utc).isoformat()
     payload = {
         "project": "ABT AI Bot", "schema_version": 1,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": generated_at, "source_fingerprint": fingerprint,
         "method": "transparent keyword taxonomy over public metadata and collected official support text",
-        "record_count": len(records),
-        "training_asset_count": 0,
+        "record_count": len(records), "training_asset_count": 0,
         "topics": [{"id": k, "label": LABELS[k], "record_count": len(v)} for k, v in grouped.items()],
         "records": records,
         "limitations": [
@@ -117,7 +141,7 @@ def build():
             "Training asset count is controlled by the separate per-asset license audit."
         ]
     }
-    (DOCS / "research-knowledge.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+    write_if_changed(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + chr(10))
     lines = ["# ABT 研究知识索引", "", f"- 更新时间：{payload['generated_at']}",
              f"- 索引记录：{len(records)}", "- 可训练视觉素材：0（以独立授权审核报告为准）",
              "- 方法：公开资料关键词分类；不是AI模型推理或视频内容理解。", ""]
@@ -128,7 +152,7 @@ def build():
         if not rows:
             lines += ["- 暂无匹配资料"]
         lines += [""]
-    (DOCS / "research-knowledge.md").write_text(chr(10).join(lines), encoding="utf-8")
+    write_if_changed(docs_dir / "research-knowledge.md", chr(10).join(lines))
     print(f"Research knowledge index: {len(records)} records across {len(TOPICS)} topics")
     return payload
 
