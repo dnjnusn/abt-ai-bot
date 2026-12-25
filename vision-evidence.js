@@ -1,10 +1,10 @@
 (()=>{'use strict';
-const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n));
+const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n)),TAXONOMY=typeof module==='object'&&module.exports?require('./vision-taxonomy'):typeof window!=='undefined'?window.ABTVisionTaxonomy:null;
 const MODEL=new Set(['model','onnx','detector']);
 function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
 function auditMarks(marks=[]){
  if(!Array.isArray(marks))fail('marks must be an array');
- const issues=[],valid=[],seen=new Map(),known=new Set(['player','enemy','shooter','projectile','danger','tnt','structure','wood','glass','stone','resource','buddy','transform','other','obstacle','ui']);
+ const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id));
  marks.forEach((m,index)=>{
   const issue=(type,message)=>issues.push({index,type,message});
   if(!m||typeof m!=='object'||Array.isArray(m)){issue('invalid_record','标注记录格式无效');return}
