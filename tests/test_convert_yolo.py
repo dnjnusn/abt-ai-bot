@@ -167,3 +167,28 @@ if __name__ == "__main__":
             })
             with self.assertRaisesRegex(ValueError, "Class names must be unique"):
                 convert(source, root)
+
+    def test_coco_category_ids_must_be_unique_non_negative_integers(self):
+        for category_ids in ([1, "2"], [1, 1], [-1], [[1]]):
+            with self.subTest(category_ids=category_ids), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source = self.make_dataset(root, {
+                    "categories": [{"id": cid, "name": f"class-{i}"} for i, cid in enumerate(category_ids)],
+                    "images": [{"id": 1, "file_name": "shot.png", "width": 10, "height": 10}],
+                    "annotations": []
+                })
+                with self.assertRaisesRegex(ValueError, "unique non-negative integer ids"):
+                    convert(source, root)
+
+    def test_coco_annotations_with_unhashable_ids_are_reported_not_crashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "categories": [{"id": 1, "name": "enemy"}],
+                "images": [{"id": 1, "file_name": "shot.png", "width": 10, "height": 10}],
+                "annotations": [{"id": 1, "image_id": [], "category_id": {}}]
+            })
+            with self.assertRaises(ValueError):
+                convert(source, root)
+            report = json.loads((root / "validation-report.json").read_text())
+            self.assertIn("Invalid annotation reference: 1", report["invalid_annotations"])

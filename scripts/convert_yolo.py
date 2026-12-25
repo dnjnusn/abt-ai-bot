@@ -58,6 +58,11 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     categories = data.get("categories") or []
     if not isinstance(categories, list):
         raise ValueError("categories must be an array.")
+    category_ids = [c.get("id") for c in categories if isinstance(c, dict)]
+    if (len(category_ids) != len(categories)
+            or any(type(cid) is not int or cid < 0 for cid in category_ids)
+            or len(set(category_ids)) != len(category_ids)):
+        raise ValueError("COCO categories must have unique non-negative integer ids.")
     try:
         classes = data.get("class_names") or [
             c["name"] for c in sorted(categories, key=lambda c: c["id"])
@@ -121,10 +126,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                 except (ValueError, TypeError):
                     errors.append(f"Invalid YOLO label for {raw_name}: {line[:100]}")
     else:
-        category_ids = [c.get("id") for c in categories if isinstance(c, dict)]
-        if len(category_ids) != len(categories) or len(set(category_ids)) != len(category_ids):
-            errors.append("COCO categories contain invalid or duplicate ids")
-        cat_map = {cid: i for i, cid in enumerate(sorted(category_ids))} if not errors else {}
+        cat_map = {cid: i for i, cid in enumerate(sorted(category_ids))}
         annotations = data.get("annotations", [])
         if not isinstance(annotations, list):
             errors.append("annotations must be an array")
@@ -133,8 +135,12 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
             if not isinstance(annotation, dict):
                 errors.append("Invalid annotation record")
                 continue
-            name = by_id.get(annotation.get("image_id"))
+            image_id = annotation.get("image_id")
             cid = annotation.get("category_id")
+            if type(image_id) not in (int, str) or type(cid) is not int:
+                errors.append(f"Invalid annotation reference: {annotation.get('id')}")
+                continue
+            name = by_id.get(image_id)
             if name not in labels or cid not in cat_map:
                 errors.append(f"Invalid annotation reference: {annotation.get('id')}")
                 continue
