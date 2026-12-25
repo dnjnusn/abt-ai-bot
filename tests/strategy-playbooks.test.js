@@ -8,3 +8,6 @@ test('search ranks relevant playbooks and supports scope filtering',()=>{const o
 test('scope list and coverage are derived from the source catalog',()=>{const s=api.scopes(catalog),c=api.coverage(catalog);assert.ok(s.includes('Beach Assault'));assert.equal(c.total,28);assert.equal(c.withStopConditions,28);});
 test('invalid and duplicate catalogs fail closed',()=>{assert.throws(()=>api.validateCatalog({schema_version:1,playbooks:[]})===false,/./);const bad={schema_version:1,playbooks:[catalog.playbooks[0],{...catalog.playbooks[0]}]};assert.throws(()=>api.validateCatalog(bad),/duplicate/);});
 test('search does not mutate source data',()=>{const before=JSON.stringify(catalog);api.search(catalog,'任务');assert.equal(JSON.stringify(catalog),before);});
+
+test('multi-word playbook queries tokenize on whitespace and score each matching term',()=>{const out=api.search(catalog,'Beach Assault');assert.equal(out[0].playbook.id,'beach-assault');assert.equal(out[0].score,2)});
+test('playbook catalog rejects oversized catalogs before ranking',()=>{assert.throws(()=>api.validateCatalog({schema_version:1,playbooks:Array(2001).fill(catalog.playbooks[0])}),/invalid playbook catalog/)});
