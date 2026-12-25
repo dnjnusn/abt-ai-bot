@@ -103,3 +103,16 @@ test('TNT impact scoring reuses the chain spatial index and ignores nearby TNT-o
  assert.ok(chain);
  assert.match(impact.reason,/1 个关联目标标记/);
 });
+
+test('TNT chain graph cannot bridge distant explosives through an intervening target',()=>{
+ const marks=[{kind:'player',x:.05,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'enemy',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}];
+ const r=rank(marks);
+ assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));
+});
+test('TNT chain graph still detects directly connected explosives affecting a target',()=>{
+ const marks=[{kind:'player',x:.05,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}];
+ const r=rank(marks);
+ const chain=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
+ assert.ok(chain);
+ assert.match(chain.reason,/2 个 TNT/);
+});
