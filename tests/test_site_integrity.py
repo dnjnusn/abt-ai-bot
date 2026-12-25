@@ -314,3 +314,16 @@ if __name__ == "__main__":
             self.assertIn("function " + expected, module)
         self.assertIn('href="./gameplay-advanced-lab.html"', index)
         self.assertIn('href="./gameplay-advanced-lab.html"', manager)
+
+    def test_gameplay_workbench_is_integrated(self):
+        page = (ROOT / "gameplay-workbench.html").read_text(encoding="utf-8")
+        module = (ROOT / "gameplay-workbench.js").read_text(encoding="utf-8")
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
+        for expected in ("gameplay-workbench.js", "role=\"status\"", "导出 Markdown 报告"):
+            self.assertIn(expected, page)
+        for expected in ("parseAndValidate", "analyzeBattles", "matchStrategies", "rankTeam", "rankEvidence", "designExperiment", "compareVariants", "findDataGaps", "dailyOperations", "progressionFrontier", "resourcePlan", "auditDatasets", "buildIntegratedReport", "safeImportPreview"):
+            self.assertIn("function " + expected, module)
+        self.assertIn('href="./gameplay-workbench.html"', index)
+        self.assertIn("./gameplay-workbench.js", sw)
+        self.assertIn("./gameplay-workbench.html", sw)
