@@ -32,8 +32,8 @@ function summarizeCalibration(samples=[],context={}){
  return {character,weapon,evidence_count:speeds.length,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,reliability:speed_relative_mad>.15||gravity_relative_mad>.15?'波动较大：建议继续校准':'样本波动较低（仅供参考）'};
 }
 function rank(input=[],policy,context={}){
- const marks=[],byKind=new Map();
- (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;marks.push(m);let group=byKind.get(m.kind);if(group)group.push(m);else byKind.set(m.kind,[m])});
+ const byKind=new Map();
+ (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;let group=byKind.get(m.kind);if(group)group.push(m);else byKind.set(m.kind,[m])});
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
  const empirical=new Map(),level=String(context.level||'').trim(),character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
  if(level&&character&&Array.isArray(policy?.policies))for(const p of policy.policies){
@@ -49,7 +49,7 @@ function rank(input=[],policy,context={}){
   const imminent=['danger','projectile'].some(k=>of(k).some(m=>dist(m)<.18));
   emit({action:imminent?'变形规避候选：先脱离近距离危险':'变形按钮已标记：保留机器人形态进行射击',priority:imminent?0:7,reason:imminent?'角色附近存在危险标记；若当前形态适合移动，可考虑短暂变形规避，脱险后恢复射击形态。':'未发现阈值内的近距离危险；变形可能影响射击，暂不建议无目的切换。',confidence:'截图标记 + 距离启发式；不是实时游戏状态判断'});
  }
- const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];marks.forEach(m=>{if(player&&m.x<player.x)return;if(['enemy','shooter','structure','wood','glass'].includes(m.kind))targets.push(m);if(m.kind==='enemy'||m.kind==='shooter')hostiles.push(m);if(m.kind==='tnt')tnts.push(m)});
+ const near=(a,b,r=.12)=>distance(a,b)<=r,targets=[],hostiles=[],tnts=[];for(const [kind,items] of byKind){const visible=player?items.filter(m=>m.x>=player.x):items;if(['enemy','shooter','structure','wood','glass'].includes(kind))targets.push(...visible);if(kind==='enemy'||kind==='shooter')hostiles.push(...visible);if(kind==='tnt')tnts.push(...visible)}
  const spatial=(nodes,r)=>{
   const cells=new Map(),key=(x,y)=>x*65536+y,cell=m=>[Math.floor(m.x*aspectRatio/r),Math.floor(m.y/r)];
   for(let i=0;i<nodes.length;i++){const [x,y]=cell(nodes[i]),k=key(x,y),bucket=cells.get(k);if(bucket)bucket.push(i);else cells.set(k,[i])}
@@ -75,7 +75,7 @@ function rank(input=[],policy,context={}){
  }
  if(knowledge&&Array.isArray(knowledge.records)){
   const topicMap={enemy:['characters','levels'],shooter:['weapons','characters'],projectile:['weapons'],tnt:['tnt_structures'],structure:['tnt_structures'],glass:['tnt_structures'],wood:['tnt_structures'],stone:['tnt_structures'],transform:['transform_vehicle'],resource:['resources'],buddy:['characters']};
-  const wanted=new Set(marks.flatMap(m=>topicMap[m.kind]||[]));
+  const wanted=new Set([...byKind.keys()].flatMap(kind=>topicMap[kind]||[]));
   const safeUrl=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')}catch{return false}},refs=knowledge.records.filter(r=>Array.isArray(r.topics)&&r.topics.some(t=>wanted.has(t))&&safeUrl(r.url)).slice(0,3);
   if(refs.length)emit({action:'查看相关知识资料（仅供核对）',priority:9,reason:'当前标注关联 '+[...wanted].join('、')+'；匹配 '+refs.length+' 条公开资料。资料不会自动改变动作优先级。',sources:refs.map(r=>({title:r.title,url:r.url,source_type:r.source_type,content_status:r.content_status})),confidence:'资料索引匹配，不是游戏状态识别'});
  }
