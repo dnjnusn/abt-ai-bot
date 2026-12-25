@@ -1,0 +1,36 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const Replay=require('../autopilot-ocr-replay');
+function event(frameID,timestampMs,status='unknown',evidence=[]){
+ return {schema:'abt-ocr-battle-state-v1',frameID,timestampMs,status,confirmed:status!=='unknown',conflict:false,evidence};
+}
+test('offline replay deterministically verifies native win/loss and unknown OCR events',()=>{
+ const jsonl=[
+  event('f1',1000,'win',[{text:'VICTORY',confidence:.99,label:'win'}]),
+  event('f2',2000,'loss',[{text:'DEFEAT',confidence:.99,label:'loss'}]),
+  event('f3',3000)
+ ].map(JSON.stringify).join('\n');
+ const result=Replay.replay(jsonl);
+ assert.equal(result.valid,true);
+ assert.deepEqual(result.events.map(x=>x.status),['win','loss','unknown']);
+ assert.equal(result.meta.executionEnabled,false);
+ assert.equal(result.meta.sideEffects,false);
+});
+test('offline replay rejects duplicate frame ids and non-monotonic timestamps',()=>{
+ const jsonl=[
+  event('same',1000),
+  event('same',2000),
+  event('older',1500)
+ ].map(JSON.stringify).join('\n');
+ const result=Replay.replay(jsonl);
+ assert.equal(result.valid,false);
+ assert.deepEqual(result.errors.map(x=>x.error),['duplicate_frame_id','non_monotonic_timestamp']);
+ assert.equal(result.events.length,1);
+});
+test('offline replay rejects malformed batches without partial acceptance',()=>{
+ const result=Replay.replay('{"broken":');
+ assert.equal(result.valid,false);
+ assert.equal(result.error,'invalid_ocr_batch');
+ assert.equal(result.events.length,0);
+});
