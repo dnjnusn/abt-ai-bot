@@ -77,7 +77,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                 path = (ROOT / page).parent / (parsed.path or "index.html")
                 if parsed.path and not path.resolve().is_file() and not (path.is_dir() and (path / "index.html").is_file()):
                     missing.append(f"{page}: {ref}")
-        self.assertEqual(missing, [], "Missing local assets/links:\\n" + "\\n".join(missing))
+        self.assertEqual(missing, [], "Missing local assets/links:\n" + "\n".join(missing))
 
     def test_strategy_import_validation_and_feedback_audit_ui_exist(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -87,14 +87,14 @@ class StaticSiteIntegrityTests(unittest.TestCase):
 
     def test_workflow_permissions_follow_least_privilege(self):
         learning = (ROOT / ".github/workflows/abt-learning.yml").read_text(encoding="utf-8")
-        self.assertNotIn("\\npermissions:\\n  contents: write", learning)
-        self.assertIn("collect-learning-material:\\n    permissions:\\n      contents: write", learning)
+        self.assertNotIn("\npermissions:\n  contents: write", learning)
+        self.assertIn("collect-learning-material:\n    permissions:\n      contents: write", learning)
         self.assertNotIn("cache-dependency-path: requirements.txt", learning)
         self.assertIn("tests/test_learn_from_videos.py", learning)
         self.assertIn("tests/test_collect_official_sources.py", learning)
         for name in ("abt-tests.yml", "abt-dataset.yml"):
             workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
-            self.assertIn("permissions:\\n  contents: read", workflow)
+            self.assertIn("permissions:\n  contents: read", workflow)
 
     def test_experiment_metrics_distinguish_full_and_partial_success(self):
         source = (ROOT / "experiment.html").read_text(encoding="utf-8")
