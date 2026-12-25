@@ -101,7 +101,7 @@ Keep the iPad as the authorized capture/monitor/control surface, but run the gam
 ## Native OCR terminal-state envelope increment (2026-12-25)
 
 - The iPad capture host now classifies only exact, high-confidence terminal phrases in English and Simplified Chinese using `ABTOCRBattleState`. Conflicting win/loss phrases remain unknown.
-- Each sampled OCR result is encoded as versioned JSON (`abt-ocr-battle-state-v1`) containing frame ID, presentation timestamp, status, confidence evidence, and conflict flag; the Capture Host UI exposes the JSON for inspection/copying.
+- Each sampled OCR result is encoded as versioned JSON (`abt-ocr-battle-state-v1`) containing frame ID, Unix-epoch frame-arrival timestamp, status, confidence evidence, and conflict flag; the Capture Host UI exposes the JSON for inspection/copying.
 - The JavaScript adapter validates the same envelope schema via `normalizeEnvelope`, and `autopilot-orchestrator.detectOutcome({ocrEnvelope})` routes valid evidence through the existing outcome verifier. JS tests cover valid and contradictory envelopes; Swift XCTest covers classification, Chinese phrases, conflict handling, and Codable round-trip.
 - **Remaining integration boundary:** this is a defined native-to-JS data contract, not a live transport. The standalone SwiftUI host currently displays the JSON; it does not yet send it to a running JavaScript engine. Do not claim a fully connected real-time native-to-JS closed loop.
 - Native Swift code and XCTest are not yet confirmed compiled or run on an iPad. Keep dynamic cross-app input disabled.
