@@ -47,6 +47,9 @@ jobs:
         run: node scripts/benchmark-decision-engine.js
       - name: Vision fusion performance baseline
         run: node scripts/benchmark-vision-fusion.js
-      - name: Data processing performance baseline\n        run: node scripts/benchmark-abt-data.js\n      - name: Release readiness audit\n        run: node scripts/release-audit.js\n      - name: Python tests
+      - name: Data processing performance baseline
+        run: node scripts/benchmark-abt-data.js
+      - name: Release readiness audit
+        run: node scripts/release-audit.js\n      - name: Python tests
         if: always()
         run: python -m unittest discover -s tests -p 'test_*.py' -v
