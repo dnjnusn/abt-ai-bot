@@ -1,7 +1,7 @@
 import unittest
 from urllib.request import Request
 from scripts.collect_official_sources import (
-    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page
+    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page, MAX_RESPONSE_BYTES, FETCH_TIMEOUT
 )
 
 
@@ -45,6 +45,27 @@ class OfficialSourceSecurityTests(unittest.TestCase):
         self.assertEqual(article["status"], "collected")
         self.assertIn("Tap to aim", article["text"])
         self.assertEqual(len(links), 1)
+
+    def test_fetch_has_bounded_timeout_and_response_size(self):
+        self.assertEqual(FETCH_TIMEOUT, 15)
+        self.assertEqual(MAX_RESPONSE_BYTES, 2_000_000)
+        from unittest.mock import patch
+        class Response:
+            def read(self, limit):
+                return b"x" * limit
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+        class Opener:
+            def open(self, request, timeout):
+                self.timeout = timeout
+                return Response()
+        opener = Opener()
+        with patch("scripts.collect_official_sources.build_opener", return_value=opener):
+            with self.assertRaises(ValueError):
+                fetch(ROOT)
+        self.assertEqual(opener.timeout, FETCH_TIMEOUT)
 
     def test_fetch_rejects_external_url_before_network_access(self):
         with self.assertRaises(ValueError):
