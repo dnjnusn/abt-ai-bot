@@ -69,7 +69,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     ):
         raise ValueError("Dataset must define non-empty class names.")
 
-    by_id, labels, seen_names, seen_stems, errors = {}, {}, set(), set(), []
+    by_id, image_records, labels, seen_names, seen_stems, errors = {}, {}, {}, set(), set(), []
     for index, image in enumerate(images):
         if not isinstance(image, dict) or not safe_filename(image.get("file_name")):
             errors.append(f"Invalid or unsafe image filename at index {index}")
@@ -90,6 +90,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                 errors.append(f"Missing or duplicate image id: {image_id}")
             else:
                 by_id[image_id] = name
+                image_records[image_id] = image
         try:
             if int(image["width"]) <= 0 or int(image["height"]) <= 0:
                 raise ValueError()
@@ -139,7 +140,9 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                 if annotation.get("bbox_normalized") is not None:
                     box = finite_box(annotation["bbox_normalized"])
                 else:
-                    image = next(x for x in images if isinstance(x, dict) and x.get("id") == annotation.get("image_id"))
+                    image = image_records[annotation.get("image_id")]
+                    if image is None:
+                        raise ValueError()
                     pixel = annotation.get("bbox", [])
                     width, height = float(image["width"]), float(image["height"])
                     if len(pixel) != 4 or width <= 0 or height <= 0:
