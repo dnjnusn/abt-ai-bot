@@ -120,3 +120,11 @@ test('malformed verifier output cannot enter the learning stage',()=>{
  assert.equal(loop.verify().code,'INVALID_OUTCOME_RESULT');
  assert.equal(loop.learn().code,'VERIFICATION_REQUIRED');
 });
+
+test('published cycle snapshots cannot mutate internal plans or execution state',()=>{
+ const {loop}=fixture();const observed=loop.observe({id:'frame-1'});
+ assert.throws(()=>{observed.cycle.decision.plan.actions[0].x=.99},TypeError);
+ assert.throws(()=>{loop.snapshot().lastCycle.execution='executed'},TypeError);
+ assert.equal(loop.snapshot().lastCycle.decision.plan.actions[0].x,.5);
+ assert.equal(loop.snapshot().lastCycle.execution,'not_attempted');
+});
