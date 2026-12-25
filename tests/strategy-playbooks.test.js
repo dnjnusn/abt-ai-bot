@@ -11,3 +11,6 @@ test('search does not mutate source data',()=>{const before=JSON.stringify(catal
 
 test('multi-word playbook queries tokenize on whitespace and score each matching term',()=>{const out=api.search(catalog,'Beach Assault');assert.equal(out[0].playbook.id,'beach-assault');assert.equal(out[0].score,2)});
 test('playbook catalog rejects oversized catalogs before ranking',()=>{assert.throws(()=>api.validateCatalog({schema_version:1,playbooks:Array(2001).fill(catalog.playbooks[0])}),/invalid playbook catalog/)});
+
+test('multi-word playbook queries tokenize whitespace and prefer matching titles over incidental mentions',()=>{const out=api.search(catalog,'Beach Assault');assert.equal(out[0].playbook.id,'beach-assault');assert.equal(out[0].score,2);assert.equal(out[0].title_score,2);assert.equal(api.search(catalog,'TNT 连锁')[0].playbook.id,'tnt-chain')});
+test('playbook catalog rejects oversized catalogs before ranking',()=>{assert.throws(()=>api.validateCatalog({schema_version:1,playbooks:Array(2001).fill(catalog.playbooks[0])}),/invalid playbook catalog/)});
