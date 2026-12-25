@@ -93,6 +93,16 @@ class VideoLearningTests(unittest.TestCase):
         changed = build_payload(videos + [{"id":"abcdefghijk","captions_available":False,"learning_status":"metadata_only"}], second)
         self.assertNotEqual(changed["generated_at"], "previous")
 
+    def test_stale_caption_files_are_not_reused_after_failed_extraction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stale = Path(tmp) / 'dQw4w9WgXcQ.en.vtt'
+            stale.write_text('WEBVTT\\n\\nOld transcript\\n', encoding='utf-8')
+            video = {'id':'dQw4w9WgXcQ','url':'https://www.youtube.com/watch?v=dQw4w9WgXcQ'}
+            with patch('scripts.learn_from_videos.run_ytdlp', return_value=('', 'temporary failure', 1)):
+                result = collect_caption(video, Path(tmp))
+            self.assertEqual(result['transcript'], '')
+            self.assertTrue(stale.exists())
+
     def test_search_unavailability_does_not_abort_the_batch(self):
         with patch("scripts.learn_from_videos.run_ytdlp", side_effect=FileNotFoundError("yt-dlp missing")):
             self.assertEqual(search_query("test query"), [])
