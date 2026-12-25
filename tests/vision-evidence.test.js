@@ -5,7 +5,7 @@ const frame=(id,timestamp,x=.3,confidence=.9)=>({id,timestamp,detections:[{kind:
 
 test('prepare filters low-confidence model detections but preserves manual marks',()=>{
  const out=vision.prepare([
-  {kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.629},
+  {kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.59},
   {kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.8},
   {kind:'player',x:.2,y:.7,source:'manual'},
   {kind:'enemy',x:2,y:.5,source:'manual'}
