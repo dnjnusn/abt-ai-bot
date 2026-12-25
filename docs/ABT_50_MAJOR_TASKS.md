@@ -13,7 +13,7 @@
 4. [x] **跨模块数据一致性**：Mission 任务项、Experiment 实战记录、Game Manager 每日/每周清单、Vision Lab 截图会话、Battle Journal 和新工作台的新增记录使用稳定 ID/字段约定；核心写入统一经过 data-contracts.js schema 适配器。历史记录不强制补 ID，不执行隐式迁移。
 5. [x] **本地存储容量管理**：备份中心统计本机总占用、已登记数据、异常 JSON 和最大数据项；达到 4MB 提醒先导出。只统计和提示，不自动清理；图片二进制配额仍由浏览器管理。
 6. [x] **异常恢复**：备份模块拒绝损坏 JSON/超限项目，恢复写入失败时尝试逐项回滚；文件读取和本机日志损坏在 UI 显示错误，不清空原记录。测试覆盖写入失败回滚、异常 JSON 和重复恢复。
-7. [ ] **统一输入校验（部分实现）**：`data-contracts.js` 新增数值范围、日期、JSON 字节数、文件扩展名和文件大小校验；数据备份中心已接入 JSON 文件类型/10MB 限制与读取前校验。新归档与策略数据接口增加边界校验，但其他模块的独立表单尚未全部迁移到共享校验器，因此暂不关闭。
+7. [x] **统一输入校验**：`data-contracts.js` 统一提供文本、枚举、HTTPS URL、数值范围、日期、JSON 字节数和文件类型/大小校验；已覆盖 Vision Lab、Mission、Experiment、Dataset、Prepare、ONNX Prelabel、Strategy Lab/Library、Gameplay Command Center/Advanced Lab/Workbench、Game Manager、Backup Center、Screenshot Archive、Tactical Analysis、Combat Knowledge、Intelligence Ledger 和 Model Governance 的表单、文件导入与关键 JSON 输入。关键导入均有大小/结构边界和回归测试；原有本机历史数据不被自动改写。
 8. [x] **隐私与安全审计**：新增静态回归检查，审计用户截图/备份页面不向外部 URL 上传数据、不使用 XHR/sendBeacon/WebSocket、外链使用 noopener、远程脚本仅 HTTPS；扫描仓库文本中的私钥头和常见 API/GitHub Token 形态，并验证 CI 最小权限。检查不等同于运行时渗透测试。
 9. [x] **可访问性与移动端适配**：Vision Lab、备份中心、策略实验室和视频抽帧器补充/检查视口与移动布局、键盘 focus-visible、44px 触控目标、状态播报和表单可访问名称；策略实验室标签与输入关联。未声称所有第三方浏览器均完成真机验证。
 10. [x] **端到端回归基线**：新增 `tests/critical-flow.test.js`，串联备份、预览、恢复、schema 审计、目标评分、结构分析与 TNT 连锁建议，并覆盖冲突合并；现有 CI 自动执行 JS/Python 测试及两项性能基线。此为跨模块集成冒烟测试，非真实浏览器自动点击测试。
@@ -284,3 +284,8 @@
 - 发布审计和站点完整性测试加入新页面与模块。
 - 所有导入先预览，不覆盖本地重复 ID；本批不写入用户本地存档，不自动执行游戏动作。
 - 策略、样本与资源分析均以用户提供数据为依据，不虚构官方机制。
+
+
+## 2026-12-25 本轮验收补记
+- #7：剩余战术分析、战斗知识库、策略实验室、训练包生成、ONNX 真值/manifest、Vision Lab 截图/标注/策略/校准/历史导入路径已接入共享校验；CI 覆盖相关入口。
+- #48：本轮优化本地存储审计 Top-5 选择，并新增固定历史提交与当前提交在同一 runner 上对照的基准；等待最终对照数据后再关闭，不宣称100倍。
