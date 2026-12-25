@@ -135,3 +135,10 @@ Status key:
 - Added regression tests for observation bounds, tracker ownership/limits, and frame-gateway stop cancellation.
 - Preserved single-frame advisory evidence in push() while keeping multi-frame fusion for snapshots; this repairs a CI-discovered regression.
 - Latest relevant workflows must pass on the exact latest commit before this increment is marked green. No 100× speedup or 50% code reduction is claimed; no code deletions are included in this increment.
+
+
+## Current increment — control-loop snapshot integrity (2026-12-25)
+- Control-loop cycle plans and observations are recursively frozen before being retained internally.
+- Public cycle snapshots and event snapshots are detached copies and recursively immutable; nested review state and event details cannot be modified by callers to corrupt internal state or audit records.
+- Added regression tests for top-level and nested mutation attempts. Exact-head CI for this increment is pending; do not mark tasks accepted until it passes.
+- No speedup ratio or code-size reduction is claimed from this hardening change.
