@@ -1,36 +1,34 @@
 # ABT 研究知识索引
 
-- 更新时间：2026-12-25T01:43:11.715050+00:00
-- 索引记录：45
+- 更新时间：2026-12-25T01:44:41.105799+00:00
+- 索引记录：43
 - 可训练视觉素材：0（以独立授权审核报告为准）
 - 方法：公开资料关键词分类；不是AI模型推理或视频内容理解。
 
-## 角色与队友（44）
+## 角色与队友（42）
 
+- [3 BEST COMBOS for Missions! | Angry Birds Transformers](https://www.youtube.com/watch?v=BoYRr01-Mgw) — youtube_metadata / metadata_only
 - [Angry Birds 2 - Play as Leonard Tutorial](https://www.youtube.com/watch?v=pOE3odTt47U) — youtube_metadata / metadata_only
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
 - [Angry Birds Transformers (by Rovio Entertainment Ltd) - iOS / Android - Walkthrough - Part 1](https://www.youtube.com/watch?v=0VUHRQwb4Hw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=TBOPW5LB2L8) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica](https://www.youtube.com/watch?v=P3AfIpPVkjQ) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown](https://www.youtube.com/watch?v=uxQcqjzKFYA) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - The Beginner's Guide](https://www.youtube.com/watch?v=SZ2rsVVUCF4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards](https://www.youtube.com/watch?v=3XRxTwxD8To) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Unlocking New Character Warpath](https://www.youtube.com/watch?v=gBTTcAdlBZA) — youtube_metadata / metadata_only
 - [Angry Birds Transformers // Full Game Walkthrough](https://www.youtube.com/watch?v=9IMfboxXcA4) — youtube_metadata / metadata_only
 - [Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig](https://www.youtube.com/watch?v=9NODh3mo6Io) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Android gameplay walkthrough by gocalibergaming](https://www.youtube.com/watch?v=E90wCFyoDAE) — research_reference / reference_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Apple App Store listing](https://apps.apple.com/us/app/angry-birds-transformers/id869231055) — research_reference / reference_only
+- [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
 - [Angry Birds Transformers game image listing](https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers) — research_reference / reference_only
 - [Angry Birds Transformers Google Play listing](https://play.google.com/store/apps/details?id=com.rovio.angrybirdstransformers) — research_reference / reference_only
-- [Angry Birds Transformers is BACK](https://www.youtube.com/watch?v=Chx-GgQlEkU) — youtube_metadata / metadata_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
 - [Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.](https://www.youtube.com/watch?v=NOWSrS7VjMc) — youtube_metadata / metadata_only
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account/) — official_support / article_text_collected
 - [Gameplay](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay/) — official_support / article_text_collected
 - [Gameplay Images dataset](https://huggingface.co/datasets/Bingsu/Gameplay_Images) — research_reference / reference_only
+- [Get Maxed Characters For FREE In Angry Birds Transformers ✅](https://www.youtube.com/watch?v=c3bLlFvXijg) — youtube_metadata / metadata_only
 - [How To Get Maxed Characters For FREE In Angry Birds Transformers](https://www.youtube.com/watch?v=WKGx_OmH35A) — youtube_metadata / metadata_only
 - [How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers](https://www.youtube.com/watch?v=PGmVH-bD6FM) — youtube_metadata / metadata_only
 - [I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...](https://www.youtube.com/watch?v=gDaXFEmQ1_w) — youtube_metadata / metadata_only
@@ -60,8 +58,8 @@
 ## 关卡与模式（13）
 
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica](https://www.youtube.com/watch?v=P3AfIpPVkjQ) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown](https://www.youtube.com/watch?v=uxQcqjzKFYA) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig](https://www.youtube.com/watch?v=9NODh3mo6Io) — youtube_metadata / metadata_only
 - [Angry Birds Transformers game image listing](https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers) — research_reference / reference_only
 - [Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.](https://www.youtube.com/watch?v=NOWSrS7VjMc) — youtube_metadata / metadata_only
@@ -77,31 +75,29 @@
 
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained/) — official_support / article_text_collected
 
-## 变形与载具（43）
+## 变形与载具（41）
 
+- [3 BEST COMBOS for Missions! | Angry Birds Transformers](https://www.youtube.com/watch?v=BoYRr01-Mgw) — youtube_metadata / metadata_only
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
 - [Angry Birds Transformers (by Rovio Entertainment Ltd) - iOS / Android - Walkthrough - Part 1](https://www.youtube.com/watch?v=0VUHRQwb4Hw) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=TBOPW5LB2L8) — youtube_metadata / metadata_only
+- [Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica](https://www.youtube.com/watch?v=P3AfIpPVkjQ) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown](https://www.youtube.com/watch?v=uxQcqjzKFYA) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - The Beginner's Guide](https://www.youtube.com/watch?v=SZ2rsVVUCF4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - UNLOCK CHALLENGE RUN - Legendary Rewards](https://www.youtube.com/watch?v=3XRxTwxD8To) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Unlocking New Character Warpath](https://www.youtube.com/watch?v=gBTTcAdlBZA) — youtube_metadata / metadata_only
 - [Angry Birds Transformers // Full Game Walkthrough](https://www.youtube.com/watch?v=9IMfboxXcA4) — youtube_metadata / metadata_only
 - [Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig](https://www.youtube.com/watch?v=9NODh3mo6Io) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Android gameplay walkthrough by gocalibergaming](https://www.youtube.com/watch?v=E90wCFyoDAE) — research_reference / reference_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Apple App Store listing](https://apps.apple.com/us/app/angry-birds-transformers/id869231055) — research_reference / reference_only
+- [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
 - [Angry Birds Transformers game image listing](https://gamesdb.launchbox-app.com/games/images/150689-angry-birds-transformers) — research_reference / reference_only
 - [Angry Birds Transformers Google Play listing](https://play.google.com/store/apps/details?id=com.rovio.angrybirdstransformers) — research_reference / reference_only
-- [Angry Birds Transformers is BACK](https://www.youtube.com/watch?v=Chx-GgQlEkU) — youtube_metadata / metadata_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
 - [Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.](https://www.youtube.com/watch?v=NOWSrS7VjMc) — youtube_metadata / metadata_only
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account/) — official_support / article_text_collected
 - [Gameplay](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay/) — official_support / article_text_collected
 - [Gameplay Images dataset](https://huggingface.co/datasets/Bingsu/Gameplay_Images) — research_reference / reference_only
+- [Get Maxed Characters For FREE In Angry Birds Transformers ✅](https://www.youtube.com/watch?v=c3bLlFvXijg) — youtube_metadata / metadata_only
 - [How To Get Maxed Characters For FREE In Angry Birds Transformers](https://www.youtube.com/watch?v=WKGx_OmH35A) — youtube_metadata / metadata_only
 - [How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers](https://www.youtube.com/watch?v=PGmVH-bD6FM) — youtube_metadata / metadata_only
 - [I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...](https://www.youtube.com/watch?v=gDaXFEmQ1_w) — youtube_metadata / metadata_only
@@ -123,24 +119,24 @@
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2157-what-is-the-spark-run-feature-all-about/) — official_support / article_text_collected
 - [So I Ranked Every Angry Bird Transformer](https://www.youtube.com/watch?v=bAcoVAPtXXg) — youtube_metadata / metadata_only
 
-## 能量与资源（5）
+## 能量与资源（6）
 
+- [Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica](https://www.youtube.com/watch?v=P3AfIpPVkjQ) — youtube_metadata / metadata_only
 - [Gameplay](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay/) — official_support / article_text_collected
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2131-what-s-the-jenga-mode-and-how-can-i-unlock-it-where-can-i-get-the-code-1725029008/) — official_support / article_text_collected
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained/) — official_support / article_text_collected
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2154-what-are-crates/) — official_support / article_text_collected
 - [Rovio support article](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2157-what-is-the-spark-run-feature-all-about/) — official_support / article_text_collected
 
-## 玩法与操作（27）
+## 玩法与操作（26）
 
 - [Angry Birds gameplay screenshot](https://commons.wikimedia.org/wiki/File:Angry_Birds_gameplay.png) — research_reference / reference_only
 - [Angry Birds Transformers - All Transformers Unlocked Gameplay Walkthrough #26](https://www.youtube.com/watch?v=LM1oYhu8MBs) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - BOSS BATTLES - Nautica Best Gameplay](https://www.youtube.com/watch?v=3s4hPA45PPg) — youtube_metadata / metadata_only
 - [Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)](https://www.youtube.com/watch?v=hop6TUWR1a4) — youtube_metadata / metadata_only
-- [Angry Birds Transformers - Transformers at MAX Level Gameplay Walkthrough #24](https://www.youtube.com/watch?v=GmqPqD654kw) — youtube_metadata / metadata_only
-- [Angry Birds Transformers Android gameplay walkthrough by gocalibergaming](https://www.youtube.com/watch?v=E90wCFyoDAE) — research_reference / reference_only
+- [Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)](https://www.youtube.com/watch?v=TBOPW5LB2L8) — youtube_metadata / metadata_only
 - [Angry Birds Transformers Android Walkthrough - Gameplay Part 1](https://www.youtube.com/watch?v=E90wCFyoDAE) — youtube_metadata / metadata_only
-- [Angry Birds Transformers official gameplay walkthrough by PacmanG3](https://www.youtube.com/watch?v=LM1oYhu8MBs) — research_reference / reference_only
+- [Angry Birds Transformers Galvatron Gameplay Guide](https://www.youtube.com/watch?v=fkS0qmrPN9g) — youtube_metadata / metadata_only
 - [Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.](https://www.youtube.com/watch?v=NOWSrS7VjMc) — youtube_metadata / metadata_only
 - [Game Progress and Account](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account/) — official_support / article_text_collected
 - [Gameplay](https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay/) — official_support / article_text_collected
