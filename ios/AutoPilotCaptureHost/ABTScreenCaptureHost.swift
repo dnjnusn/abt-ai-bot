@@ -14,6 +14,7 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
     private let onFrame: FrameHandler
     private let onFrameError: ErrorHandler
     private var stream: SCStream?
+    private var sampleCounter = 0
     private(set) var isRunning = false
 
     init(onFrame: @escaping FrameHandler, onFrameError: @escaping ErrorHandler = { _ in }) {
@@ -23,6 +24,7 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
 
     func start(filter: SCContentFilter, width: Int = 1280, height: Int = 720) async throws {
         guard stream == nil else { return }
+        sampleCounter = 0
         let config = SCStreamConfiguration()
         config.width = max(320, min(width, 1920))
         config.height = max(240, min(height, 1080))
@@ -45,8 +47,10 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer,
                 of outputType: SCStreamOutputType) {
-        guard outputType == .screen,
-              CMSampleBufferIsValid(sampleBuffer),
+        guard outputType == .screen, CMSampleBufferIsValid(sampleBuffer) else { return }
+        sampleCounter += 1
+        // Skip five of every six frames before allocating an owned pixel copy.
+        guard sampleCounter.isMultiple(of: 6),
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         do {
             let frame = try ABTPixelBufferAdapter.copyBGRA(
