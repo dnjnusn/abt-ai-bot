@@ -33,7 +33,8 @@ function summarizeCalibration(samples=[],context={}){
  const isOutlier=(value,center,mad)=>mad>0?Math.abs(.6745*(value-center)/mad)>3.5:Math.abs(value-center)>Math.max(Math.abs(center)*.01,1e-9);
  const outlier_count=rows.filter(x=>isOutlier(x.speed,speed,speed_mad)||isOutlier(x.gravity,gravity,gravity_mad)).length,inlier_count=rows.length-outlier_count;
  const quality_status=outlier_count?'存在异常校准样本：请复核原始记录':speed_relative_mad>.15||gravity_relative_mad>.15?'样本波动较大：建议继续校准':'样本波动较低（仅供参考）';
- return {character,weapon,evidence_count:rows.length,inlier_count,outlier_count,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,quality_status,reliability:quality_status};
+ const usable_for_target_selection=outlier_count===0&&inlier_count>=3&&speed_relative_mad<=.15&&gravity_relative_mad<=.15;
+ return {character,weapon,evidence_count:rows.length,inlier_count,outlier_count,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,usable_for_target_selection,quality_status,reliability:quality_status};
 }
 function rank(input=[],policy,context={}){
  const byKind=new Map();
@@ -101,6 +102,7 @@ function rank(input=[],policy,context={}){
  return best;
 }
 function selectReachableTarget(marks=[],ranked=[],player,speed,gravity,aspectRatio=1){
+ if(speed&&typeof speed==='object'){const calibration=speed;if(calibration.usable_for_target_selection!==true||calibration.outlier_count!==0||!Number.isInteger(calibration.evidence_count)||calibration.evidence_count<3||!Number.isFinite(calibration.speed_relative_mad)||calibration.speed_relative_mad>.15||!Number.isFinite(calibration.gravity_relative_mad)||calibration.gravity_relative_mad>.15)return null;gravity=calibration.gravity;speed=calibration.speed;}
  if(!player||![player.x,player.y,speed,gravity,aspectRatio].every(Number.isFinite)||speed<=0||gravity<=0||aspectRatio<=0||!Array.isArray(marks)||!Array.isArray(ranked))return null;
  const wanted=new Set();
  for(const item of ranked)if(item?.target)wanted.add(item.target.x+'|'+item.target.y);
