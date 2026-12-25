@@ -144,3 +144,19 @@ test('sequence listing filters by level and sorts by update time', () => {
   ], { levelId: '1' });
   assert.deepEqual(rows.map(x => x.id), ['first', 'middle']);
 });
+
+test('threat assessment ignores invalid player points and sanitizes aspect ratio', () => {
+  const result = Threats.assess([
+    { kind: 'player', x: 3, y: 0.5 },
+    { kind: 'danger', x: 0.5, y: 0.5, source: 'model', confidence: 0.72 }
+  ], { aspect_ratio: NaN, health: 50, max_health: 100 });
+  assert.equal(result.threats[0].distance, null);
+  assert.equal(result.low_health_ratio, 0.5);
+  assert.equal(result.threats[0].evidence, '模型候选，需人工核验');
+  assert.ok(Number.isFinite(result.threats[0].score));
+});
+
+test('threat assessment rejects malformed top-level inputs', () => {
+  assert.throws(() => Threats.assess({}), /invalid threat assessment input/);
+  assert.throws(() => Threats.assess([], null), /invalid threat assessment input/);
+});
