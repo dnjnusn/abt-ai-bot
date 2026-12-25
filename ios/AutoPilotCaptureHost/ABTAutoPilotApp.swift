@@ -6,7 +6,7 @@ final class CaptureHostModel: ObservableObject {
     @Published private(set) var status = "尚未授权采集"
     @Published private(set) var frameCount = 0
     @Published private(set) var latestText = "等待本地文字识别"
-    @Published private(set) var latestOutcomeJSON = "等待终局证据"
+    @Published private(set) var latestOutcomeJSON = "等待终局证据"\n    @Published private(set) var journalURL: URL?\n    private let journal = ABTOCREventJournal()
     private var picker: ABTScreenCapturePicker?
 
     func presentPicker() {
@@ -36,7 +36,7 @@ final class CaptureHostModel: ObservableObject {
                         .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
                     Task { @MainActor [weak self] in
                         self?.latestText = summary.isEmpty ? "当前帧未识别到清晰文字" : summary
-                        self?.latestOutcomeJSON = payload
+                        self?.latestOutcomeJSON = payload\n                        self?.journalURL = exportURL\n                        if !journaled { self?.status = "OCR 事件日志达到容量上限或写入失败；请导出/清理日志" }
                     }
                 } catch {
                     Task { @MainActor [weak self] in
