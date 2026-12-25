@@ -43,8 +43,6 @@ class ResearchKnowledgeTests(unittest.TestCase):
         self.assertEqual(merged[0]["content_status"], "article_text_collected")
         self.assertEqual(merged[0]["also_from"], ["video"])
 
-if __name__ == "__main__":
-    unittest.main()
 
     def test_normalizes_duplicate_urls_and_rejects_nonstandard_https_ports(self):
         records = []
@@ -57,3 +55,6 @@ if __name__ == "__main__":
         self.assertEqual(len(merged), 1)
         self.assertIn("weapons", merged[0]["topics"])
         self.assertEqual(merged[0]["also_from"], ["video"])
+
+if __name__ == "__main__":
+    unittest.main()

@@ -154,8 +154,6 @@ class ConvertYoloTests(unittest.TestCase):
             self.assertFalse(report["valid"])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
     def test_duplicate_class_names_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -192,3 +190,6 @@ if __name__ == "__main__":
                 convert(source, root)
             report = json.loads((root / "validation-report.json").read_text())
             self.assertIn("Invalid annotation reference: 1", report["invalid_annotations"])
+
+if __name__ == "__main__":
+    unittest.main()
