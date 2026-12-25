@@ -15,7 +15,7 @@ final class CaptureHostModel: ObservableObject {
             // Keep capture callback bounded; inference runs in a separate local stage.
         }, onFrameError: { [weak self] error in
             Task { @MainActor [weak self] in
-                self?.status = "帧转换失败：\\(error.localizedDescription)"
+                self?.status = "帧转换失败：\(error.localizedDescription)"
             }
         })
         let picker = ABTScreenCapturePicker(host: host) { [weak self] message in
