@@ -2,7 +2,7 @@
 const {performance}=require('node:perf_hooks');
 const {fuse}=require('../vision-evidence');
 const now=Date.now();
-const sizes=[250,500,1000,2000],warmup=10,iterations=31;
+const sizes=[100,250,500],warmup=10,iterations=31;
 function frames(size){return Array.from({length:3},(_,f)=>({id:'frame-'+f,timestamp:now-f*16,detections:Array.from({length:size},(_,i)=>({kind:i%5?'enemy':'shooter',x:.02+(i%100)*.009+(f*.0005),y:.02+Math.floor(i/100)*.018,source:'onnx',confidence:.85+(i%10)*.01}))}))}
 function percentile(sorted,p){return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*p))]}
 function run(size){
