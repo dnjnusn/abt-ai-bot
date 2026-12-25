@@ -30,7 +30,7 @@ function report(session,sequence,outcome){
  else if(session.at===session.steps.length)session.status='completed';
  return status(session);
 }
-function pause(session){if(!session||session.status!=='ready')fail('session cannot be paused');session.status='paused';return status(session)}
+function pause(session){if(!session||session.status!=='ready')fail('session cannot be paused');session.pending=null;session.status='paused';return status(session)}
 function resume(session){if(!session||session.status!=='paused'||session.pending)fail('session cannot be resumed');session.status='ready';return status(session)}
 function abort(session){if(!session||session.status==='completed'||session.status==='aborted')fail('session cannot be aborted');session.status='aborted';session.pending=null;return status(session)}
 function status(session){return {status:session.status,completed:session.at, total:session.steps.length,pending_sequence:session.pending?.sequence??null,history:session.history.slice()}}
