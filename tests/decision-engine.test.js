@@ -310,3 +310,5 @@ test('TNT chain ignition considers connectivity as well as direct target value',
 test('tactical ranking rejects oversized mark and empirical policy batches before scoring',()=>{assert.throws(()=>rank(Array(12001).fill({kind:'enemy',x:.5,y:.5})),/safety limits/);assert.throws(()=>rank([],{policies:Array(2001).fill({})}),/safety limits/);assert.deepEqual(rank({}),[])});
 
 test('tactical ranking retains the ten-thousand-mark workload and rejects excessive batches',()=>{assert.doesNotThrow(()=>rank(Array(10001).fill({kind:'enemy',x:.5,y:.5})));assert.throws(()=>rank(Array(12001).fill({kind:'enemy',x:.5,y:.5})),/safety limits/)});
+
+test('ballistic calibration summary rejects oversized datasets without partial results',()=>{assert.equal(summarizeCalibration(Array(12001).fill({character:'A',weapon:'W',speed:1,gravity:1}),{character:'A',weapon:'W'}),null)});
