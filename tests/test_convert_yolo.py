@@ -193,3 +193,18 @@ class ConvertYoloTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_coco_pixel_boxes_use_image_index_without_changing_conversion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "categories": [{"id": 7, "name": "enemy"}],
+                "images": [{"id": 41, "file_name": "shot.png", "width": 200, "height": 100}],
+                "annotations": [{"id": 9, "image_id": 41, "category_id": 7, "bbox": [20, 10, 40, 20]}]
+            })
+            report = convert(source, root)
+            self.assertTrue(report["valid"])
+            self.assertEqual(
+                (root / "labels/shot.txt").read_text().strip(),
+                "0 0.200000 0.200000 0.200000 0.200000"
+            )

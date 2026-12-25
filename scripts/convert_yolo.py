@@ -76,7 +76,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
     if len(set(classes)) != len(classes):
         raise ValueError("Class names must be unique.")
 
-    by_id, image_records, labels, seen_names, seen_stems, errors = {}, {}, {}, set(), set(), []
+    by_id, labels, seen_names, seen_stems, errors = {}, {}, set(), set(), []
     for index, image in enumerate(images):
         if not isinstance(image, dict) or not safe_filename(image.get("file_name")):
             errors.append(f"Invalid or unsafe image filename at index {index}")
@@ -96,8 +96,7 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
             if image_id is None or image_id in by_id:
                 errors.append(f"Missing or duplicate image id: {image_id}")
             else:
-                by_id[image_id] = name
-                image_records[image_id] = image
+                by_id[image_id] = image
         try:
             if int(image["width"]) <= 0 or int(image["height"]) <= 0:
                 raise ValueError()
@@ -140,7 +139,8 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
             if type(image_id) not in (int, str) or type(cid) is not int:
                 errors.append(f"Invalid annotation reference: {annotation.get('id')}")
                 continue
-            name = by_id.get(image_id)
+            image = by_id.get(image_id)
+            name = image.get("file_name") if isinstance(image, dict) else None
             if name not in labels or cid not in cat_map:
                 errors.append(f"Invalid annotation reference: {annotation.get('id')}")
                 continue
@@ -148,7 +148,6 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
                 if annotation.get("bbox_normalized") is not None:
                     box = finite_box(annotation["bbox_normalized"])
                 else:
-                    image = image_records[annotation.get("image_id")]
                     if image is None:
                         raise ValueError()
                     pixel = annotation.get("bbox", [])
