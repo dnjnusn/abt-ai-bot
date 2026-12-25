@@ -131,7 +131,7 @@ def collect_page(url):
     parser = PageParser()
     parser.feed(html)
     title = parser.article_title or next((t for t, link in parser.links if link == url), "")
-    title = re.sub(r"\\s*[—|]\\s*(?:Angry Birds Transformers )?Help Center$", "", title, flags=re.I).strip()
+    title = re.sub(r"\s*[—|]\s*(?:Angry Birds Transformers )?Help Center$", "", title, flags=re.I).strip()
     body = re.sub(r"\s+", " ", " ".join(parser.text)).strip()
     return {
         "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
