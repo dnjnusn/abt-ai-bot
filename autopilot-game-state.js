@@ -3,7 +3,7 @@
 const KINDS=new Set(['player','enemy','shooter','projectile','danger','tnt','structure','wood','glass','stone','resource','transform','buddy','ui','obstacle','other']);
 const finite=n=>typeof n==='number'&&Number.isFinite(n),clamp=n=>Math.max(0,Math.min(1,n));
 function normalizeDetection(x){
- if(!x||typeof x!=='object'||!KINDS.has(String(x.kind)))return null;
+ if(!x||typeof x!=='object'||Array.isArray(x)||!KINDS.has(String(x.kind)))return null;
  if(!finite(x.x)||!finite(x.y)||x.x<0||x.x>1||x.y<0||x.y>1)return null;
  if(x.confidence!==undefined&&x.confidence!==null&&(!finite(x.confidence)||x.confidence<0||x.confidence>1))return null;
  return {kind:x.kind,x:+x.x.toFixed(5),y:+x.y.toFixed(5),confidence:finite(x.confidence)?clamp(x.confidence):null,source:String(x.source||'manual').slice(0,40),id:String(x.id||'').slice(0,128),label:String(x.label||'').slice(0,80)};
@@ -16,7 +16,7 @@ function createObservation(input={},options={}){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<=0||height<=0||width>8192||height>8192||width*height>8294400)return {valid:false,error:'画面尺寸无效或超出上限'};
  if(!Array.isArray(input.detections))return {valid:false,error:'detections 必须是数组'};
  if(input.detections.length>maxDetections)return {valid:false,error:'detections 超出单帧数量上限'};
- const detections=input.detections.map(normalizeDetection),valid=detections.filter(Boolean);
+ const detections=[];for(let i=0;i<input.detections.length;i++){if(!Object.prototype.hasOwnProperty.call(input.detections,i))return {valid:false,error:'detections 不允许稀疏数组'};detections.push(normalizeDetection(input.detections[i]))}const valid=detections.filter(Boolean);
  return {valid:true,value:{schema:'abt-game-observation-v1',id:String(input.id||'frame-'+timestamp).slice(0,128),timestamp,width,height,source:String(input.source||'unverified').slice(0,80),detections:valid,rejected_detections:detections.length-valid.length,live_capture_verified:input.liveCaptureVerified===true}};
 }
 function createState(observations=[],extra={}){
