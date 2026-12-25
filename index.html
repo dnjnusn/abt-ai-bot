@@ -312,7 +312,7 @@ $('clear').onclick=()=>{marks=[];aimPath=null;render();$('status').textContent='
 $('import').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  try{
-  const data=JSON.parse(await f.text());
+  const data=await readJsonFile(f);
   if(!data.image||!Array.isArray(data.marks))throw new Error('格式不正确');
   if(image&&(data.image.width!==image.naturalWidth||data.image.height!==image.naturalHeight))throw new Error('截图尺寸不匹配，请导入对应截图的标注文件');
   aimPath=null;marks=data.marks.filter(m=>['enemy','player','resource','structure','tnt','glass','wood','stone','danger','shooter','projectile','transform','buddy','other','obstacle','ui'].includes(m.kind)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1);
