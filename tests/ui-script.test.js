@@ -676,6 +676,20 @@ test('vision fusion partitions spatial buckets by detection kind',()=>{
  assert.ok(result.every(x=>x.evidence_count===2));
 });
 
+
+test('vision fusion keeps numeric per-kind grid keys collision-free across cells',()=>{
+ const api=require('../vision-evidence'),now=131000;
+ const frames=[0,1].map(i=>({id:'grid-'+i,timestamp:now+i,detections:[
+  {kind:'enemy',x:.08+i*.001,y:.12,source:'onnx',confidence:.9},
+  {kind:'enemy',x:.88+i*.001,y:.92,source:'onnx',confidence:.9},
+  {kind:'shooter',x:.08+i*.001,y:.12,source:'onnx',confidence:.9}
+ ]}));
+ const result=api.fuse(frames,{now:now+1,minFrames:2,radius:.04});
+ assert.equal(result.length,3);
+ assert.deepEqual(result.map(x=>x.kind).sort(),['enemy','enemy','shooter']);
+ assert.ok(result.every(x=>x.evidence_count===2));
+});
+
 test('vision preparation filters and normalizes marks in one stable pass',()=>{
  const {prepare}=require('../vision-evidence');
  const input=[null,{kind:'enemy',x:.2,y:.3,source:'manual'},{kind:'enemy',x:1.1,y:.3,source:'onnx',confidence:.99},{kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.2},{kind:'enemy',x:.6,y:.7,source:'onnx',confidence:1.2}];
