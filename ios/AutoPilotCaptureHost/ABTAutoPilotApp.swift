@@ -26,7 +26,7 @@ final class CaptureHostModel: ObservableObject {
             let width = frame.width, height = frame.height
             Task { @MainActor [weak self] in
                 self?.frameCount += 1
-                self?.status = "已收到授权画面帧：\(width)×\(height)；本地 OCR 每 6 帧分析一次"
+                self?.status = "已收到授权画面帧：\(width)×\(height)；OCR 抽样约 2 FPS"
             }
             guard receivedFrames % 6 == 0 else { return }
             recognitionQueue.async { [weak self] in
