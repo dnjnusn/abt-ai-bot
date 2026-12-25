@@ -647,6 +647,6 @@ test('bounded vision pipeline turns incoming frames into plans without replaying
  assert.deepEqual(pipeline.status().frame_ids,['live-1','live-2','live-3']);
  assert.equal(pipeline.status().buffered_frames,3);
  assert.throws(()=>pipeline.push(make(3),null,{},now+4),/duplicate pipeline frame/);
- assert.throws(()=>pipeline.push(make(4),null,{},now+5000),/stale pipeline frame/);
+ assert.throws(()=>pipeline.push({...make(4),timestamp:now-2000},null,{},now+4),/stale pipeline frame/);
  assert.equal(pipeline.reset().buffered_frames,0);
 });
