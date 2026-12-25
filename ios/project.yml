@@ -33,3 +33,12 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost.tests
         GENERATE_INFOPLIST_FILE: YES
+schemes:
+  ABTAutoPilotCaptureHost:
+    build:
+      targets:
+        ABTAutoPilotCaptureHost: all
+        ABTAutoPilotCaptureHostTests: [test]
+    test:
+      targets:
+        - ABTAutoPilotCaptureHostTests
