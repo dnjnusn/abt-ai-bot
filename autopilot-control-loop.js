@@ -59,14 +59,23 @@ function create(options={}){
  function verify(input={}){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
   if(!lastCycle)return fail('NO_ACTIVE_CYCLE','没有可验证的战斗周期');
-  const outcome=pipeline.detectOutcome(input);lastCycle.verification=outcome;
+  if(lastCycle.verification)return fail('OUTCOME_ALREADY_VERIFIED','当前周期已有验证结果；请创建新观察周期后再验证');
+  if(typeof pipeline.detectOutcome!=='function')return fail('OUTCOME_VERIFIER_UNAVAILABLE','战斗结果验证器不可用');
+  const outcome=pipeline.detectOutcome(input);
+  if(!outcome||typeof outcome!=='object'||!['win','loss','active','unknown'].includes(outcome.status)||typeof outcome.confirmed!=='boolean'){
+   log('outcome_rejected',{reason:'invalid_verifier_result'});
+   return fail('INVALID_OUTCOME_RESULT','结果验证器返回了无效状态');
+  }
+  lastCycle.verification=Object.freeze({...outcome});
   log('outcome_verified',{status:outcome.status,confirmed:outcome.confirmed===true});
-  return outcome;
+  return lastCycle.verification;
  }
  function learn(input={}){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
   if(!lastCycle||!lastCycle.verification)return fail('VERIFICATION_REQUIRED','必须先完成结果验证，再进行复盘');
-  const result=pipeline.review({...input,outcome:input.outcome||(lastCycle.verification)||{status:'unknown',confirmed:false},now:clock()});
+  if(lastCycle.learning)return fail('REVIEW_ALREADY_COMPLETED','当前周期已完成复盘');
+  if(typeof pipeline.review!=='function')return fail('REVIEW_UNAVAILABLE','战斗复盘模块不可用');
+  const result=pipeline.review({...input,outcome:lastCycle.verification,now:clock()});
   lastCycle.learning={recorded:!!result.recorded,unresolved:!!result.unresolved};
   log('review_completed',{recorded:!!result.recorded,unresolved:!!result.unresolved});
   return result;
