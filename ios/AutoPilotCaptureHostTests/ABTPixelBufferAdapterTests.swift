@@ -36,7 +36,7 @@ final class ABTPixelBufferAdapterTests: XCTestCase {
     func testRejectsUnsupportedPixelFormat() throws {
         var buffer: CVPixelBuffer?
         XCTAssertEqual(CVPixelBufferCreate(
-            kCFAllocatorDefault, 8, 8, kCVPixelFormatType_32ARGB, nil, &buffer
+            kCFAllocatorDefault, 8, 8, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, nil, &buffer
         ), kCVReturnSuccess)
         XCTAssertThrowsError(try ABTPixelBufferAdapter.copyBGRA(
             try XCTUnwrap(buffer), presentationTime: CMTime(value: 1, timescale: 30)
