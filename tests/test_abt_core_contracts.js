@@ -9,25 +9,32 @@ const Threats = require('../threat-assessment');
 const Sequence = require('../vision-sequence');
 
 const viewport = { left: 10, top: 20, width: 1000, height: 600 };
-function plan(now = 100000) {
+function plan(now = 100000, actions) {
   return {
     project: 'ABT AI Bot', schema_version: '1.0', kind: 'game_action_plan',
     control_mode: 'manual_confirmation_required',
     safety: { automatic_input_enabled: false },
     screen: { coordinate_system: 'normalized_0_to_1' },
     created_at: new Date(now).toISOString(),
-    actions: [{ sequence: 1, type: 'tap', label: '检查目标', priority: 1,
+    actions: actions || [{ sequence: 1, type: 'tap', label: '检查目标', priority: 1,
       target: { x: 0.5, y: 0.25 }, execute: false, requires_confirmation: true }]
   };
 }
+const frame = (id, updated_at, marks = []) =>
+  ({ id, name: id + '.png', width: 100, height: 100, updated_at, marks });
 
-test('data contract rejects malformed and duplicate session records', () => {
+test('data contract rejects duplicate session IDs', () => {
   const result = Contracts.audit('abt-vision-sessions-v1', [
     { id: 'same', name: 'a.png', width: 10, height: 10, marks: [] },
     { id: 'same', name: 'b.png', width: 10, height: 10, marks: [] }
   ]);
   assert.equal(result.status, 'needs_review');
-  assert.ok(result.issues.some(x => /重复/.test(x)));
+  assert.ok(result.issues.some(x => /ID 重复/.test(x)));
+});
+
+test('data contract flags missing required fields and unknown schemas', () => {
+  assert.equal(Contracts.audit('abt-vision-labels-v1', { width: 640 }).status, 'needs_review');
+  assert.equal(Contracts.audit('unregistered', {}).status, 'unregistered');
 });
 
 test('data contract accepts a valid screenshot label object', () => {
@@ -47,63 +54,93 @@ test('action plans preserve mandatory manual confirmation', () => {
   assert.equal(clean.actions[0].requires_confirmation, true);
 });
 
-test('action plans reject any automatic-input configuration', () => {
+test('action plans reject automatic input and out-of-range coordinates', () => {
   const unsafe = plan();
   unsafe.safety.automatic_input_enabled = true;
   assert.throws(() => ActionPlan.validate(unsafe), /automatic input is forbidden/);
-});
-
-test('action plans reject out-of-range normalized coordinates', () => {
   const invalid = plan();
   invalid.actions[0].target.x = 1.1;
   assert.throws(() => ActionPlan.validate(invalid), /invalid action coordinates/);
 });
 
-test('viewport conversion uses normalized coordinates and viewport offset', () => {
-  assert.deepEqual(ActionPlan.toViewport(plan().actions[0], viewport), { x: 510, y: 170 });
+test('action plans enforce the 100-action bound', () => {
+  const actions = Array.from({ length: 101 }, (_, i) => ({
+    sequence: i + 1, type: 'tap', label: 'review', target: { x: 0.5, y: 0.5 },
+    execute: false, requires_confirmation: true
+  }));
+  assert.throws(() => ActionPlan.validate(plan(100000, actions)), /invalid action plan schema/);
 });
 
-test('controller requires a fresh frame before proposing an action', () => {
+test('viewport conversion respects normalized coordinates and viewport offsets', () => {
+  assert.deepEqual(ActionPlan.toViewport(plan().actions[0], viewport), { x: 510, y: 170 });
+  assert.throws(() => ActionPlan.toViewport({ target: { x: -0.1, y: 0.5 } }, viewport),
+    /invalid action coordinates/);
+});
+
+test('controller refuses stale frames and mismatched frame confirmations', () => {
   const session = Controller.create(plan(), viewport, 100000);
   assert.throws(() => Controller.propose(session, 97000, 100000, 1500, 'frame-old'),
     /stale or invalid frame/);
-});
-
-test('controller confirmation is explicit and frame-bound', () => {
-  const session = Controller.create(plan(), viewport, 100000);
   Controller.propose(session, 100000, 100000, 1500, 'frame-1');
-  assert.throws(() => Controller.confirm(session, 1, false, 'frame-1', 100000),
-    /explicit confirmation required/);
   assert.throws(() => Controller.confirm(session, 1, true, 'frame-2', 100000),
     /frame changed or expired/);
   assert.equal(session.status, 'paused');
 });
 
-test('controller only completes after confirmed action and reported success', () => {
+test('controller requires explicit confirmation and a successful outcome', () => {
   const session = Controller.create(plan(), viewport, 100000);
   Controller.propose(session, 100000, 100000, 1500, 'frame-1');
+  assert.throws(() => Controller.confirm(session, 1, false, 'frame-1', 100000),
+    /explicit confirmation required/);
   const confirmed = Controller.confirm(session, 1, true, 'frame-1', 100000);
   assert.equal(confirmed.execute, false);
   assert.equal(Controller.report(session, 1, 'succeeded').status, 'completed');
 });
 
-test('threat assessment prioritizes immediate hazards and states limitations', () => {
+test('controller pauses after failed action reports', () => {
+  const session = Controller.create(plan(), viewport, 100000);
+  Controller.propose(session, 100000, 100000, 1500, 'frame-1');
+  Controller.confirm(session, 1, true, 'frame-1', 100000);
+  assert.equal(Controller.report(session, 1, 'failed').status, 'paused');
+});
+
+test('threat assessment prioritizes nearby hazards and documents limitations', () => {
   const result = Threats.assess([
     { kind: 'player', x: 0.2, y: 0.5 },
     { kind: 'danger', x: 0.21, y: 0.5 },
     { kind: 'enemy', x: 0.8, y: 0.5 }
   ]);
   assert.equal(result.top_threat.kind, 'danger');
-  assert.ok(result.limitation.length > 0);
+  assert.ok(result.limitations.length > 0);
+});
+
+test('threat assessment ignores invalid coordinates and handles empty input', () => {
+  const result = Threats.assess([
+    { kind: 'projectile', x: 2, y: 0.5 },
+    { kind: 'enemy', x: 0.5, y: 0.5 }
+  ]);
+  assert.equal(result.threats.length, 1);
+  assert.equal(Threats.assess([]).top_threat, null);
 });
 
 test('sequence comparison reports movement, additions, and removals', () => {
-  const before = { id: 'a', name: 'a.png', width: 100, height: 100,
-    marks: [{ kind: 'enemy', x: 0.2, y: 0.2 }, { kind: 'tnt', x: 0.7, y: 0.7 }] };
-  const after = { id: 'b', name: 'b.png', width: 100, height: 100,
-    marks: [{ kind: 'enemy', x: 0.3, y: 0.2 }, { kind: 'player', x: 0.5, y: 0.5 }] };
+  const before = frame('a', '2026-01-01', [
+    { kind: 'enemy', x: 0.2, y: 0.2 }, { kind: 'tnt', x: 0.7, y: 0.7 }
+  ]);
+  const after = frame('b', '2026-01-02', [
+    { kind: 'enemy', x: 0.23, y: 0.2 }, { kind: 'player', x: 0.5, y: 0.5 }
+  ]);
   const result = Sequence.compare(before, after);
   assert.equal(result.moved, 1);
   assert.equal(result.added, 1);
   assert.equal(result.removed, 1);
+});
+
+test('sequence listing filters by level and sorts by update time', () => {
+  const rows = Sequence.list([
+    { ...frame('later', '2026-02-01'), level_id: '2' },
+    { ...frame('first', '2026-01-01'), level_id: '1' },
+    { ...frame('middle', '2026-01-15'), level_id: '1' }
+  ], { levelId: '1' });
+  assert.deepEqual(rows.map(x => x.id), ['first', 'middle']);
 });
