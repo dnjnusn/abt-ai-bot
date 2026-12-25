@@ -9,14 +9,14 @@ function prepare(marks=[],{minConfidence=.6}={}){
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
  if(!Array.isArray(frames)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
- const tracks=[],grid=new Map(),seen=new Set(),cell=(x,y)=>[Math.floor(x/(radius*1.5)),Math.floor(y/(radius*1.5))],key=(x,y)=>x+':'+y;
+ const tracks=[],grid=new Map(),seen=new Set(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(x,y)=>x+':'+y;
  for(const frame of frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??'')))){
   if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))continue;
   seen.add(frame.id);
   const detections=prepare(frame.detections,{minConfidence}).filter(d=>d.evidence==='model_candidate').sort((a,b)=>a.kind.localeCompare(b.kind)||a.x-b.x||a.y-b.y||a.confidence-b.confidence||String(a.source).localeCompare(String(b.source)));
   for(const d of detections){
    const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=Infinity;
-   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const i of grid.get(key(x,y))||[]){
+   for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)for(const i of grid.get(key(x,y))||[]){
     const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
     const elapsed=Math.max(0,frame.timestamp-t.lastTimestamp),px=t.lastX+t.vx*elapsed,py=t.lastY+t.vy*elapsed,dist=Math.hypot(px-d.x,py-d.y),gate=t.hasVelocity?radius*1.5:radius;if(dist<Math.min(bestDistance,gate)){best=i;bestDistance=dist}
    }
