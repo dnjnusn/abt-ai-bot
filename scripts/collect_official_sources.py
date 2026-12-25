@@ -2,6 +2,7 @@
 """Collect public Rovio support articles; never downloads or republishes video."""
 from __future__ import annotations
 import json, re
+from collections import deque
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -82,10 +83,10 @@ def fetch(url):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    urls = [ROOT]
+    urls = deque([ROOT])
     seen, articles = set(), []
     while urls and len(articles) < 30:
-        url = urls.pop(0)
+        url = urls.popleft()
         if url in seen:
             continue
         seen.add(url)
