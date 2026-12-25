@@ -160,3 +160,33 @@ test('threat assessment rejects malformed top-level inputs', () => {
   assert.throws(() => Threats.assess({}), /invalid threat assessment input/);
   assert.throws(() => Threats.assess([], null), /invalid threat assessment input/);
 });
+
+
+test('sequence comparison counts duplicate-coordinate annotations by identity', () => {
+  const before = frame('dup-before', '2026-03-01', [
+    { kind: 'enemy', x: 0.4, y: 0.4 },
+    { kind: 'enemy', x: 0.4, y: 0.4 }
+  ]);
+  const after = frame('dup-after', '2026-03-02', [
+    { kind: 'enemy', x: 0.4, y: 0.4 }
+  ]);
+  const result = Sequence.compare(before, after);
+  assert.equal(result.matched, 1);
+  assert.equal(result.removed, 1);
+  assert.equal(result.added, 0);
+});
+
+test('sequence comparison orders frames by timestamp without mutating input', () => {
+  const later = frame('z-later', '2026-04-02', []);
+  const earlier = frame('a-earlier', '2026-04-01', []);
+  const input = [later, earlier];
+  const result = Sequence.compareSequence(input);
+  assert.deepEqual(result.frame_ids, ['a-earlier', 'z-later']);
+  assert.equal(result.comparisons[0].before_id, 'a-earlier');
+  assert.equal(input[0].id, 'z-later');
+});
+
+test('sequence comparison rejects malformed frames instead of silently skipping them', () => {
+  assert.throws(() => Sequence.compareSequence([frame('ok', '2026-01-01'), { id: 'bad' }]),
+    /frames must contain valid frames/);
+});
