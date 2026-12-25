@@ -256,5 +256,18 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("withStableId", experiment)
         self.assertIn("writeContract(HISTORY", vision)
         self.assertIn("createStorageAdapter(localStorage).write", battle)
+
+    def test_offline_cache_manifest_contains_existing_local_assets_only(self):
+        import re
+        sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
+        manifest = re.search(r"const CORE=\[(.*?)\];", sw)
+        self.assertIsNotNone(manifest)
+        assets = re.findall(r"'(\\./[^']+)'", manifest.group(1))
+        self.assertGreaterEqual(len(assets), 20)
+        for asset in assets:
+            target = (ROOT / asset[2:]) if asset != "./" else ROOT / "index.html"
+            self.assertTrue(target.exists(), asset)
+        self.assertNotIn("localStorage.clear(", sw)
+        self.assertNotIn("indexedDB.deleteDatabase(", sw)
 if __name__ == "__main__":
     unittest.main()
