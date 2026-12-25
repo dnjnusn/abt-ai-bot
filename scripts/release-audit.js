@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),errors=[];
+const pages=['index.html','mission.html','experiment.html','dataset.html','prepare.html','prelabel.html','research.html','strategy-lab.html','game-manager.html','backup.html','vision-archive.html','tactical-analysis.html','combat-knowledge.html','abt-intelligence.html','model-governance.html','offline.html'];
+for(const page of pages)if(!fs.existsSync(path.join(root,page)))errors.push('missing page: '+page);
+for(const asset of ['abt-intelligence.js','model-governance.js','service-worker.js','data-contracts.js','backup-center.js'])if(!fs.existsSync(path.join(root,asset)))errors.push('missing asset: '+asset);
+const tasks=read('docs/ABT_50_MAJOR_TASKS.md'),completed=(tasks.match(/\[x\]/g)||[]).length;
+if(!tasks.includes('每项任务必须同时满足'))errors.push('acceptance criteria missing');
+const index=read('index.html');for(const page of ['abt-intelligence.html','model-governance.html'])if(!index.includes('./'+page))errors.push('homepage link missing: '+page);
+const sw=read('service-worker.js');if(sw.includes('http://')||sw.includes('https://'))errors.push('service worker must not cache external origins');
+const result={ok:errors.length===0,completed_tasks:completed,total_tasks:50,entry_pages:pages.length,errors,rollback:'回退方式：将部署版本指针恢复到本次发布前的 main commit；不要清理浏览器本地数据。'};
+process.stdout.write(JSON.stringify(result,null,2)+'\n');if(errors.length)process.exitCode=1;
