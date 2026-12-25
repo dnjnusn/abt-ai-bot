@@ -13,6 +13,7 @@
 <section><b>④ 结果复盘</b><div class="grid"><select id="actualAction"><option value="">选择实际执行动作</option></select><select id="result"><option>成功</option><option>部分成功</option><option>失败</option><option>无法判断</option></select><select id="failure"><option value="">失败原因（可选）</option><option>瞄准偏差</option><option>弹道估计偏差</option><option>目标识别错误</option><option>射击时机不当</option><option>武器选择不当</option><option>队友技能范围/时机不当</option><option>TNT 连锁判断错误</option><option>结构支撑判断错误</option><option>遭受意外伤害</option><option>其他/待分析</option></select><input id="damage" type="number" min="0" max="5" value="0" placeholder="生命损失"></div><textarea id="review" rows="3" placeholder="实际发生了什么？哪些建议有效？失败原因与下次改进？"></textarea><button id="saveReview">保存复盘</button><div id="status" aria-live="polite"></div></section>
 <section><b>工作流</b><p class="muted">截图 → 标注 → 战术分析 → 任务清单 → 人工执行 → 实战记录 → 策略复核。导出的 JSON 可作为备份；浏览器本地存储不是云端同步。</p><a href="./experiment.html" style="color:#55c5a1">打开实战数据与策略分析 →</a></section>
 </main>
+<script src="./data-contracts.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='abt-mission-board-v1',contracts=window.ABTDataContracts.createStorageAdapter(localStorage),write=(key,value)=>{const r=contracts.write(key,value);if(!r.valid)throw new Error(r.error)};
