@@ -17,10 +17,10 @@ function search(catalog,query='',scope=''){
  const q=str(query,160).toLocaleLowerCase();
  return catalog.playbooks.map(p=>{
   const hay=[p.name,...p.scope,...p.when,...p.steps,...p.measure].join(' ').toLocaleLowerCase();
-  const score=q? q.split(/\s+/).filter(Boolean).reduce((n,t)=>n+(hay.includes(t)?1:0),0):0;
-  return {playbook:p,score};
+  const terms=q?q.split(/\s+/).filter(Boolean):[],score=terms.reduce((n,t)=>n+(hay.includes(t)?1:0),0),title_score=terms.reduce((n,t)=>n+(p.name.toLocaleLowerCase().includes(t)?1:0),0);
+  return {playbook:p,score,title_score};
  }).filter(x=>(!q||x.score>0)&&(!scope||x.playbook.scope.includes(scope)))
- .sort((a,b)=>b.score-a.score||a.playbook.name.localeCompare(b.playbook.name,'zh-CN'));
+ .sort((a,b)=>b.title_score-a.title_score||b.score-a.score||a.playbook.name.localeCompare(b.playbook.name,'zh-CN'));
 }
 function scopes(catalog){validateCatalog(catalog);return [...new Set(catalog.playbooks.flatMap(p=>p.scope))].sort((a,b)=>a.localeCompare(b,'zh-CN'))}
 function coverage(catalog){validateCatalog(catalog);return {total:catalog.playbooks.length,scopes:scopes(catalog).length,withStopConditions:catalog.playbooks.filter(p=>p.stop?.length).length,unverifiedNotice:catalog.policy||''}}
