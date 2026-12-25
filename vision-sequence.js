@@ -1,11 +1,11 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTVisionSequence=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
-const MAX_SESSIONS=2000,MAX_FRAMES=500,MAX_MARKS=12000,MAX_PAIR_WORK=250000,MAX_SEQUENCE_WORK=2000000;
+const MAX_SESSIONS=2000,MAX_FRAMES=500,MAX_MARKS=12000,MAX_PAIR_WORK=200000,MAX_SEQUENCE_WORK=2000000;
 const validFrame=x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&Number.isInteger(x.width)&&x.width>0&&Number.isInteger(x.height)&&x.height>0&&Array.isArray(x.marks)&&x.marks.length<=500;
 function list(sessions=[],{levelId='',battleId=''}={}){if(!Array.isArray(sessions)||sessions.length>MAX_SESSIONS)throw new TypeError('sessions must be an array of at most 2000 frames');return sessions.filter(validFrame).filter(x=>(!levelId||x.level_id===levelId)&&(!battleId||x.battle_id===battleId)).map(x=>({id:x.id,name:x.name,width:x.width,height:x.height,updated_at:x.updated_at||'',level_id:x.level_id||'',battle_id:x.battle_id||'',marks:x.marks})).sort((a,b)=>String(a.updated_at).localeCompare(String(b.updated_at))||a.id.localeCompare(b.id))}
 function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}={}){
  if(!validFrame(before)||!validFrame(after)||![moveThreshold,matchRadius,aspectRatio].every(Number.isFinite)||moveThreshold<0||matchRadius<=0||aspectRatio<.1||aspectRatio>10)throw new TypeError('invalid frame comparison');
- if(before.marks.length*after.marks.length>MAX_PAIR_WORK)throw new RangeError('frame pair matching exceeds 250000 candidate pairs');
+ if(before.marks.length*after.marks.length>MAX_PAIR_WORK)throw new RangeError('frame pair matching exceeds 200000 candidate pairs');
  const left=before.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
  const right=after.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
  const edges=left.map((a,i)=>right.map((b,j)=>({i,j,d:Math.hypot((a.mark.x-b.mark.x)*aspectRatio,a.mark.y-b.mark.y)})).filter(e=>left[i].mark.kind===right[e.j].mark.kind&&e.d<=matchRadius).sort((a,b)=>a.d-b.d||a.j-b.j));
