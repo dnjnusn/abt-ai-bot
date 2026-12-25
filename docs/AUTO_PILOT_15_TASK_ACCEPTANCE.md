@@ -154,3 +154,11 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - Added Node tests for replay outcomes, invalid batches, duplicate IDs, time ordering, forged labels, and UI script wiring.
 - Latest head at this note: `901933f56808e689e43c81fc2e28818096f898f5`. Current workflow #1472 has passed the JavaScript test step; full Linux job is still running and macOS iOS build remains queued. Previous head workflow #1468 completed the Linux test job successfully.
 - This provides a working offline export → import → replay path, not live native-to-JS synchronization or unattended gameplay.
+
+## Offline OCR replay closure — 2026-12-25
+
+- The offline lab now exposes native JSONL file selection, paste input, a 2 MB file cap, and an explicit replay action wired through the orchestrator.
+- Replay validates the versioned native OCR envelope, rejects malformed batches, duplicate frame IDs, and non-monotonic timestamps, and re-runs the existing outcome detector. Results explicitly declare `executionEnabled:false` and `sideEffects:false`.
+- Envelope validation now rejects invalid confidence values, unrelated text forged with a terminal label, and mixed valid/invalid evidence rows. Harmless punctuation and whitespace around exact terminal phrases are normalized.
+- Node coverage includes file-lab wiring, exact phrase matching, confidence bounds, mixed evidence rejection, batch size/event limits, deterministic replay, duplicate IDs, timestamp ordering, and orchestrator wiring.
+- Latest head test workflow has been queued; do not count it as passed until GitHub reports success. Native macOS compile and physical iPad acceptance remain separate gates.
