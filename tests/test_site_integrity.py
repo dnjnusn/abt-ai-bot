@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
-REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html", "strategy-library.html"}
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html", "strategy-library.html", "gameplay-command-center.html"}
 
 
 class AssetParser(HTMLParser):
@@ -178,7 +178,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                     self.fail(f"Insecure remote script source in {page}: {url}")
 
     def test_core_pages_have_mobile_viewports_keyboard_focus_and_touch_targets(self):
-        for name in ("index.html", "backup.html", "strategy-lab.html", "strategy-library.html", "video-frame.html"):
+        for name in ("index.html", "backup.html", "strategy-lab.html", "strategy-library.html", "gameplay-command-center.html", "video-frame.html"):
             source = (ROOT / name).read_text(encoding="utf-8")
             self.assertRegex(source, r"""name=["']viewport["']""")
             self.assertIn("@media", source)
@@ -294,3 +294,11 @@ if __name__ == "__main__":
         sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
         for asset in ("./strategy-library.html", "./strategy-playbooks.js", "./docs/gameplay-strategy-playbooks.json"):
             self.assertIn(asset, sw)
+
+    def test_gameplay_command_center_uses_shared_intelligence_module(self):
+        page = (ROOT / "gameplay-command-center.html").read_text(encoding="utf-8")
+        module = (ROOT / "gameplay-intelligence.js").read_text(encoding="utf-8")
+        for expected in ("gameplay-intelligence.js", "gameplay-strategy-playbooks.json", "role=\"status\"", "人工确认"):
+            self.assertIn(expected, page)
+        for expected in ("validateSnapshot", "matchPlaybooks", "rankCharacters", "rankWeapons", "assessResources", "detectConflicts", "planDailyRoutine"):
+            self.assertIn("function " + expected, module)
