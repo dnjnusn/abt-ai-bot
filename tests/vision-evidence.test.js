@@ -86,6 +86,8 @@ test('pipeline action plans retain mandatory manual confirmation and no automati
  assert.equal(plan.safety.automatic_input_enabled,false);
  assert.equal(plan.control_mode,'manual_confirmation_required');
  assert.ok(plan.actions.every(x=>x.execute===false&&x.requires_confirmation===true));
+ assert.ok(plan.actions.every(x=>x.evidence_trace&&typeof x.evidence_trace.matched_evidence==='boolean'&&typeof x.evidence_trace.limitation==='string'));
+ assert.ok(plan.actions.some(x=>x.evidence_trace.matched_targets.some(t=>t.kind==='enemy'&&t.sample_count>=2&&t.frame_ids.length===2)));
 });
 
 test('fusion accepts tiny spatial radii without relying on packed numeric cell keys',()=>{
