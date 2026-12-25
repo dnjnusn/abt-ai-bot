@@ -54,7 +54,7 @@ jobs:
           git commit -m "Update ABT learning library"
           for attempt in 1 2 3; do
             git fetch origin main
-            git rebase origin/main
+            git reset --soft origin/main
             if git push origin HEAD:main; then
               echo "Learning library saved."
               exit 0
