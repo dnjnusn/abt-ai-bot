@@ -703,3 +703,11 @@ test('vision tracking predicts short-term motion across a missed spatial gate',(
  assert.equal(tracks[0].evidence_count,3);
  assert.ok(tracks[0].x>.23&&tracks[0].x<.25);
 });
+
+test('action plan rejects invalid viewports even when a plan has no actions',()=>{
+ const api=require('../action-plan');
+ const now=Date.now();
+ const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(now).toISOString(),control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[]});
+ for(const viewport of [{left:NaN,top:0,width:100,height:100},{left:0,top:0,width:Infinity,height:100},{left:0,top:0,width:0,height:100},{left:0,top:0,width:100,height:-1}])assert.throws(()=>api.compile(plan,viewport,now),/viewport/);
+ assert.deepEqual(api.compile(plan,{left:0,top:0,width:100,height:100},now),[]);
+});
