@@ -2,6 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTAutoFrameGateway=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const finite=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 const pixelBytes=data=>data instanceof Uint8Array||data instanceof Uint8ClampedArray;
+const snapshotEvents=events=>Object.freeze(events.map(event=>Object.freeze({...event})));
 function create(options={}){
  const detect=options.detect,clock=typeof options.now==='function'?options.now:()=>Date.now();
  if(typeof detect!=='function')throw new TypeError('local detect(frame) function required');
@@ -54,7 +55,7 @@ function create(options={}){
   if(active)active.resolve({accepted:false,reason:'stopped_during_inference'});
   event('stopped');return snapshot()
  }
- function snapshot(){return {stopped,busy,queued:pending?1:0,inFlight:!!active,processed,dropped,failed,lastTimestamp,events:log.slice(),liveCaptureVerified:false,executionEnabled:false}}
+ function snapshot(){return {stopped,busy,queued:pending?1:0,inFlight:!!active,processed,dropped,failed,lastTimestamp,events:snapshotEvents(log),liveCaptureVerified:false,executionEnabled:false}}
  return Object.freeze({submit,stop,snapshot,reset(){if(busy||pending)return {ok:false,reason:'inference_in_progress'};stopped=false;lastTimestamp=0;lastAcceptedAt=-Infinity;processed=dropped=failed=0;log.length=0;return {ok:true,...snapshot()}}})
 }
 return {create}
