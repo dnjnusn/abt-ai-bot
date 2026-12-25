@@ -2,17 +2,19 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTVisionSequence=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const validFrame=x=>x&&typeof x.id==='string'&&x.id&&typeof x.name==='string'&&Number.isInteger(x.width)&&x.width>0&&Number.isInteger(x.height)&&x.height>0&&Array.isArray(x.marks);
 function list(sessions=[],{levelId='',battleId=''}={}){if(!Array.isArray(sessions))throw new TypeError('sessions must be an array');return sessions.filter(validFrame).filter(x=>(!levelId||x.level_id===levelId)&&(!battleId||x.battle_id===battleId)).map(x=>({id:x.id,name:x.name,width:x.width,height:x.height,updated_at:x.updated_at||'',level_id:x.level_id||'',battle_id:x.battle_id||'',marks:x.marks})).sort((a,b)=>String(a.updated_at).localeCompare(String(b.updated_at))||a.id.localeCompare(b.id))}
-function compare(before,after,{moveThreshold=.006,matchRadius=.06}={}){
- if(!validFrame(before)||!validFrame(after)||!Number.isFinite(moveThreshold)||moveThreshold<0||!Number.isFinite(matchRadius)||matchRadius<=0)throw new TypeError('invalid frame comparison');
- const left=before.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y));
- const right=after.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y));
- const usedRight=new Set(),usedLeft=new Set(),matches=[];
- for(const a of left){let best=null,distance=Infinity;for(const b of right){if(usedRight.has(b.index)||a.mark.kind!==b.mark.kind)continue;const d=Math.hypot(a.mark.x-b.mark.x,a.mark.y-b.mark.y);if(d<distance){best=b;distance=d}}
-  if(best&&distance<=matchRadius){usedLeft.add(a.index);usedRight.add(best.index);matches.push({kind:a.mark.kind,distance:+distance.toFixed(5),status:distance>moveThreshold?'moved':'stable',from:{x:a.mark.x,y:a.mark.y},to:{x:best.mark.x,y:best.mark.y}})}
- }
+function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}={}){
+ if(!validFrame(before)||!validFrame(after)||![moveThreshold,matchRadius,aspectRatio].every(Number.isFinite)||moveThreshold<0||matchRadius<=0||aspectRatio<.1||aspectRatio>10)throw new TypeError('invalid frame comparison');
+ const left=before.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
+ const right=after.marks.map((mark,index)=>({mark,index})).filter(x=>x.mark&&typeof x.mark.kind==='string'&&Number.isFinite(x.mark.x)&&Number.isFinite(x.mark.y)&&x.mark.x>=0&&x.mark.x<=1&&x.mark.y>=0&&x.mark.y<=1);
+ const edges=left.map((a,i)=>right.map((b,j)=>({i,j,d:Math.hypot((a.mark.x-b.mark.x)*aspectRatio,a.mark.y-b.mark.y)})).filter(e=>left[i].mark.kind===right[e.j].mark.kind&&e.d<=matchRadius).sort((a,b)=>a.d-b.d||a.j-b.j));
+ const rightOwner=new Array(right.length).fill(-1),assignment=new Array(left.length).fill(-1);
+ function augment(i,seen){for(const edge of edges[i]){if(seen.has(edge.j))continue;seen.add(edge.j);const owner=rightOwner[edge.j];if(owner<0||augment(owner,seen)){rightOwner[edge.j]=i;assignment[i]=edge.j;return true}}return false}
+ left.map((_,i)=>i).sort((a,b)=>edges[a].length-edges[b].length||a-b).forEach(i=>augment(i,new Set()));
+ const matches=[],usedLeft=new Set(),usedRight=new Set();
+ assignment.forEach((j,i)=>{if(j<0)return;const a=left[i],b=right[j],distance=Math.hypot((a.mark.x-b.mark.x)*aspectRatio,a.mark.y-b.mark.y);usedLeft.add(a.index);usedRight.add(b.index);matches.push({kind:a.mark.kind,distance:+distance.toFixed(5),status:distance>moveThreshold?'moved':'stable',from:{x:a.mark.x,y:a.mark.y},to:{x:b.mark.x,y:b.mark.y}})});
  const removed=left.filter(x=>!usedLeft.has(x.index)).map(x=>({kind:x.mark.kind,x:x.mark.x,y:x.mark.y}));
  const added=right.filter(x=>!usedRight.has(x.index)).map(x=>({kind:x.mark.kind,x:x.mark.x,y:x.mark.y}));
- return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},limitation:'仅比较人工标注点的类别与归一化坐标；不比较原始截图像素，不代表游戏物理变化或因果关系。'};
+ return {before_id:before.id,after_id:after.id,matched:matches.length,stable:matches.filter(x=>x.status==='stable').length,moved:matches.filter(x=>x.status==='moved').length,added:added.length,removed:removed.length,changes:{matches,added,removed},aspect_ratio:aspectRatio,limitation:'采用最大匹配数的同类标注匹配，并按画面宽高比计算距离；仅比较人工标注点，不分析原始像素或游戏物理。'};
 }
 function compareSequence(frames,options){
  if(!Array.isArray(frames)||frames.some(x=>!validFrame(x)))throw new TypeError('frames must contain valid frames');
