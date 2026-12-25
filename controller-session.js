@@ -1,0 +1,38 @@
+(()=>{'use strict';
+const fail=m=>{throw new Error(m)};
+function create(plan,viewport,now=Date.now(),maxAgeMs=15000){
+ const steps=require('./action-plan').compile(plan,viewport,now,maxAgeMs);
+ return {status:'ready',steps,at:0,pending:null,history:[]};
+}
+function propose(session,frameAt,now=Date.now(),maxFrameAgeMs=1500){
+ if(!session||session.status!=='ready'||session.pending)fail('session is not ready');
+ if(!Number.isFinite(frameAt)||!Number.isFinite(now)||!Number.isFinite(maxFrameAgeMs)||maxFrameAgeMs<=0||frameAt>now+100||now-frameAt>maxFrameAgeMs)fail('stale or invalid frame');
+ if(session.at>=session.steps.length){session.status='completed';return null}
+ const step=session.steps[session.at];
+ session.pending={...step,frame_at:frameAt,status:'awaiting_confirmation'};
+ return {...session.pending,execute:false,requires_confirmation:true};
+}
+function confirm(session,sequence,confirmed){
+ if(!session?.pending||session.status!=='ready'||session.pending.sequence!==sequence)fail('no matching pending action');
+ if(confirmed!==true)fail('explicit confirmation required');
+ session.pending.status='confirmed';
+ return {...session.pending,execute:false,requires_confirmation:true};
+}
+function report(session,sequence,outcome){
+ if(!session?.pending||session.pending.sequence!==sequence||session.pending.status!=='confirmed')fail('action is not confirmed');
+ if(!['succeeded','failed','skipped'].includes(outcome))fail('invalid controller outcome');
+ session.history.push({sequence,outcome});
+ session.pending=null;
+ if(outcome!=='succeeded')session.status='paused';
+ else if(session.at+1===session.steps.length){session.at++;session.status='completed'}
+ else session.at++;
+ return status(session);
+}
+function pause(session){if(!session||session.status!=='ready')fail('session cannot be paused');session.status='paused';return status(session)}
+function resume(session){if(!session||session.status!=='paused'||session.pending)fail('session cannot be resumed');session.status='ready';return status(session)}
+function abort(session){if(!session||session.status==='completed'||session.status==='aborted')fail('session cannot be aborted');session.status='aborted';session.pending=null;return status(session)}
+function status(session){return {status:session.status,completed:session.at, total:session.steps.length,pending_sequence:session.pending?.sequence??null,history:session.history.slice()}}
+const api={create,propose,confirm,report,pause,resume,abort,status};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+if(typeof window!=='undefined')window.ABTControllerSession=api;
+})();
