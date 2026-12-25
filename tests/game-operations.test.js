@@ -24,3 +24,7 @@ test('unknown area does not fabricate a region-specific strategy',()=>{
  const p=ops.buildPlan({screen:'battle',levelArea:'not-a-real-area'});
  assert.ok(!p.tasks.some(x=>x.id==='level-area-prep'));
 });
+
+test('operation progress restores only current task IDs and ignores stale saved entries',()=>{const tasks=[{id:'repair'},{id:'daily'}],p=ops.createProgress(tasks,{repair:{done:true,updated_at:123},old:{done:true},daily:false});assert.deepEqual(Object.keys(p),['repair','daily']);assert.equal(p.repair.done,true);assert.equal(p.daily.done,false)});
+test('operation progress updates immutably and summarizes completion',()=>{const tasks=[{id:'a'},{id:'b'},{id:'c'}],before=ops.createProgress(tasks),after=ops.updateProgress(before,'b',true,456);assert.equal(before.b.done,false);assert.equal(after.b.done,true);assert.deepEqual(ops.summarizeProgress(tasks,after),{total:3,completed:1,remaining:2,percent:33})});
+test('operation progress rejects malformed updates and handles empty plans',()=>{assert.throws(()=>ops.updateProgress({},'',true),/invalid/);assert.throws(()=>ops.updateProgress({},'x','yes'),/invalid/);assert.deepEqual(ops.summarizeProgress([]),{total:0,completed:0,remaining:0,percent:0})});
