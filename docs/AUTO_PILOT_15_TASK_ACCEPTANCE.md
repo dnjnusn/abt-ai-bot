@@ -94,3 +94,10 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - Implemented local Vision OCR for captured BGRA frames, sampled every six frames on a dedicated worker queue, with bounded output and confidence filtering.
 - Added tests for invalid frame formats/truncated buffers and static wiring checks.
 - This is text recognition only; target objects and game states are not recognized. Native build, XCTest execution, and iPad accuracy/performance remain unverified.
+
+
+## 角色—武器组合决策复用增量 (2026-12-25)
+
+- `autopilot-decision-adapter.js` now reuses the existing `gameplay-advanced.rankLoadouts()` scorer alongside existing character and weapon rankings. It returns a bounded top-8 combined loadout advisory and evidence status; it does not auto-select or read the live game roster.
+- Added `tests/autopilot-loadout-integration.test.js` for target-fit/evidence ranking and missing-catalog behavior.
+- This closes a software integration gap for task 08, not live-game roster recognition or battle-tested loadout optimization.
