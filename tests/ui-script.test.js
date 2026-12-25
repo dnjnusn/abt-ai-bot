@@ -663,6 +663,19 @@ test('vision fusion is invariant to detection ordering within each frame',()=>{
  assert.deepEqual(reversed,expected);
  assert.equal(expected.length,4);
 });
+
+test('vision fusion partitions spatial buckets by detection kind',()=>{
+ const api=require('../vision-evidence'),now=130000;
+ const frames=[0,1].map(i=>({id:'mixed-'+i,timestamp:now+i,detections:[
+  {kind:'enemy',x:.5+i*.002,y:.5,source:'onnx',confidence:.9},
+  {kind:'shooter',x:.5+i*.002,y:.5,source:'onnx',confidence:.9},
+  {kind:'tnt',x:.5+i*.002,y:.5,source:'onnx',confidence:.9}
+ ]}));
+ const result=api.fuse(frames,{now:now+1,minFrames:2,radius:.03});
+ assert.deepEqual(result.map(x=>x.kind).sort(),['enemy','shooter','tnt']);
+ assert.ok(result.every(x=>x.evidence_count===2));
+});
+
 test('vision preparation filters and normalizes marks in one stable pass',()=>{
  const {prepare}=require('../vision-evidence');
  const input=[null,{kind:'enemy',x:.2,y:.3,source:'manual'},{kind:'enemy',x:1.1,y:.3,source:'onnx',confidence:.99},{kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.2},{kind:'enemy',x:.6,y:.7,source:'onnx',confidence:1.2}];

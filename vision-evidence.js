@@ -9,19 +9,19 @@ function prepare(marks=[],{minConfidence=.6}={}){
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
  if(!Array.isArray(frames)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
- const tracks=[],grid=new Map(),seen=new Set(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(x,y)=>x+':'+y;
+ const tracks=[],grid=new Map(),seen=new Set(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(kind,x,y)=>kind+':'+x+':'+y;
  for(const frame of frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??'')))){
   if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))continue;
   seen.add(frame.id);
   const detections=prepare(frame.detections,{minConfidence}).filter(d=>d.evidence==='model_candidate').sort((a,b)=>a.kind.localeCompare(b.kind)||a.x-b.x||a.y-b.y||a.confidence-b.confidence||String(a.source).localeCompare(String(b.source)));
   for(const d of detections){
    const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=Infinity;
-   for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)for(const i of grid.get(key(x,y))||[]){
+   for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)for(const i of grid.get(key(d.kind,x,y))||[]){
     const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
     const elapsed=Math.max(0,frame.timestamp-t.lastTimestamp),px=t.lastX+t.vx*elapsed,py=t.lastY+t.vy*elapsed,dist=Math.hypot(px-d.x,py-d.y),gate=t.hasVelocity?radius*1.5:radius;if(dist<Math.min(bestDistance,gate)){best=i;bestDistance=dist}
    }
-   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:0,x:0,y:0,lastX:d.x,lastY:d.y,lastTimestamp:frame.timestamp,vx:0,vy:0,hasVelocity:false,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
-   const t=tracks[best],oldCell=cell(t.lastX,t.lastY),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;const elapsed=frame.timestamp-t.lastTimestamp;if(elapsed>0){const vx=(d.x-t.lastX)/elapsed,vy=(d.y-t.lastY)/elapsed;t.vx=t.hasVelocity?t.vx*.35+vx*.65:vx;t.vy=t.hasVelocity?t.vy*.35+vy*.65:vy;t.hasVelocity=true}t.lastTimestamp=frame.timestamp;t.lastX=d.x;t.lastY=d.y;const nextCell=cell(t.lastX,t.lastY);if(oldCell[0]!==nextCell[0]||oldCell[1]!==nextCell[1]){const oldBucket=grid.get(key(oldCell[0],oldCell[1]));if(oldBucket){const at=oldBucket.indexOf(best);if(at>=0)oldBucket.splice(at,1);if(!oldBucket.length)grid.delete(key(oldCell[0],oldCell[1]))}const nextKey=key(nextCell[0],nextCell[1]),nextBucket=grid.get(nextKey);if(nextBucket)nextBucket.push(best);else grid.set(nextKey,[best])}
+   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:0,x:0,y:0,lastX:d.x,lastY:d.y,lastTimestamp:frame.timestamp,vx:0,vy:0,hasVelocity:false,confidence:0,confidenceWeight:0});const bucket=grid.get(key(d.kind,cx,cy));if(bucket)bucket.push(best);else grid.set(key(d.kind,cx,cy),[best])}
+   const t=tracks[best],oldCell=cell(t.lastX,t.lastY),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;const elapsed=frame.timestamp-t.lastTimestamp;if(elapsed>0){const vx=(d.x-t.lastX)/elapsed,vy=(d.y-t.lastY)/elapsed;t.vx=t.hasVelocity?t.vx*.35+vx*.65:vx;t.vy=t.hasVelocity?t.vy*.35+vy*.65:vy;t.hasVelocity=true}t.lastTimestamp=frame.timestamp;t.lastX=d.x;t.lastY=d.y;const nextCell=cell(t.lastX,t.lastY);if(oldCell[0]!==nextCell[0]||oldCell[1]!==nextCell[1]){const oldBucket=grid.get(key(t.kind,oldCell[0],oldCell[1]));if(oldBucket){const at=oldBucket.indexOf(best);if(at>=0)oldBucket.splice(at,1);if(!oldBucket.length)grid.delete(key(t.kind,oldCell[0],oldCell[1]))}const nextKey=key(t.kind,nextCell[0],nextCell[1]),nextBucket=grid.get(nextKey);if(nextBucket)nextBucket.push(best);else grid.set(nextKey,[best])}
   }
  }
  return tracks.filter(t=>t.frames.size>=minFrames).map(t=>({kind:t.kind,x:+(t.x/t.weight).toFixed(5),y:+(t.y/t.weight).toFixed(5),confidence:+(t.confidence/t.confidenceWeight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames]}));
