@@ -90,6 +90,20 @@ function evaluateMissionEconomics(missions=[]){
  rows.sort((a,b)=>b.net_value_per_hour-a.net_value_per_hour||a.id.localeCompare(b.id));
  return {evaluated:rows.length,results:rows,assumptions:'奖励估值、资源成本估值和机会成本均由用户输入；不代表游戏内真实掉落或固定兑换比例。'};
 }
+function rankEventStrategies(candidates=[],objective='balanced'){
+ const allowed=new Set(['score','clear','resource_efficiency','low_risk','balanced']);
+ if(!Array.isArray(candidates)||!allowed.has(objective))throw new TypeError('invalid event strategy input');
+ const seen=new Set(),rows=[];
+ for(const x of candidates.slice(0,100)){
+  const id=String(x?.id??'').trim().slice(0,80),duration=Number(x?.duration_minutes),score=Number(x?.score),clearRate=Number(x?.clear_rate),reward=Number(x?.reward_value??0),cost=Number(x?.resource_cost??0),risk=Number(x?.risk_score??0);
+  if(!id||seen.has(id)||![duration,score,clearRate,reward,cost,risk].every(Number.isFinite)||duration<=0||score<0||clearRate<0||clearRate>1||reward<0||cost<0||risk<0||risk>100)continue;
+  seen.add(id);const net=reward-cost,scoreRate=score/duration,netRate=net*60/duration;
+  rows.push({id,title:String(x.title||id).slice(0,100),duration_minutes:duration,score,score_per_minute:+scoreRate.toFixed(4),clear_rate:+clearRate.toFixed(4),reward_value:reward,resource_cost:cost,net_value:net,net_value_per_hour:+netRate.toFixed(4),risk_score:risk});
+ }
+ const compare={score:(a,b)=>b.score_per_minute-a.score_per_minute||b.clear_rate-a.clear_rate||a.risk_score-b.risk_score,clear:(a,b)=>b.clear_rate-a.clear_rate||b.score_per_minute-a.score_per_minute||a.risk_score-b.risk_score,resource_efficiency:(a,b)=>b.net_value_per_hour-a.net_value_per_hour||b.clear_rate-a.clear_rate,low_risk:(a,b)=>a.risk_score-b.risk_score||b.clear_rate-a.clear_rate||b.score_per_minute-a.score_per_minute,balanced:(a,b)=>b.clear_rate-a.clear_rate||b.score_per_minute-a.score_per_minute||a.risk_score-b.risk_score||b.net_value_per_hour-a.net_value_per_hour};
+ rows.sort(compare[objective]||compare.balanced);
+ return {objective,evaluated:rows.length,results:rows,assumptions:'所有分数、通关率、奖励、成本、风险和耗时均来自玩家输入或实测；通关率使用 0–1，风险分使用 0–100。排序是目标偏好，不代表未经验证的游戏机制。'};
+}
 function detectOperationConflicts(items=[],limits={}){
  if(!Array.isArray(items))throw new TypeError('operations must be an array');
  const rows=[],seen=new Set();
@@ -116,5 +130,5 @@ function detectOperationConflicts(items=[],limits={}){
  conflicts.sort((a,b)=>a.type.localeCompare(b.type)||String(a.resource).localeCompare(String(b.resource))||a.operation_ids.join('|').localeCompare(b.operation_ids.join('|')));
  return {checked_operations:rows.length,conflict_count:conflicts.length,conflicts,valid:conflicts.length===0};
 }
-const api={buildPlan,planMissionWindows,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+const api={buildPlan,rankEventStrategies,planMissionWindows,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
