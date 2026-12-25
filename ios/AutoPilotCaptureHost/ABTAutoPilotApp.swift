@@ -5,6 +5,7 @@ import SwiftUI
 final class CaptureHostModel: ObservableObject {
     @Published private(set) var status = "尚未授权采集"
     @Published private(set) var frameCount = 0
+    @Published private(set) var latestText = "等待本地文字识别"
     private var picker: ABTScreenCapturePicker?
 
     func presentPicker() {
@@ -12,11 +13,29 @@ final class CaptureHostModel: ObservableObject {
             picker.presentFullDisplayPicker()
             return
         }
+        let recognitionQueue = DispatchQueue(label: "abt.local.vision.ocr", qos: .userInitiated)
+        let recognizer = ABTFrameTextRecognizer()
+        var receivedFrames = 0
         let host = ABTScreenCaptureHost(onFrame: { [weak self] frame in
+            receivedFrames += 1
             let width = frame.width, height = frame.height
             Task { @MainActor [weak self] in
                 self?.frameCount += 1
-                self?.status = "已收到授权画面帧：\(width)×\(height)；识别/控制尚未接入"
+                self?.status = "已收到授权画面帧：\(width)×\(height)；本地 OCR 每 6 帧分析一次"
+            }
+            guard receivedFrames % 6 == 0 else { return }
+            recognitionQueue.async { [weak self] in
+                do {
+                    let results = try recognizer.recognize(frame)
+                    let summary = results.prefix(8).map(\.text).joined(separator: " · ")
+                    Task { @MainActor [weak self] in
+                        self?.latestText = summary.isEmpty ? "当前帧未识别到清晰文字" : summary
+                    }
+                } catch {
+                    Task { @MainActor [weak self] in
+                        self?.latestText = "OCR 分析失败：\(error.localizedDescription)"
+                    }
+                }
             }
         }, onFrameError: { [weak self] error in
             Task { @MainActor [weak self] in
@@ -52,6 +71,7 @@ struct CaptureHostView: View {
             Text("ABT Auto Pilot · Capture Host").font(.title2.bold())
             Text(model.status).font(.body).multilineTextAlignment(.center)
             Text("已接收帧数：\(model.frameCount)").font(.footnote).monospacedDigit()
+            Text("本地 OCR：\(model.latestText)").font(.footnote).multilineTextAlignment(.center)
             Button("选择并授权整屏采集") { model.presentPicker() }
                 .buttonStyle(.borderedProminent)
             Button("停止采集") { model.stopCapture() }
