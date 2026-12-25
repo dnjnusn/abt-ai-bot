@@ -68,6 +68,8 @@ def convert(source: Path = DEFAULT_SOURCE, base: Path = DEFAULT_BASE):
         not isinstance(n, str) or not n.strip() for n in classes
     ):
         raise ValueError("Dataset must define non-empty class names.")
+    if len(set(classes)) != len(classes):
+        raise ValueError("Class names must be unique.")
 
     by_id, image_records, labels, seen_names, seen_stems, errors = {}, {}, {}, set(), set(), []
     for index, image in enumerate(images):

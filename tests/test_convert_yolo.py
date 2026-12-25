@@ -156,3 +156,14 @@ class ConvertYoloTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_duplicate_class_names_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = self.make_dataset(root, {
+                "class_names": ["enemy", "enemy"],
+                "images": [{"file_name": "shot.png", "width": 100, "height": 100}],
+                "labels_by_image": {"shot.png": "0 0.5 0.5 0.2 0.2"}
+            })
+            with self.assertRaisesRegex(ValueError, "Class names must be unique"):
+                convert(source, root)

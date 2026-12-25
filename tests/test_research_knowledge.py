@@ -45,3 +45,15 @@ class ResearchKnowledgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_normalizes_duplicate_urls_and_rejects_nonstandard_https_ports(self):
+        records = []
+        add_record(records, "First", "https://EXAMPLE.org:443/guide/#section", "official", "TNT", "reference")
+        add_record(records, "Second", "https://example.org/guide", "video", "weapon", "metadata_only")
+        add_record(records, "Unsafe port", "https://example.org:8443/guide", "research", "TNT", "reference")
+        self.assertEqual(len(records), 2)
+        self.assertEqual(records[0]["url"], "https://example.org/guide")
+        merged = deduplicate_records(records)
+        self.assertEqual(len(merged), 1)
+        self.assertIn("weapons", merged[0]["topics"])
+        self.assertEqual(merged[0]["also_from"], ["video"])

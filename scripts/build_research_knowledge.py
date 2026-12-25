@@ -32,8 +32,16 @@ def topics_for(text):
 
 def add_record(out, title, url, source_type, text, status):
     parsed = urlparse(url if isinstance(url, str) else "")
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+    try:
+        port = parsed.port
+    except ValueError:
         return
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or port not in (None, 443):
+        return
+    host = parsed.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
+    url = parsed._replace(netloc=host, path=parsed.path.rstrip("/") or "/", fragment="").geturl()
     title = str(title or "").strip()
     if not title:
         return
