@@ -70,26 +70,24 @@ def main() -> None:
     with ThreadPoolExecutor(max_workers=len(VIDEO_QUERIES)) as pool:
         for query, entries in zip(VIDEO_QUERIES, pool.map(search_query, VIDEO_QUERIES)):
             for item in entries:
-            if not isinstance(item, dict):
-                continue
-            vid = item.get("id")
-            url = canonical_video_url(vid)
-            if not url or vid in seen:
-                continue
-            seen.add(vid)
-            videos.append({
-                "id": vid, "title": item.get("title") or "Untitled",
-                "channel": item.get("channel") or item.get("uploader") or "Unknown",
-                "url": url,
-                "duration_seconds": item.get("duration"),
-                "description": (item.get("description") or "")[:700],
-                "query": query, "captions_available": False, "transcript_excerpt": "",
-                "learning_status": "metadata_only",
-            })
+                vid = item.get("id")
+                url = canonical_video_url(vid)
+                if not url or vid in seen:
+                    continue
+                seen.add(vid)
+                videos.append({
+                    "id": vid, "title": item.get("title") or "Untitled",
+                    "channel": item.get("channel") or item.get("uploader") or "Unknown",
+                    "url": url,
+                    "duration_seconds": item.get("duration"),
+                    "description": (item.get("description") or "")[:700],
+                    "query": query, "captions_available": False, "transcript_excerpt": "",
+                    "learning_status": "metadata_only",
+                })
+                if len(videos) >= MAX_TOTAL:
+                    break
             if len(videos) >= MAX_TOTAL:
                 break
-        if len(videos) >= MAX_TOTAL:
-            break
 
     blocked = False
     for index, video in enumerate(videos):
