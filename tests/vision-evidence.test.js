@@ -88,3 +88,26 @@ test('fusion accepts tiny spatial radii without relying on packed numeric cell k
  assert.equal(out.length,2);
  assert.ok(out.every(x=>x.evidence_count===2));
 });
+
+test('fusion exposes a bounded 100ms motion estimate only after three observations',()=>{
+ const now=700000,frames=[
+  frame('m1',now-200,.2),
+  frame('m2',now-100,.3),
+  frame('m3',now,.4)
+ ];
+ const out=vision.fuse(frames,{now,minFrames:3,radius:.15});
+ assert.equal(out.length,1);
+ assert.equal(out[0].motion.status,'experimental_estimate');
+ assert.equal(out[0].motion.horizon_ms,100);
+ assert.ok(Math.abs(out[0].motion.predicted.x-.5)<.02);
+ assert.ok(out[0].motion.predicted.x<=1&&out[0].motion.predicted.x>=0);
+});
+
+test('motion estimate is absent for two-frame tracks and clamps predictions to the viewport',()=>{
+ const now=800000,two=vision.fuse([frame('a',now-100,.9),frame('b',now,.99)],{now,minFrames:2,radius:.2});
+ assert.equal(two[0].motion,null);
+ const fast=vision.fuse([frame('c',now-200,.7),frame('d',now-100,.9),frame('e',now,1)],{now,minFrames:3,radius:.25});
+ assert.equal(fast[0].motion.status,'experimental_estimate');
+ assert.ok(fast[0].motion.predicted.x<=1);
+ assert.ok(fast[0].motion.predicted.y>=0&&fast[0].motion.predicted.y<=1);
+});
