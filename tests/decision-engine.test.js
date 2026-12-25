@@ -209,3 +209,23 @@ test('rank remains bounded and stable with ten thousand mixed scene marks',()=>{
  assert.equal(first.length,8);
  assert.deepEqual(first.map(x=>[x.action,x.priority,x.target]),second.map(x=>[x.action,x.priority,x.target]));
 });
+
+test('TNT chain chooses the first strike point with the highest direct target value',()=>{
+ const marks=[
+  {kind:'player',x:.05,y:.5},
+  {kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},
+  {kind:'enemy',x:.28,y:.5},{kind:'shooter',x:.52,y:.5},{kind:'structure',x:.54,y:.5}
+ ];
+ const plan=rank(marks,null,{aspectRatio:1}).find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
+ assert.ok(plan);
+ assert.ok(plan.target.x>=.49&&plan.target.x<=.51,'choose the rightmost TNT beside the high-value shooter');
+ assert.match(plan.reason,/1 个敌方目标、2 个结构目标/);
+ assert.match(plan.reason,/首击点按直接覆盖价值/);
+});
+test('TNT chain ranking is stable when unrelated marks are added',()=>{
+ const marks=[{kind:'player',x:.05,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'enemy',x:.48,y:.5}];
+ const get=items=>rank(items,null,{aspectRatio:1}).find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
+ const before=get(marks),after=get([...marks,{kind:'wood',x:.9,y:.9},{kind:'resource',x:.8,y:.1}]);
+ assert.deepEqual(after.target,before.target);
+ assert.equal(after.priority,before.priority);
+});
