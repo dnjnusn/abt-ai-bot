@@ -21,14 +21,16 @@ test('control loop runs observation and advisory decision without executing inpu
 });
 test('device execution stays disabled unless explicit configuration and matching human confirmation exist',async()=>{
  const {loop,calls}=fixture();
- assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap'}, {confirmed:true,actionId:'tap-1'})).code,'EXECUTION_DISABLED');
+ assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5}, {confirmed:true,actionId:'tap-1',cycleId:'cycle-1'})).code,'EXECUTION_DISABLED');
  assert.equal(calls.length,0);
 });
 test('even enabled execution requires verified device capability and action-bound confirmation',async()=>{
  const {loop}=fixture({automaticInputEnabled:true,deviceBridge:{capabilities:{canRunAutopilot:false},execute:async()=>({ok:true})}});
- assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap'},{confirmed:true,actionId:'tap-1'})).code,'DEVICE_CAPABILITY_UNVERIFIED');
+ assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'cycle-1'})).code,'DEVICE_CAPABILITY_UNVERIFIED');
  const {loop:loop2}=fixture({automaticInputEnabled:true});
- assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap'},{confirmed:true,actionId:'other'})).code,'CONFIRMATION_REQUIRED');
+ loop2.observe({id:'frame-1'});
+ assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'other',cycleId:'cycle-1'})).code,'ACTION_NOT_PLANNED');
+ assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap',x:.5,y:.5},{confirmed:true,actionId:'tap-1',cycleId:'wrong-cycle'})).code,'CONFIRMATION_REQUIRED');
 });
 test('verification and review form a recorded closed-loop tail',()=>{
  const {loop}=fixture();loop.observe({id:'frame-1'});const outcome=loop.verify({phase:'win'});
@@ -40,4 +42,15 @@ test('unknown outcome is retained as unresolved and stop blocks later operations
  assert.equal(outcome.status,'unknown');const review=loop.learn();assert.equal(review.unresolved,true);
  loop.stop('test-stop');assert.equal(loop.observe({id:'frame-2'}).code,'LOOP_STOPPED');
  assert.deepEqual(calls,[['stop','test-stop']]);
+});
+
+test('unplanned or altered actions cannot be executed even with user confirmation',async()=>{
+ const {loop,calls}=fixture({automaticInputEnabled:true});loop.observe({id:'frame-1'});
+ const forged={id:'tap-1',type:'tap',x:.99,y:.99};
+ const result=await loop.executeConfirmed(forged,{confirmed:true,actionId:'tap-1',cycleId:'cycle-1'});
+ assert.equal(result.code,'ACTION_NOT_PLANNED');assert.equal(calls.length,0);
+});
+test('review is blocked until the current cycle has a verified outcome',()=>{
+ const {loop}=fixture();loop.observe({id:'frame-1'});
+ assert.equal(loop.learn().code,'VERIFICATION_REQUIRED');
 });
