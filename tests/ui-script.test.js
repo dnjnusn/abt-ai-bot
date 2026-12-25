@@ -663,3 +663,13 @@ test('vision fusion is invariant to detection ordering within each frame',()=>{
  assert.deepEqual(reversed,expected);
  assert.equal(expected.length,4);
 });
+test('vision preparation filters and normalizes marks in one stable pass',()=>{
+ const {prepare}=require('../vision-evidence');
+ const input=[null,{kind:'enemy',x:.2,y:.3,source:'manual'},{kind:'enemy',x:1.1,y:.3,source:'onnx',confidence:.99},{kind:'enemy',x:.4,y:.5,source:'onnx',confidence:.2},{kind:'enemy',x:.6,y:.7,source:'onnx',confidence:1.2}];
+ const result=prepare(input,{minConfidence:.6});
+ assert.equal(result.length,2);
+ assert.equal(result[0].evidence,'manual_or_imported');
+ assert.equal(result[0].confidence,1);
+ assert.equal(result[1].confidence,1);
+ assert.equal(result[1].evidence,'model_candidate');
+});
