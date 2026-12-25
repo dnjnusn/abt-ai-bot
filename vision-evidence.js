@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n));
 const MODEL=new Set(['model','onnx','detector']);
-function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true}).sort((a,b)=>a.timestamp-b.timestamp||a.id.localeCompare(b.id))}
+function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
  const out=[];
