@@ -206,7 +206,7 @@ def main() -> None:
         ]
         if v["transcript_excerpt"]:
             lines += ["**字幕摘录：**", "", v["transcript_excerpt"][:1400], ""]
-    (OUT / "learning-library.md").write_text("\n".join(lines), encoding="utf-8")
+    write_if_changed(OUT / "learning-library.md", "\n".join(lines))
     print(f"Collected {len(videos)} videos; captions: {payload['caption_count']}; unavailable: {payload['failed_caption_count']}")
 
 if __name__ == "__main__":
