@@ -132,8 +132,8 @@ test('published cycle snapshots cannot mutate internal plans or execution state'
 test('nested review and event snapshots are detached from internal state',()=>{
  const {loop}=fixture();loop.observe({id:'frame-1'});loop.verify({phase:'loss'});loop.learn();
  const first=loop.snapshot();
- first.lastCycle.learning.recorded=true;
- first.events[0].type='forged-event';
+ assert.throws(()=>{first.lastCycle.learning.recorded=true},TypeError);
+ assert.throws(()=>{first.events[0].type='forged-event'},TypeError);
  const second=loop.snapshot();
  assert.equal(second.lastCycle.learning.recorded,false);
  assert.notEqual(second.events[0].type,'forged-event');
