@@ -30,11 +30,18 @@ test('frame gateway keeps only the newest pending frame under inference backpres
 });
 test('frame gateway does not label imported pixels as verified live capture',async()=>{
  const g=Gateway.create({now:()=>1000,detect:async()=>[{kind:'enemy',x:.5,y:.5}]});
- const result=await g.submit(frame(1000));assert.equal(result.captureVerified,false);
+ const result=await g.submit({...frame(1000),captureVerified:true});assert.equal(result.captureVerified,false);
  assert.equal(g.snapshot().liveCaptureVerified,false);assert.equal(g.snapshot().executionEnabled,false);
 });
 test('frame gateway stops queued work and reports detector failures',async()=>{
  let now=1000;const g=Gateway.create({now:()=>now,detect:async()=>{throw Error('model unavailable')}});
  const result=await g.submit(frame(1000));assert.equal(result.reason,'inference_failed');assert.equal(g.snapshot().failed,1);
  g.stop();assert.equal((await g.submit(frame(1100))).reason,'stopped');
+});
+
+test('frame gateway refuses reset while inference is still running',async()=>{
+ let release;const gate=new Promise(resolve=>release=resolve);
+ const g=Gateway.create({now:()=>1000,detect:async()=>{await gate;return []}});
+ const pending=g.submit(frame(1000));assert.equal(g.reset().reason,'inference_in_progress');
+ release();assert.equal((await pending).accepted,true);assert.equal(g.reset().ok,true);
 });
