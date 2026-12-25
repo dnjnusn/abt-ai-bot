@@ -20,15 +20,19 @@ final class CaptureHostModel: ObservableObject {
         let recognitionQueue = DispatchQueue(label: "abt.local.vision.ocr", qos: .userInitiated)
         let recognizer = ABTFrameTextRecognizer()
         let journal = self.journal
-        var receivedFrames = 0
+        let ocrPermit = DispatchSemaphore(value: 1)
         let host = ABTScreenCaptureHost(onFrame: { [weak self] frame in
-            receivedFrames += 1
             let width = frame.width, height = frame.height
             Task { @MainActor [weak self] in
                 self?.frameCount += 1
                 self?.status = "已收到授权画面帧：\(width)×\(height)；OCR 抽样约 2 FPS"
             }
+            guard ocrPermit.wait(timeout: .now()) == .success else {
+                Task { @MainActor [weak self] in self?.skippedOCRFrames += 1 }
+                return
+            }
             recognitionQueue.async { [weak self] in
+                defer { ocrPermit.signal() }
                 do {
                     let results = try recognizer.recognize(frame)
                     let summary = results.prefix(8).map(\.text).joined(separator: " · ")
