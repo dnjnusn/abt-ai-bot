@@ -9,6 +9,8 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
     private let host: ABTScreenCaptureHost
     private let picker: SCContentSharingPicker
     private let onStatus: StatusHandler
+    private let selectionLock = NSLock()
+    private var selectionGeneration = 0
     private var isObserving = false
 
     init(host: ABTScreenCaptureHost, onStatus: @escaping StatusHandler) {
@@ -16,6 +18,19 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
         self.picker = SCContentSharingPicker.shared
         self.onStatus = onStatus
         super.init()
+    }
+
+    private func advanceSelection() -> Int {
+        selectionLock.lock()
+        defer { selectionLock.unlock() }
+        selectionGeneration += 1
+        return selectionGeneration
+    }
+
+    private func isCurrentSelection(_ token: Int) -> Bool {
+        selectionLock.lock()
+        defer { selectionLock.unlock() }
+        return selectionGeneration == token
     }
 
     func presentFullDisplayPicker() {
@@ -36,6 +51,7 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
     }
 
     func stopCapture() {
+        _ = advanceSelection()
         Task { [host, onStatus] in
             await host.stop()
             onStatus("采集已停止")
@@ -45,25 +61,36 @@ final class ABTScreenCapturePicker: NSObject, SCContentSharingPickerObserver {
     func contentSharingPicker(_ picker: SCContentSharingPicker,
                               didUpdateWith filter: SCContentFilter,
                               for stream: SCStream?) {
-        Task { [host, onStatus] in
+        let token = advanceSelection()
+        Task { [host, onStatus, weak self] in
             await host.stop()
+            guard self?.isCurrentSelection(token) == true else { return }
             do {
                 try await host.start(filter: filter)
+                guard self?.isCurrentSelection(token) == true else {
+                    await host.stop()
+                    return
+                }
                 onStatus("系统授权的屏幕采集已启动；尚未验证目标游戏画面")
             } catch {
-                onStatus("启动采集失败：\(error.localizedDescription)")
+                if self?.isCurrentSelection(token) == true {
+                    onStatus("启动采集失败：\\(error.localizedDescription)")
+                }
             }
         }
     }
 
     func contentSharingPicker(_ picker: SCContentSharingPicker,
                               didCancelFor stream: SCStream?) {
-        stopCapture()
-        onStatus("用户取消了屏幕共享选择")
+        _ = advanceSelection()
+        Task { [host, onStatus] in
+            await host.stop()
+            onStatus("用户取消了屏幕共享选择")
+        }
     }
 
     func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        onStatus("系统选择器启动失败：\(error.localizedDescription)")
+        onStatus("系统选择器启动失败：\\(error.localizedDescription)")
     }
 
     deinit {
