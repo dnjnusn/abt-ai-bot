@@ -184,6 +184,7 @@ def main() -> None:
     except (OSError, json.JSONDecodeError):
         pass
     payload = build_payload(videos, previous_payload)
+    write_if_changed(OUT / "learning-library.json", json.dumps(payload, ensure_ascii=False, indent=2))
     lines = [
         "# ABT AI Bot · 自主学习资料库", "",
         f"- 更新时间：{payload['generated_at']}",
