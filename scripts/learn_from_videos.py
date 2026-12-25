@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect public ABT tutorial metadata and accessible captions; no video downloads."""
 from __future__ import annotations
-import html, json, re, subprocess, sys
+import html, json, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -114,13 +114,15 @@ def build_payload(videos: list[dict], previous: dict | None = None) -> dict:
 
 def collect_caption(video: dict, out_dir: Path = OUT) -> dict:
     vid = video['id']
-    opts = ['--ignore-errors','--no-abort-on-error','--skip-download','--write-subs','--write-auto-subs','--sub-langs','en.*,zh.*,zh-Hans.*,zh-CN.*','--sub-format','vtt/best','--output',str(out_dir / f'{vid}.%(ext)s'),'--retries','1','--extractor-retries','1','--socket-timeout','10','--no-warnings',video['url']]
-    try: _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
-    except subprocess.TimeoutExpired: stderr, code = 'Timed out while extracting captions', 124
-    except (subprocess.SubprocessError, OSError) as exc: stderr, code = f'Caption extraction unavailable: {exc}', 1
-    error = (stderr or '')[-500:] if code else ''
-    captions = sorted(out_dir.glob(f'{vid}*.vtt'))
-    transcript = clean_vtt(captions[0])[:5000] if captions else ''
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f'.{vid}-', dir=out_dir) as temp_dir:
+        opts = ['--ignore-errors','--no-abort-on-error','--skip-download','--write-subs','--write-auto-subs','--sub-langs','en.*,zh.*,zh-Hans.*,zh-CN.*','--sub-format','vtt/best','--output',str(Path(temp_dir) / '%(id)s.%(ext)s'),'--retries','1','--extractor-retries','1','--socket-timeout','10','--no-warnings',video['url']]
+        try: _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
+        except subprocess.TimeoutExpired: stderr, code = 'Timed out while extracting captions', 124
+        except (subprocess.SubprocessError, OSError) as exc: stderr, code = f'Caption extraction unavailable: {exc}', 1
+        error = (stderr or '')[-500:] if code else ''
+        captions = sorted(Path(temp_dir).glob('*.vtt'))
+        transcript = clean_vtt(captions[0])[:5000] if captions else ''
     message = stderr or ''
     return {'id':vid,'error':error,'blocked':'Sign in to confirm' in message or 'not a bot' in message.lower(),'transcript':transcript,'checked_at':datetime.now(timezone.utc).isoformat()}
 
