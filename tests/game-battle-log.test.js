@@ -66,3 +66,6 @@ test('weapon-aware farming analytics do not mix route efficiency across weapons'
  assert.ok(data.farm_routes.some(x=>x.name.endsWith('Blaster A')));
  assert.ok(data.farm_routes.some(x=>x.name.endsWith('Blaster B')));
 });
+
+test('Live Event planner exposes a conservative best weapon route only after the minimum sample',()=>{const rows=[];for(let i=0;i<4;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Event Z',character:'Red',weapon:'Blaster A',result:i<3?'win':'loss',event_batteries:2,score:400},90000+i,'event-best-a-'+i));for(let i=0;i<4;i++)rows.push(journal.createRecord({mode:'Live Event',stage:'Event Z',character:'Red',weapon:'Blaster B',result:i<2?'win':'loss',event_batteries:2,score:600},91000+i,'event-best-b-'+i));const data=journal.analyze(rows);assert.ok(data.best_event_route);assert.match(data.best_event_route.name,/Blaster A/);assert.ok(data.best_event_route.conservative_score_per_battery>0);assert.match(data.recommendation,/不自动消耗电池/)});
+test('Live Event planner withholds best-route recommendation below sample threshold',()=>{const rows=[journal.createRecord({mode:'Live Event',stage:'A',character:'Red',weapon:'Blaster',result:'win',event_batteries:1,score:100},92000,'event-under-sample')];const data=journal.analyze(rows);assert.equal(data.best_event_route,null)});
