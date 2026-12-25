@@ -41,7 +41,7 @@ function toActionPlan(frames,policy,context={},options={}){
 }
 
 function createPipeline({maxFrames=5,maxAgeMs=2000,minFrames=2,radius=.045,minConfidence=.6}={}){
- if(!Number.isInteger(maxFrames)||maxFrames<2||maxFrames>30||!Number.isFinite(maxAgeMs)||maxAgeMs<=0)fail('invalid pipeline limits');
+ if(!Number.isInteger(maxFrames)||maxFrames<2||maxFrames>30||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isInteger(minFrames)||minFrames<1||minFrames>maxFrames||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid pipeline limits');
  const options={maxAgeMs,minFrames,radius,minConfidence},frames=[];
  const snapshot=(policy,context,now)=>analyze(frames,policy,context,{...options,now});
  return {
