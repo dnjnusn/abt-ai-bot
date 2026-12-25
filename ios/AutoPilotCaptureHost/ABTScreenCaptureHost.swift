@@ -26,6 +26,7 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
         let config = SCStreamConfiguration()
         config.width = max(320, min(width, 1920))
         config.height = max(240, min(height, 1080))
+        config.pixelFormat = kCVPixelFormatType_32BGRA
         config.minimumFrameInterval = CMTime(value: 1, timescale: 12)
         config.queueDepth = 3
         let candidate = SCStream(filter: filter, configuration: config, delegate: self)
@@ -60,5 +61,6 @@ final class ABTScreenCaptureHost: NSObject, SCStreamOutput, SCStreamDelegate {
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         isRunning = false
         self.stream = nil
+        onFrameError(error)
     }
 }
