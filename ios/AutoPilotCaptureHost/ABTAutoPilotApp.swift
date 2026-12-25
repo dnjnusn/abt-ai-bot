@@ -6,7 +6,9 @@ final class CaptureHostModel: ObservableObject {
     @Published private(set) var status = "尚未授权采集"
     @Published private(set) var frameCount = 0
     @Published private(set) var latestText = "等待本地文字识别"
-    @Published private(set) var latestOutcomeJSON = "等待终局证据"\n    @Published private(set) var journalURL: URL?\n    private let journal = ABTOCREventJournal()
+    @Published private(set) var latestOutcomeJSON = "等待终局证据"
+    @Published private(set) var journalURL: URL?
+    private let journal = ABTOCREventJournal()
     private var picker: ABTScreenCapturePicker?
 
     func presentPicker() {
@@ -34,9 +36,20 @@ final class CaptureHostModel: ObservableObject {
                     )
                     let payload = (try? JSONEncoder().encode(outcome))
                         .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+                    let journaled: Bool
+                    do {
+                        journaled = try self?.journal.append(outcome) ?? false
+                    } catch {
+                        journaled = false
+                    }
+                    let exportURL = self?.journal.exportURL()
                     Task { @MainActor [weak self] in
                         self?.latestText = summary.isEmpty ? "当前帧未识别到清晰文字" : summary
-                        self?.latestOutcomeJSON = payload\n                        self?.journalURL = exportURL\n                        if !journaled { self?.status = "OCR 事件日志达到容量上限或写入失败；请导出/清理日志" }
+                        self?.latestOutcomeJSON = payload
+                        self?.journalURL = exportURL
+                        if !journaled {
+                            self?.status = "OCR 事件日志达到容量上限或写入失败；请导出/清理日志"
+                        }
                     }
                 } catch {
                     Task { @MainActor [weak self] in
@@ -58,6 +71,16 @@ final class CaptureHostModel: ObservableObject {
 
     func stopCapture() {
         picker?.stopCapture()
+    }
+
+    func clearJournal() {
+        do {
+            try journal.clear()
+            journalURL = nil
+            status = "OCR 事件日志已清空"
+        } catch {
+            status = "清空 OCR 日志失败：\(error.localizedDescription)"
+        }
     }
 }
 
@@ -85,6 +108,14 @@ struct CaptureHostView: View {
                 .buttonStyle(.borderedProminent)
             Button("停止采集") { model.stopCapture() }
                 .buttonStyle(.bordered)
+            if let url = model.journalURL {
+                ShareLink(item: url) {
+                    Label("导出 OCR JSONL", systemImage: "square.and.arrow.up")
+                }
+                Button("清空 OCR 日志", role: .destructive) { model.clearJournal() }
+            } else {
+                Text("尚无可导出的 OCR 日志").font(.footnote).foregroundStyle(.secondary)
+            }
             Text("安全状态：动态跨 App 触控关闭")
                 .font(.footnote).foregroundStyle(.secondary)
             Text("本程序只采集用户授权的画面，不会自动操作游戏。")
