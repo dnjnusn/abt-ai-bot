@@ -63,7 +63,7 @@ function updateProgress(progress={},taskId,done,now=Date.now()){if(typeof taskId
 function summarizeProgress(tasks=[],progress={}){const total=Array.isArray(tasks)?tasks.length:0,completed=Array.isArray(tasks)?tasks.reduce((n,t)=>n+(progress?.[t.id]?.done===true?1:0),0):0;return {total,completed,remaining:total-completed,percent:total?Math.round(completed/total*100):0}}
 
 function planMissionWindows(missions=[],{now=Date.now(),offline_until=null}={}){
- if(!Array.isArray(missions)||!Number.isFinite(now))throw new TypeError('invalid mission window input');
+ if(!Array.isArray(missions))throw new TypeError('missions must be an array');if(!Number.isFinite(now))throw new TypeError('invalid mission window time');
  const offline=offline_until===null?null:Date.parse(offline_until);
  if(offline!==null&&(!Number.isFinite(offline)||offline<now))throw new TypeError('invalid offline window');
  const seen=new Set(),results=[];
