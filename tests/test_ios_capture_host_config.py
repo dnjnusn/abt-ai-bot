@@ -38,6 +38,16 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('receivedFrames % 6 == 0', app)
         self.assertIn('not a game-object detector', recognizer)
 
+    def test_native_ocr_emits_versioned_terminal_state_json(self):
+        state = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCRBattleState.swift').read_text(encoding='utf-8')
+        app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
+        recognizer = (ROOT / 'ios/AutoPilotCaptureHost/ABTFrameTextRecognizer.swift').read_text(encoding='utf-8')
+        self.assertIn('abt-ocr-battle-state-v1', state)
+        self.assertIn('ABTOCRBattleState.classify', app)
+        self.assertIn('JSONEncoder().encode(outcome)', app)
+        self.assertIn('zh-Hans', recognizer)
+        self.assertIn('en-US', recognizer)
+
     def test_capture_host_does_not_enable_dynamic_input(self):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
         loop = (ROOT / 'autopilot-control-loop.js').read_text(encoding='utf-8')
