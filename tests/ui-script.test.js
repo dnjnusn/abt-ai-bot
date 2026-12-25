@@ -650,3 +650,16 @@ test('bounded vision pipeline turns incoming frames into plans without replaying
  assert.throws(()=>pipeline.push({...make(4),timestamp:now-2000},null,{},now+4),/stale pipeline frame/);
  assert.equal(pipeline.reset().buffered_frames,0);
 });
+test('vision fusion is invariant to detection ordering within each frame',()=>{
+ const {fuse}=require('../vision-evidence'),now=91000;
+ const frames=Array.from({length:3},(_,i)=>({id:'perm-'+i,timestamp:now-20+i,detections:[
+  {kind:'enemy',x:.31+i*.002,y:.5,source:'onnx',confidence:.91},
+  {kind:'enemy',x:.72+i*.002,y:.5,source:'onnx',confidence:.95},
+  {kind:'shooter',x:.55+i*.002,y:.3,source:'onnx',confidence:.88},
+  {kind:'player',x:.08,y:.8,source:'onnx',confidence:.99}
+ ]}));
+ const expected=fuse(frames,{now,minFrames:3,radius:.04});
+ const reversed=fuse(frames.map(f=>({...f,detections:f.detections.slice().reverse()})),{now,minFrames:3,radius:.04});
+ assert.deepEqual(reversed,expected);
+ assert.equal(expected.length,4);
+});
