@@ -54,3 +54,13 @@ test('tactical synthesis optionally includes bounded annotation identity trackin
  assert.equal(report.schema_version,'1.1');assert.equal(report.tracking.track_count,1);assert.equal(report.tracking.tracks[0].observations.length,2);assert.equal(report.control.manual_confirmation_required,true);
  assert.throws(()=>api.synthesize({annotationFrames:Array(31).fill(annotationFrames[0])}),/annotation frames/);
 });
+
+test('multi-frame tracker uses augmenting matches to avoid avoidable identity loss',()=>{
+ const api=require('../vision-sequence');
+ const frame=(id,t,marks)=>({id,name:id,width:100,height:100,updated_at:String(t),level_id:'L',battle_id:'B',marks});
+ const report=api.trackSequence([
+  frame('one',1,[{kind:'enemy',x:.5,y:.5},{kind:'enemy',x:.53,y:.5}]),
+  frame('two',2,[{kind:'enemy',x:.51,y:.5},{kind:'enemy',x:.48,y:.5}])
+ ],{matchRadius:.035});
+ assert.equal(report.track_count,2);assert.equal(report.tracks.filter(x=>x.observations.length===2).length,2);assert.equal(report.frames[1].assignments.filter(x=>x.status.startsWith('matched')).length,2);
+});
