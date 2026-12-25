@@ -66,3 +66,11 @@ test('native OCR JSONL rejects malformed lines and oversized batches',()=>{
  assert.equal(OCR.normalizeJSONL('x'.repeat(2048),{maxBytes:1024}).error,'jsonl_too_large');
  assert.equal(OCR.normalizeJSONL(Array(3).fill(JSON.stringify(event)).join('\n'),{maxEvents:2}).error,'too_many_ocr_events');
 });
+
+test('native OCR envelope cannot forge a terminal label with unrelated text or invalid confidence',()=>{
+ const base={schema:'abt-ocr-battle-state-v1',frameID:'forged',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false};
+ const unrelated=OCR.normalizeEnvelope({...base,evidence:[{text:'ENERGY 100',confidence:.99,label:'win'}]});
+ assert.equal(unrelated.valid,false);
+ const overconfident=OCR.normalizeEnvelope({...base,evidence:[{text:'VICTORY',confidence:1.5,label:'win'}]});
+ assert.equal(overconfident.valid,false);
+});
