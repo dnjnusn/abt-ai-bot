@@ -496,7 +496,18 @@ test('action plan validates coordinates and never enables automatic input',()=>{
  assert.throws(()=>api.validate({...plan,safety:{automatic_input_enabled:true}}),/automatic input/);
 });
 
-test('controller adapter compiles only fresh, validated manual actions',()=>{\n const api=require('../action-plan');\n const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:'2026-12-25T00:00:00.000Z',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击射手',priority:1,target:{x:.4,y:.6},requires_confirmation:true,execute:false}]});\n const steps=api.compile(plan,{left:10,top:20,width:200,height:100},Date.parse('2026-12-25T00:00:05.000Z'));\n assert.deepEqual(steps[0].point,{x:90,y:80});\n assert.equal(steps[0].requires_confirmation,true);\n assert.equal(steps[0].execute,false);\n assert.throws(()=>api.compile(plan,{left:0,top:0,width:100,height:100},Date.parse('2026-12-25T00:01:00.000Z')),/stale/);\n assert.throws(()=>api.compile(plan,{left:0,top:0,width:0,height:100},Date.parse('2026-12-25T00:00:05.000Z')),/viewport/);\n});\n\ntest('mission accepts action plans as manual checklist items only',()=>{
+test('controller adapter compiles only fresh, validated manual actions',()=>{
+ const api=require('../action-plan');
+ const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:'2026-12-25T00:00:00.000Z',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击射手',priority:1,target:{x:.4,y:.6},requires_confirmation:true,execute:false}]});
+ const steps=api.compile(plan,{left:10,top:20,width:200,height:100},Date.parse('2026-12-25T00:00:05.000Z'));
+ assert.deepEqual(steps[0].point,{x:90,y:80});
+ assert.equal(steps[0].requires_confirmation,true);
+ assert.equal(steps[0].execute,false);
+ assert.throws(()=>api.compile(plan,{left:0,top:0,width:100,height:100},Date.parse('2026-12-25T00:01:00.000Z')),/stale/);
+ assert.throws(()=>api.compile(plan,{left:0,top:0,width:0,height:100},Date.parse('2026-12-25T00:00:05.000Z')),/viewport/);
+});
+
+test('mission accepts action plans as manual checklist items only',()=>{
  const html=fs.readFileSync('mission.html','utf8');
  assert.match(html,/d\.kind==='game_action_plan'/);
  assert.match(html,/没有执行任何游戏操作/);
