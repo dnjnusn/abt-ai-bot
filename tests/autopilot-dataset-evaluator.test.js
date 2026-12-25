@@ -4,9 +4,9 @@ const Evaluator=require('../autopilot-dataset-evaluator');
 const box=(kind,x=.1)=>({kind,x,y:.1,width:.2,height:.2});
 function dataset(){
  const images=[];
- for(let i=0;i<10;i++)images.push({id:'train-'+i,split:'train',groundTruth:[box('enemy')],predictions:[{...box('enemy'),confidence:.99}]});
- for(let i=0;i<10;i++)images.push({id:'val-'+i,split:'validation',groundTruth:[box('enemy')],predictions:[{...box('enemy'),confidence:.99}]});
- for(let i=0;i<120;i++)images.push({id:'test-'+i,split:'test',groundTruth:[box('enemy')],predictions:i===119?[]:[{...box('enemy'),confidence:.95}]});
+ for(let i=0;i<10;i++)images.push({id:'train-'+i,split:'train',imageSha256:(i+1).toString(16).padStart(64,'0'),groundTruth:[box('enemy')],predictions:[{...box('enemy'),confidence:.99}]});
+ for(let i=0;i<10;i++)images.push({id:'val-'+i,split:'validation',imageSha256:(i+11).toString(16).padStart(64,'0'),groundTruth:[box('enemy')],predictions:[{...box('enemy'),confidence:.99}]});
+ for(let i=0;i<120;i++)images.push({id:'test-'+i,split:'test',imageSha256:(i+21).toString(16).padStart(64,'0'),groundTruth:[box('enemy')],predictions:i===119?[]:[{...box('enemy'),confidence:.95}]});
  images[20].predictions.push({...box('enemy',.7),confidence:.7});
  return images;
 }
@@ -27,7 +27,7 @@ test('local evaluator rejects malformed boxes and duplicate image IDs',()=>{
  const broken=dataset();broken[0].groundTruth[0].width=2;
  assert.ok(Evaluator.evaluate({modelId:'m',modelSha256:'d'.repeat(64),images:broken}).errors.includes('invalid_box_or_confidence:train-0'));
 });
-test('local evaluator requires a model digest and valid image split records',()=>{
+test('local evaluator rejects records without a source image digest',()=>{\n const rows=dataset();delete rows[0].imageSha256;\n assert.ok(Evaluator.evaluate({modelId:'m',modelSha256:'d'.repeat(64),images:rows}).errors.includes('invalid_or_duplicate_image_record'));\n});\ntest('local evaluator requires a model digest and valid image split records',()=>{
  assert.deepEqual(Evaluator.evaluate({modelId:'m',modelSha256:'bad',images:dataset()}).errors,['model_sha256_invalid']);
 });
 test('IoU and AP helpers are bounded and deterministic',()=>{
