@@ -58,6 +58,11 @@ test('buddy attack is suggested only when multiple targets are clustered',()=>{
  assert.ok(!sparse.some(x=>x.action.includes('队友攻击候选')));
 });
 
+test('TNT chain edges are undirected and preserve multi-node connectivity',()=>{
+ const marks=[{kind:'player',x:.05,y:.5},{kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}];
+ const chain=rank(marks,null,{aspectRatio:1}).find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
+ assert.ok(chain);assert.ok(chain.target.x>=.49&&chain.target.x<=.51);
+});
 test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/连通组 2 个/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
 
