@@ -131,5 +131,18 @@ class StaticSiteIntegrityTests(unittest.TestCase):
             self.assertIn(expected, source)
 
 
+    def test_unified_backup_center_is_linked_and_uses_preview_before_restore(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "backup.html").read_text(encoding="utf-8")
+        module = (ROOT / "backup-center.js").read_text(encoding="utf-8")
+        self.assertIn('href="./backup.html"', index)
+        for expected in ("校验并预览合并", "确认合并恢复", "abt-ai-bot-backup", "不上传服务器",
+                         "保留本机版本", "10MB", "ABTBackup.inspectBundle", "ABTBackup.restoreBundle"):
+            self.assertIn(expected, page)
+        for expected in ("abt-battle-journal-v1", "abt-game-ops-state", "abt-field-tests-v1",
+                         "abt-vision-sessions-v1", "checksum", "已尝试回滚", "未知数据项"):
+            self.assertIn(expected, module)
+
+
 if __name__ == "__main__":
     unittest.main()
