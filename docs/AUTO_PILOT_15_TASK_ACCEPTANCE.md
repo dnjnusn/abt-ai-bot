@@ -64,3 +64,8 @@
 
 
 - **BGRA buffer bridge increment:** Added `ABTPixelBufferAdapter.swift`, which copies BGRA `CVPixelBuffer` memory into owned `Data` with dimensions, row stride and millisecond presentation timestamp. `ABTScreenCaptureHost` now forwards this payload to its frame handler and reports conversion errors separately. Added JS gateway tests for padded BGRA8 row strides and truncated buffers. Swift compilation and iPad execution remain unverified.
+
+
+## Control-loop integration increment
+
+Added `autopilot-control-loop.js` as the explicit observation → advisory decision → gated execution → outcome verification → review coordinator. It composes the existing orchestrator and device bridge by dependency injection, bounds its event log, rejects operations after stop, and records cycle-level execution/verification/learning state. Execution remains disabled by default (`automaticInputEnabled` must be explicitly true); even then, a matching action-bound human confirmation and a device bridge reporting `canRunAutopilot === true` are required. This is a safety gate, not evidence that iPadOS currently exposes such an input capability. Five tests cover advisory-only operation, disabled execution, missing capability, mismatched confirmation, review and stop behavior. CI run #1291 was triggered for this increment and must be checked before acceptance.
