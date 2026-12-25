@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.convert_yolo import convert
+from scripts.convert_yolo import convert, write_if_changed
 
 
 class ConvertYoloTests(unittest.TestCase):
@@ -236,6 +236,16 @@ class ConvertYoloTests(unittest.TestCase):
                 (root / "labels/shot.txt").read_text().strip(),
                 "0 0.200000 0.200000 0.200000 0.200000"
             )
+
+
+    def test_deterministic_outputs_skip_redundant_disk_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "labels.txt"
+            self.assertTrue(write_if_changed(path, "0 0.5 0.5 0.2 0.2\\n"))
+            before = path.stat().st_mtime_ns
+            self.assertFalse(write_if_changed(path, "0 0.5 0.5 0.2 0.2\\n"))
+            self.assertEqual(path.stat().st_mtime_ns, before)
+            self.assertTrue(write_if_changed(path, "0 0.4 0.5 0.2 0.2\\n"))
 
 
 if __name__ == "__main__":
