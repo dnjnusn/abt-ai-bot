@@ -6,15 +6,23 @@ function create(options={}){
  if(!pipeline||typeof pipeline.ingest!=='function'||typeof pipeline.decide!=='function')throw new TypeError('orchestrator with ingest/decide is required');
  let stopped=false,sequence=0,lastCycle=null;const events=[];
  const log=(type,details={})=>{events.push({type,at:clock(),details});if(events.length>200)events.shift()};
- function observe(input,suggestions=[],decisionInput={}){
-  if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
-  const observation=pipeline.ingest(input,clock());
+ function commitObservation(observation,suggestions,decisionInput){
   if(!observation||observation.valid!==true){log('observation_rejected',{reason:observation&&observation.error});return {ok:false,stage:'observe',observation}}
   const decision=pipeline.decide(suggestions,clock(),decisionInput);
   if(!decision||decision.valid!==true){log('decision_rejected',{reason:decision&&decision.error});return {ok:false,stage:'decide',observation,decision}}
   sequence++;lastCycle={id:'cycle-'+sequence,at:clock(),observation,decision,execution:'not_attempted',verification:null,learning:null};
   log('cycle_planned',{cycleId:lastCycle.id,actions:decision.plan&&decision.plan.actions?decision.plan.actions.length:0});
   return {ok:true,cycle:lastCycle,executionEnabled:false};
+ }
+ function observe(input,suggestions=[],decisionInput={}){
+  if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
+  return commitObservation(pipeline.ingest(input,clock()),suggestions,decisionInput);
+ }
+ async function observePixels(frame,suggestions=[],decisionInput={}){
+  if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
+  if(typeof pipeline.ingestPixels!=='function')return fail('PIXEL_INGEST_UNAVAILABLE','当前视觉管线没有像素帧入口');
+  const observation=await pipeline.ingestPixels(frame,clock());
+  return commitObservation(observation,suggestions,decisionInput);
  }
  async function executeConfirmed(action,confirmation){
   if(stopped)return fail('LOOP_STOPPED','控制闭环已停止');
@@ -47,7 +55,7 @@ function create(options={}){
  }
  function stop(reason='manual_stop'){if(stopped)return {stopped:true};stopped=true;pipeline.stop&&pipeline.stop(reason);log('loop_stopped',{reason:String(reason)});return {stopped:true,reason:String(reason)}}
  function snapshot(){return {stopped,sequence,lastCycle,events:events.slice(),executionEnabled:options.automaticInputEnabled===true&&!!(device&&device.capabilities&&device.capabilities.canRunAutopilot===true)}}
- return Object.freeze({observe,executeConfirmed,verify,learn,stop,snapshot});
+ return Object.freeze({observe,observePixels,executeConfirmed,verify,learn,stop,snapshot});
 }
 return {create}
 });
