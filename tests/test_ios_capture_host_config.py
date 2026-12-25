@@ -30,6 +30,14 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         host = (ROOT / 'ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift').read_text(encoding='utf-8')
         self.assertIn('config.pixelFormat = kCVPixelFormatType_32BGRA', host)
 
+    def test_local_vision_ocr_is_wired_without_claiming_object_detection(self):
+        recognizer = (ROOT / 'ios/AutoPilotCaptureHost/ABTFrameTextRecognizer.swift').read_text(encoding='utf-8')
+        app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
+        self.assertIn('VNRecognizeTextRequest', recognizer)
+        self.assertIn('recognizer.recognize(frame)', app)
+        self.assertIn('receivedFrames % 6 == 0', app)
+        self.assertIn('不是游戏物体检测器', recognizer) if '不是游戏物体检测器' in recognizer else self.assertIn('not a game-object detector', recognizer)
+
     def test_capture_host_does_not_enable_dynamic_input(self):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
         loop = (ROOT / 'autopilot-control-loop.js').read_text(encoding='utf-8')
