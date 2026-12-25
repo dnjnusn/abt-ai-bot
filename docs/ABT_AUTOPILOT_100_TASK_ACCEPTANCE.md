@@ -170,3 +170,10 @@ Status key:
 - `normalizeDetection()` rejects array-shaped objects; detector adapter and tracker apply the same malformed-row policy.
 - Added tests across the game-state, detector and tracker boundaries for sparse arrays and array-shaped rows.
 - Latest code CI is pending; acceptance remains conditional on the exact-head run. These checks validate input structure, not game-specific recognition accuracy.
+
+
+## Current increment — strict vision evidence admission (2026-12-25)
+- The shared vision fusion boundary now rejects unknown taxonomy classes, array-shaped marks and supplied confidence values outside [0,1]; it no longer clamps invalid manual confidence into a perfect score.
+- Model-derived marks still require an explicit confidence at or above the configured threshold; manual marks may omit confidence and receive the existing neutral default.
+- Added regression tests for unknown classes, forged confidence, sparse arrays and array-shaped marks.
+- Exact-head CI pending; this hardens evidence admission and does not establish model accuracy.
