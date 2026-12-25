@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'decision-engine.js'
+      - 'game-operations.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
       - '*.html'

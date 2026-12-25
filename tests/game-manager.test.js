@@ -1,0 +1,25 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const ops=require('../game-operations');
+const html=fs.readFileSync(require.resolve('../game-manager.html'),'utf8');
+test('game manager inline JavaScript parses without browser execution',()=>{
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ assert.ok(scripts.length>0,'inline application script exists');
+ for(const source of scripts)new Function(source);
+});
+test('every supported game-operation screen is selectable in the manager',()=>{
+ const select=html.match(/<select id="screen">([\s\S]*?)<\/select>/)?.[1]||'';
+ const values=[...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]);
+ for(const key of Object.keys(ops.screens).filter(x=>x!=='unknown'))assert.ok(values.includes(key),'missing screen option: '+key);
+});
+test('every game area playbook has a matching manager selector option',()=>{
+ const select=html.match(/<select id="levelArea">([\s\S]*?)<\/select>/)?.[1]||'';
+ const values=[...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]);
+ for(const key of Object.keys(ops.areas))assert.ok(values.includes(key),'missing area option: '+key);
+});
+test('manager keeps explicit manual execution boundary visible',()=>{
+ assert.match(html,/不会自动点击游戏、购买物品或启动广告/);
+ assert.match(html,/不能读取另一个 App 的实时画面或向游戏注入触摸/);
+});
