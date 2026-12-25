@@ -26,7 +26,7 @@
   const ids=['train','validation','test'].map(k=>Array.isArray(splits[k])?splits[k]:[]);
   if(ids.some(x=>!x.length))errors.push('all_dataset_splits_required');
   const sets=ids.map(x=>new Set(x));
-  if(ids.some((x,i)=>x.some(v=>typeof v!=='string'||!v.trim()||sets.some((s,j)=>j!==i&&s.has(v)))))errors.push('dataset_split_leakage_or_invalid_ids');
+  if(ids.some((x,i)=>x.length!==sets[i].size||x.some(v=>typeof v!=='string'||!v.trim()||sets.some((s,j)=>j!==i&&s.has(v)))))errors.push('dataset_split_leakage_or_invalid_ids');
   if(ids[2].length<limits.minImages)errors.push('test_set_too_small');
   const metrics=report.metrics||{};
   for(const [key,min] of [['map50',limits.minMap50],['precision',limits.minPrecision],['recall',limits.minRecall]]){
