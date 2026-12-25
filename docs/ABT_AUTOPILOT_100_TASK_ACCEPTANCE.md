@@ -1,0 +1,137 @@
+# ABT AI Bot Auto Pilot — 100-task acceptance ledger
+
+This ledger separates repository implementation from acceptance that requires a trained model, an iPad, Apple signing, or a supported public input API. A source file or mock fixture is not proof of real-game operation.
+
+Status key:
+- **Implemented** — source and a corresponding automated test or explicit audit exist.
+- **Partial** — source scaffold exists, but integration, evidence, or validation is incomplete.
+- **Blocked** — cannot be accepted without external hardware, data, platform capability, or authorization.
+- **Pending CI** — latest source is committed but the matching workflow has not completed.
+
+## A. Product and engineering foundation (01–10)
+1. Define Auto Pilot scope and non-goals — **Implemented**.
+2. Preserve existing ABT strategy and battle modules — **Implemented**.
+3. Separate observation, decision, execution, verification, and learning — **Implemented**.
+4. Establish local-first/no-paid-service architecture — **Implemented**.
+5. Add repository JavaScript test workflow — **Implemented**.
+6. Add Python/static integrity tests — **Implemented**.
+7. Add repeatable performance benchmark workflow — **Implemented**.
+8. Audit iPadOS public capture/input boundaries — **Implemented**.
+9. Default-disable automatic device input — **Implemented**.
+10. Document 15-task baseline and device acceptance gates — **Implemented**.
+
+## B. Frame ingestion and data contracts (11–20)
+11. Define versioned game observation schema — **Implemented**.
+12. Normalize known game-object taxonomy — **Implemented**.
+13. Validate numeric timestamps without string coercion — **Implemented**.
+14. Validate frame dimensions and pixel-count ceiling — **Implemented**.
+15. Bound detections per observation — **Implemented**.
+16. Reject out-of-range detection confidence — **Implemented**.
+17. Support RGBA8/BGRA8 frame gateway — **Implemented**.
+18. Validate row stride and owned pixel-buffer length — **Implemented**.
+19. Bound FPS and latest-frame backpressure — **Implemented**.
+20. Cancel queued/in-flight frame results on stop — **Pending CI**.
+
+## C. Detector and model quality (21–30)
+21. Normalize detector classes against game taxonomy — **Implemented**.
+22. Reject malformed and out-of-range confidence — **Implemented**.
+23. Bound detector scan and output counts — **Implemented**.
+24. Report rejected, truncated, and unscanned predictions — **Implemented**.
+25. Validate evaluation report provenance and schema — **Implemented**.
+26. Enforce disjoint train/validation/test identifiers — **Implemented**.
+27. Fingerprint dataset labels and source images — **Implemented**.
+28. Calculate test-split IoU/AP50 and mAP50 — **Implemented**.
+29. Calculate test-split precision and recall — **Implemented**.
+30. Train and validate a real ABT-specific detector on licensed labelled screenshots — **Blocked**.
+
+## D. Tracking and scene interpretation (31–40)
+31. Enforce strictly increasing frame timestamps — **Implemented**.
+32. Reject stale and future frames — **Implemented**.
+33. Bound tracker history length — **Implemented**.
+34. Bound detections per tracked frame — **Implemented**.
+35. Copy/project tracker detections into owned snapshots — **Implemented**.
+36. Reject malformed coordinates and confidence — **Pending CI**.
+37. Fuse multi-frame detections into advisory tracks — **Implemented**.
+38. Reuse existing threat assessment — **Implemented**.
+39. Reuse vision duplicate suppression and motion estimates — **Implemented**.
+40. Validate target identity and tracking accuracy on real ABT footage — **Blocked**.
+
+## E. Tactical intelligence and planning (41–50)
+41. Reuse existing strategy/playbook library — **Implemented**.
+42. Reuse threat ranking — **Implemented**.
+43. Reuse character/weapon loadout ranking — **Implemented**.
+44. Emit bounded top-loadout advisories — **Implemented**.
+45. Generate non-executable action candidates — **Implemented**.
+46. Attach evidence traces to action candidates — **Partial**.
+47. Add confidence-aware action ranking — **Partial**.
+48. Calibrate ballistic aim against real game shots — **Blocked**.
+49. Validate tactical recommendations against held-out game sessions — **Blocked**.
+50. Demonstrate repeatable improvement in real battle outcomes — **Blocked**.
+
+## F. Control loop and device safety (51–60)
+51. Create unified control-loop coordinator — **Implemented**.
+52. Require current-cycle planned action identity — **Implemented**.
+53. Bind human confirmation to action and cycle IDs — **Implemented**.
+54. Reject forged or modified action objects — **Implemented**.
+55. Limit each cycle to one execution attempt — **Pending CI**.
+56. Prevent stale inference from replacing newer observations — **Pending CI**.
+57. Prevent late execution results mutating a newer cycle — **Pending CI**.
+58. Propagate emergency stop to the device bridge — **Implemented**.
+59. Require verified capture and touch capabilities before execution — **Implemented**.
+60. Prove safe dynamic cross-app input on public iPadOS APIs — **Blocked**.
+
+## G. Outcome verification and learning (61–70)
+61. Detect explicit terminal game phases — **Implemented**.
+62. Reject contradictory terminal evidence — **Implemented**.
+63. Require high-confidence UI evidence — **Implemented**.
+64. Normalize native OCR evidence envelopes — **Implemented**.
+65. Reject OCR text/label mismatch and forged claims — **Implemented**.
+66. Classify English and Simplified Chinese terminal phrases in native OCR — **Partial**.
+67. Import bounded OCR JSONL exports — **Implemented**.
+68. Replay OCR events deterministically offline — **Implemented**.
+69. Gate review on a verified outcome — **Implemented**.
+70. Validate win/loss classification against a labelled real-game corpus — **Blocked**.
+
+## H. Native iPadOS capture host (71–80)
+71. Define XcodeGen iPadOS project scaffold — **Partial**.
+72. Present system screen-sharing picker — **Partial**.
+73. Start ScreenCaptureKit only after user selection — **Partial**.
+74. Request BGRA capture format — **Partial**.
+75. Copy CVPixelBuffer rows with stride validation — **Partial**.
+76. Convert capture arrival time to Unix-epoch milliseconds — **Partial**.
+77. Run on-device Vision OCR on sampled frames — **Partial**.
+78. Journal OCR events locally and export by explicit ShareLink — **Partial**.
+79. Compile and run Swift XCTest on macOS CI — **Blocked / CI pending**.
+80. Sign, install, and test capture on a physical iPad while ABT is visible — **Blocked**.
+
+## I. End-to-end integration and operations (81–90)
+81. Connect pixel gateway to local detector adapter — **Implemented**.
+82. Connect detector output to target tracker — **Implemented**.
+83. Connect tracks to threat and tactical analysis — **Implemented**.
+84. Connect tactical plan to safety-gated control loop — **Implemented**.
+85. Connect terminal-state evidence to review — **Implemented**.
+86. Forward native OCR JSONL into the offline Lab replay — **Implemented**.
+87. Stream native OCR live into the JavaScript runtime — **Blocked**.
+88. Measure capture-to-decision end-to-end latency on iPad — **Blocked**.
+89. Measure sustained FPS, thermal load, memory, and battery on iPad — **Blocked**.
+90. Exercise recovery across app interruption, capture loss, and detector failure on device — **Blocked**.
+
+## J. Release and field acceptance (91–100)
+91. Keep automatic input disabled by default — **Implemented**.
+92. Keep purchases/currency spending outside the automation scope — **Implemented**.
+93. Exclude jailbreak, private APIs, and unauthorized injection — **Implemented**.
+94. Require explicit user consent for screen capture — **Partial**.
+95. Add a physical emergency-stop acceptance test — **Blocked**.
+96. Run complete JavaScript/Python CI on the latest exact HEAD — **Pending CI**.
+97. Complete macOS XcodeGen generation and Swift build — **Blocked / CI pending**.
+98. Complete signed iPad installation and smoke test — **Blocked**.
+99. Complete supervised end-to-end battle acceptance with real footage and approved input — **Blocked**.
+100. Publish release readiness report with measured performance and task evidence — **Blocked**.
+
+## Current increment — 2026-12-25
+- Hardened observation validation: strict numeric timestamps, bounded image dimensions/pixels/detections, and invalid confidence rejection.
+- Hardened target tracking: bounded history and detections, stale/future/time-order checks, and owned/projected detection snapshots.
+- Hardened frame gateway: requires byte-array pixel data, copies incoming pixels, and cancels in-flight output when stopped.
+- Added regression tests for observation bounds, tracker ownership/limits, and frame-gateway stop cancellation.
+- Preserved single-frame advisory evidence in push() while keeping multi-frame fusion for snapshots; this repairs a CI-discovered regression.
+- Latest relevant workflows must pass on the exact latest commit before this increment is marked green. No 100× speedup or 50% code reduction is claimed; no code deletions are included in this increment.
