@@ -71,3 +71,20 @@ test('multi-frame tracker orders numeric capture timestamps without lexical sort
  const result=api.trackSequence([frame('late',10),frame('early',2)]);
  assert.deepEqual(result.frames.map(x=>x.frame_id),['early','late']);
 });
+
+test('tracker preserves supplied order if any frame has no reliable timestamp',()=>{
+ const api=require('../vision-sequence');
+ const frame=(id,t)=>({id,name:id,width:100,height:100,...(t==null?{}:{timestamp:t}),level_id:'L',battle_id:'B',marks:[{kind:'enemy',x:.2,y:.2}]});
+ const result=api.trackSequence([frame('first',10),frame('second',null),frame('third',2)]);
+ assert.deepEqual(result.frames.map(x=>x.frame_id),['first','second','third']);
+});
+test('tactical synthesis imports ONNX predictions as unreviewed candidate tracks only',()=>{
+ const api=require('../tactical-synthesis');
+ const prelabels={level_id:'L1',battle_id:'B1',bundle:{format:'abt-prelabels-v1',model:'detector.onnx',images:[
+  {file_name:'f1.png',time_seconds:1,width:100,height:100,boxes:[{x:.1,y:.1,w:.2,h:.2,kind:'enemy',score:.9}]},
+  {file_name:'f2.png',time_seconds:2,width:100,height:100,boxes:[{x:.11,y:.1,w:.2,h:.2,kind:'enemy',score:.8}]}
+ ]}};
+ const report=api.synthesize({frames:[],prelabels,now:100000});
+ assert.equal(report.tracking.track_count,1);assert.equal(report.tracking_source.truth_eligible,false);assert.equal(report.tracking_source.kind,'onnx_unreviewed_prediction');assert.equal(report.tracking.tracks[0].observations[0].confidence,.9);assert.ok(report.warnings.some(x=>x.includes('不是真值')));
+ assert.throws(()=>api.synthesize({prelabels,annotationFrames:[{id:'manual',name:'manual',width:100,height:100,level_id:'L1',battle_id:'B1',marks:[]}]}),/选择一种追踪来源/);
+});
