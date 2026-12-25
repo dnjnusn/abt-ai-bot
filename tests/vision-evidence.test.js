@@ -151,3 +151,18 @@ test('duplicate filtering keeps the highest-confidence detection deterministical
  assert.equal(out[0].confidence,.95);
  assert.equal(out[0].duplicate_detections,1);
 });
+
+test('analysis counts only unique valid processed frames, including valid empty frames',()=>{
+ const now=950000,frames=[
+  frame('valid-a',now-20,.3),
+  frame('valid-b',now-10,.31),
+  {id:'empty',timestamp:now,detections:[]},
+  frame('valid-a',now-5,.32),
+  frame('stale',now-5000,.33),
+  frame('future',now+500,.34),
+  {id:'malformed',timestamp:now,detections:null}
+ ];
+ const out=vision.analyze(frames,null,{}, {now,minFrames:2,maxAgeMs:1000});
+ assert.equal(out.summary.frames_seen,3);
+ assert.equal(out.summary.stable_targets,1);
+});
