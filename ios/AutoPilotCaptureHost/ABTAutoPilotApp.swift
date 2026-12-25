@@ -17,7 +17,8 @@ final class CaptureHostModel: ObservableObject {
             return
         }
         let recognitionQueue = DispatchQueue(label: "abt.local.vision.ocr", qos: .userInitiated)
-        let recognizer = ABTFrameTextRecognizer()\n        let journal = self.journal
+        let recognizer = ABTFrameTextRecognizer()
+        let journal = self.journal
         var receivedFrames = 0
         let host = ABTScreenCaptureHost(onFrame: { [weak self] frame in
             receivedFrames += 1
