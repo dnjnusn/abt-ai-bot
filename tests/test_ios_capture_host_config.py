@@ -30,9 +30,9 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
 
     def test_capture_host_does_not_enable_dynamic_input(self):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
-        bridge = (ROOT / 'device-bridge.js').read_text(encoding='utf-8')
+        loop = (ROOT / 'autopilot-control-loop.js').read_text(encoding='utf-8')
         self.assertIn('动态跨 App 触控关闭', app)
-        self.assertIn('automaticInputEnabled', bridge)
+        self.assertIn('automaticInputEnabled!==true', loop)
         self.assertNotIn('automatic_input_enabled=true', app)
 
     def test_pr_workflow_has_macos_native_build_gate(self):
