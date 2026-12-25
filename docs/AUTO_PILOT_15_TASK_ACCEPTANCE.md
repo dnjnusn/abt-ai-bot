@@ -15,8 +15,8 @@
 | 07 | 战术决策 | 复用 `gameplay-intelligence.js`、策略库 | 计划格式与置信度门槛 | 只提供候选建议；真实策略自动闭环未完成 |
 | 08 | 阵容决策 | 复用 `gameplay-workbench.rankTeam` | 现有模块已有独立测试 | 尚未接入实时自动换阵容 |
 | 09 | 动作规划 | `autopilot-action-planner.js` | 坐标/动作/置信度测试 | 已实现非执行型建议计划 |
-| 10 | 设备执行桥 | `device-bridge.js` | 未授权能力拒绝测试 | 接口边界已实现；iPad 动态触控未实现 |
-| 11 | 执行安全 | `autopilot-engine.js`、planner | 停止/门禁测试 | 软件门禁已实现；设备端停止链路未验证 |
+| 10 | 设备执行桥 | `device-bridge.js` | 未授权能力拒绝测试 | 能力声明必须携带 verified 与 evidenceId；默认拒绝执行；iPad 动态触控仍未实现 |
+| 11 | 执行安全 | `autopilot-engine.js`、planner | 停止/门禁测试 | 软件门禁已实现；紧急停止信号已向适配器传播；设备端物理停止链路未验证 |
 | 12 | 胜负检测 | `autopilot-outcome-detector.js` | 不确定结果拒判测试 | 已实现显式状态/高置信 UI 标签检测 |
 | 13 | 自动复盘 | `autopilot-review.js` + `game-battle-log.js` | 仅记录已确认结果 | 已实现本地复盘数据生成 |
 | 14 | 自主策略优化 | `autopilot-review.js` + `gameplay-intelligence.js` | 样本阈值和禁止自动晋升 | 只输出学习候选；自动更新策略库未实现 |
@@ -45,3 +45,10 @@
 ## 真实全自动验收门槛
 
 只有在真实设备上同时通过持续画面输入、动态触控执行、操作反馈、胜负确认、异常停止和连续战斗测试，才可标记 Auto Pilot 全自动完成。本轮不得标记全自动完成。
+
+## 本轮设备安全加固
+
+- `device-bridge.js` 默认 fail-closed：仅声明 `liveFrameInput/crossAppTouch` 不足以启用能力，必须同时提供 `verified: true` 与非空 `evidenceId`；动作坐标和滑动终点限制在归一化屏幕范围，等待时长限制在 0–5000ms。
+- 设备桥紧急停止会关闭当前桥会话，并调用宿主 `emergencyStop`（若存在）；自动驾驶引擎的紧急停止会向设备桥传播停止信号。
+- 新增 `tests/autopilot-device-safety.test.js` 覆盖默认拒绝、动作边界、停止传播。
+- `verified/evidenceId` 是宿主适配器提供的声明字段，不是本仓库对真实 iPad 硬件能力的独立证明；实机采集与触控仍须单独验证。没有实机验证前，不得打开真实执行。
