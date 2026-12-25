@@ -2,8 +2,9 @@ import unittest
 from urllib.request import Request
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from scripts.collect_official_sources import build_payload, write_if_changed,
-    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page, MAX_RESPONSE_BYTES, FETCH_TIMEOUT
+from scripts.collect_official_sources import (
+    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page,
+    MAX_RESPONSE_BYTES, FETCH_TIMEOUT, build_payload, write_if_changed,
 )
 
 
