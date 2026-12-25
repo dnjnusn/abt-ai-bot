@@ -574,7 +574,7 @@ test('vision fusion rejects duplicate frame IDs and weak detections',()=>{
  assert.deepEqual(api.fuse([{...frame,detections:[{...frame.detections[0],confidence:.2}]}],{now:10000,minFrames:1}),[]);
 });
 
-test('vision association preserves inclusive spatial gate with squared distance',()=>{
+test('vision association preserves inside and outside gate behavior with squared distance',()=>{
  const api=require('../vision-evidence'),now=10000;
  const atLimit=[{id:'a',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9}]},{id:'b',timestamp:9950,detections:[{kind:'enemy',x:.544,y:.5,source:'onnx',confidence:.9}]}];
  const outside=[atLimit[0],{...atLimit[1],detections:[{kind:'enemy',x:.546,y:.5,source:'onnx',confidence:.9}]}];
