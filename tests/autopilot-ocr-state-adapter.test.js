@@ -53,3 +53,16 @@ test('native OCR envelope rejects inconsistent or malformed terminal evidence',(
  assert.equal(result.status,'unknown');assert.equal(result.confirmed,false);
  assert.equal(result.ocrEnvelopeError,'inconsistent_ocr_envelope_evidence');
 });
+
+test('native OCR JSONL export imports as a bounded batch',()=>{
+ const event={schema:'abt-ocr-battle-state-v1',frameID:'f-1',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false,evidence:[{text:'VICTORY',confidence:.99,label:'win'}]};
+ const batch=OCR.normalizeJSONL(JSON.stringify(event)+'\\n'+JSON.stringify({...event,frameID:'f-2'}));
+ assert.equal(batch.valid,true);assert.equal(batch.events.length,2);assert.equal(batch.events[0].status,'win');
+});
+test('native OCR JSONL rejects malformed lines and oversized batches',()=>{
+ const event={schema:'abt-ocr-battle-state-v1',frameID:'f-1',timestampMs:1700000000000,status:'unknown',confirmed:false,conflict:false,evidence:[]};
+ const malformed=OCR.normalizeJSONL(JSON.stringify(event)+'\\n{broken');
+ assert.equal(malformed.valid,false);assert.equal(malformed.errors[0].error,'invalid_json');
+ assert.equal(OCR.normalizeJSONL('x'.repeat(2048),{maxBytes:1024}).error,'jsonl_too_large');
+ assert.equal(OCR.normalizeJSONL(Array(3).fill(JSON.stringify(event)).join('\\n'),{maxEvents:2}).error,'too_many_ocr_events');
+});
