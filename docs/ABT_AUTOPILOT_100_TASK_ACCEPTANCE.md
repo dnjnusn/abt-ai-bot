@@ -204,3 +204,5 @@ Status key:
 
 - Native capture now samples one of every six 12-FPS stream callbacks before copying BGRA bytes, targeting approximately 2 OCR frames/second; a single-slot worker permit drops backlogged samples instead of accumulating full-frame buffers.
 - Native pixel-copy and Vision input paths now enforce both an 8,294,400-pixel ceiling and a 40 MB payload ceiling, with overflow-safe dimension/stride multiplication.
+
+- Serialized native capture lifecycle with a generation token: a stop during asynchronous stream startup invalidates that pending start, and frames are ignored until the selected stream is installed. This prevents a late startup from silently reviving capture after a stop request.
