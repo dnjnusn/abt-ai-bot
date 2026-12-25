@@ -1,15 +1,16 @@
 {
   "project": "ABT AI Bot",
   "schema_version": 1,
-  "generated_at": "2026-12-25T01:44:41.105799+00:00",
+  "generated_at": "2026-12-25T03:37:44.580230+00:00",
+  "source_fingerprint": "547d57541e9a3a9680180d68b3afc315a765acee67a0cb5b1d773b8850ae719b",
   "method": "transparent keyword taxonomy over public metadata and collected official support text",
-  "record_count": 43,
+  "record_count": 53,
   "training_asset_count": 0,
   "topics": [
     {
       "id": "characters",
       "label": "角色与队友",
-      "record_count": 42
+      "record_count": 52
     },
     {
       "id": "weapons",
@@ -19,7 +20,7 @@
     {
       "id": "levels",
       "label": "关卡与模式",
-      "record_count": 13
+      "record_count": 17
     },
     {
       "id": "tnt_structures",
@@ -29,22 +30,22 @@
     {
       "id": "transform_vehicle",
       "label": "变形与载具",
-      "record_count": 41
+      "record_count": 52
     },
     {
       "id": "resources",
       "label": "能量与资源",
-      "record_count": 6
+      "record_count": 12
     },
     {
       "id": "gameplay_controls",
       "label": "玩法与操作",
-      "record_count": 26
+      "record_count": 37
     },
     {
       "id": "account_support",
       "label": "账号与存档",
-      "record_count": 16
+      "record_count": 26
     }
   ],
   "records": [
@@ -62,21 +63,6 @@
       ],
       "content_status": "metadata_only",
       "evidence_excerpt": "3 BEST COMBOS for Missions! | Angry Birds Transformers The field work is done, and it's time for the ultimate payoff! ✨ In this episode, we are diving deep into the Missions Debrief to ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Angry Birds 2 - Play as Leonard Tutorial",
-      "url": "https://www.youtube.com/watch?v=pOE3odTt47U",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters"
-      ],
-      "topic_labels": [
-        "角色与队友"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds 2 - Play as Leonard Tutorial A dreamy world of puzzle fun! ☁️ Play Dream Blast NOW ➡️ https://rov.io/dreamblast_yt ​ ​ King Pig himself, Leonard from ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -160,6 +146,42 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
+      "title": "Angry Birds Transformers - Challenge Run - Day 6 - Scoring Issues Continue",
+      "url": "https://www.youtube.com/watch?v=QGgARoENygA",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers - Challenge Run - Day 6 - Scoring Issues Continue Day 6 of the Challenge Run is here. . . Thanks for watching, don't forget to Like, Share, Comment & RING THAT BELL!!! More ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios)",
+      "url": "https://www.youtube.com/watch?v=EkHIbwbhOHo",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "gameplay_controls"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "玩法与操作"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios) Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios) Thank's For Watching:) support this channel by ... ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
       "title": "Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)",
       "url": "https://www.youtube.com/watch?v=hop6TUWR1a4",
       "source_type": "youtube_metadata",
@@ -179,48 +201,29 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)",
-      "url": "https://www.youtube.com/watch?v=TBOPW5LB2L8",
+      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)",
+      "url": "https://www.youtube.com/watch?v=D0pcEW549l0",
       "source_type": "youtube_metadata",
       "topics": [
         "characters",
         "transform_vehicle",
+        "resources",
         "gameplay_controls"
       ],
       "topic_labels": [
         "角色与队友",
         "变形与载具",
+        "能量与资源",
         "玩法与操作"
       ],
       "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android) Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android) Angry Birds Transformers ... ",
+      "evidence_excerpt": "Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android) Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android) Angry Birds Transformers ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
-      "title": "Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica",
-      "url": "https://www.youtube.com/watch?v=P3AfIpPVkjQ",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "levels",
-        "transform_vehicle",
-        "resources"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "关卡与模式",
-        "变形与载具",
-        "能量与资源"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound & Ironhide. I'll be ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown",
-      "url": "https://www.youtube.com/watch?v=uxQcqjzKFYA",
+      "title": "Angry Birds Transformers - Spark Run Series - Level 139 - Featuring Devastator",
+      "url": "https://www.youtube.com/watch?v=iINujoYG8pg",
       "source_type": "youtube_metadata",
       "topics": [
         "characters",
@@ -233,7 +236,7 @@
         "变形与载具"
       ],
       "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound, Ironhide ... ",
+      "evidence_excerpt": "Angry Birds Transformers - Spark Run Series - Level 139 - Featuring Devastator In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound, Ironhide ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -251,25 +254,6 @@
       ],
       "content_status": "metadata_only",
       "evidence_excerpt": "Angry Birds Transformers // Full Game Walkthrough Full Game Walkthrough - Longplay of Angry Birds Transformers (Android 2014). Every Bird, Location at Ranks (1-180) in Angry ... ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig",
-      "url": "https://www.youtube.com/watch?v=9NODh3mo6Io",
-      "source_type": "youtube_metadata",
-      "topics": [
-        "characters",
-        "levels",
-        "transform_vehicle"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "关卡与模式",
-        "变形与载具"
-      ],
-      "content_status": "metadata_only",
-      "evidence_excerpt": "Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig Here is a look at Ionstorm going up against Boss Pig. . . . Thanks for watching until end, don't forget to Like, Share, Comment ... ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
@@ -390,7 +374,7 @@
     },
     {
       "title": "Game Progress and Account",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/127-game-progress-and-account",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -411,7 +395,7 @@
     },
     {
       "title": "Gameplay",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/section/185-gameplay",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -524,8 +508,27 @@
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
+      "title": "Minecraft x Angry Birds DLC - All Bosses/All Boss Fights + ENDING (PC, Xbox, PS4, Nintendo, Mobile)",
+      "url": "https://www.youtube.com/watch?v=vzOhq_Zylzk",
+      "source_type": "youtube_metadata",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具"
+      ],
+      "content_status": "metadata_only",
+      "evidence_excerpt": "Minecraft x Angry Birds DLC - All Bosses/All Boss Fights + ENDING (PC, Xbox, PS4, Nintendo, Mobile) ... movie angry birds transformers angry birds rio angry birds 2 full movie angry birds star wars minecraft angry birds all bosses. ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
       "title": "MobyGames Angry Birds Transformers overview and screenshots",
-      "url": "https://www.mobygames.com/game/125572/angry-birds-transformers/",
+      "url": "https://www.mobygames.com/game/125572/angry-birds-transformers",
       "source_type": "research_reference",
       "topics": [
         "characters",
@@ -559,7 +562,7 @@
     },
     {
       "title": "Rovio Entertainment Support",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -582,28 +585,191 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2136-i-updated-the-game-and-lost-my-progress/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2129-how-do-i-replenish-my-bots-life",
       "source_type": "official_support",
       "topics": [
         "characters",
+        "levels",
         "transform_vehicle",
         "gameplay_controls",
         "account_support"
       ],
       "topic_labels": [
         "角色与队友",
+        "关卡与模式",
         "变形与载具",
         "玩法与操作",
         "账号与存档"
       ],
       "content_status": "article_text_collected",
-      "evidence_excerpt": "I updated the game and lost my progress! — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Known Issues I updated the game and lost my progress! Last Updated: 841d If your progress disappeared and your game was already connected to Facebook or Apple ID before the lat",
+      "evidence_excerpt": "How do I replenish my bots’ life? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay How do I replenish my bots’ life? Last Updated: 842d While the robots' efforts are important, they don’t run on courage alone. If their energy is depleted, they will be beame",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2131-what-s-the-jenga-mode-and-how-can-i-unlock-it-where-can-i-get-the-code-1725029008/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2137-what-are-the-mission-portals-and-how-do-i-use-them-what-are-the-materials-for-1716885235",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What are the mission portals, and how do I use them? What are the materials for? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are the mission portals, and how do I use them? What are the materials for? Last Updated: 842d Mission portals can send bo",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2138-what-are-the-energonicons-and-how-do-i-use-them-1725357631",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What are the Energonicons, and how do I use them? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are the Energonicons, and how do I use them? Last Updated: 842d Energonicons are small robots that follow you into the battle. Each has its special abili",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2141-what-can-i-do-in-professor-pig-s-lab",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What can I do in Professor Pig's Lab? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What can I do in Professor Pig's Lab? Last Updated: 820d Professor Pig’s Lab is where you can craft crystals into energy icons, coins, gems, and better crystals. You can ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2147-what-is-war-pass",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What is War Pass? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What is War Pass? Last Updated: 842d War Pass is a seasonal event, during which you will receive rewards based on the amount of pigs you have collected. Remember that the War Pass Season las",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2148-what-are-rarities",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What are rarities? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are rarities? Last Updated: 842d Energonicons, crystals, and accessories in the game are of different rarities. Each rarity has its color used all around the game. There are the follow",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2150-what-is-a-challenge-run",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What is a Challenge run? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What is a Challenge run? Last Updated: 842d Challenge Run is an event that contains 7 different League levels, each with increasingly better rewards. Rewards are sent at midnight UTC ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2153-plasma-explained",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "Plasma Explained — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay Plasma Explained Last Updated: 842d Since the 1.32 version of the game, a new map icon has appeared. You will notice a broken gate on the island's far left side. To repair it, you need to gat",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2154-what-are-crates",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -622,34 +788,13 @@
         "账号与存档"
       ],
       "content_status": "article_text_collected",
-      "evidence_excerpt": "What’s the Jenga mode, and how can I unlock it? Where can I get the code? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What’s the Jenga mode, and how can I unlock it? Where can I get the code? Last Updated: 846d Jenga mode is an extra level in the game ",
+      "evidence_excerpt": "What are crates? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are crates? Last Updated: 842d Two types of crates are available in the game: Steel and Gold. The quality of the items inside these crates varies by rarity. Steel crates contain common, ",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2145-how-do-i-move-my-progress-when-changing-devices/",
-      "source_type": "official_support",
-      "topics": [
-        "characters",
-        "transform_vehicle",
-        "gameplay_controls",
-        "account_support"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "变形与载具",
-        "玩法与操作",
-        "账号与存档"
-      ],
-      "content_status": "article_text_collected",
-      "evidence_excerpt": "How do I move my progress when changing devices? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Game Progress and Account How do I move my progress when changing devices? Last Updated: 847d To transfer your progress, make sure that your game is synchronized with F",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2155-live-events-explained",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -676,7 +821,55 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2140-how-do-i-save-my-progress/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2157-what-is-the-spark-run-feature-all-about",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What is the Spark Run feature all about? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What is the Spark Run feature all about? Last Updated: 841d What is it? Spark Run is a game mode where players can test their skills on extra hard runs to earn valuabl",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2740-legendary-crystal",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "Legendary Crystal — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay Legendary Crystal Last Updated: 820d Legendary Crystal can be used to upgrade accessories for legendary rarity and high-level characters. Related articles Rovio Entertainment Logo X(formerly",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2136-i-updated-the-game-and-lost-my-progress",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -691,13 +884,59 @@
         "账号与存档"
       ],
       "content_status": "article_text_collected",
-      "evidence_excerpt": "How do I save my progress? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Game Progress and Account How do I save my progress? Last Updated: 847d Game progress can be saved by connecting it to Facebook (Android and iOS devices) and Apple ID (iOS devices only). To ",
+      "evidence_excerpt": "I updated the game and lost my progress! — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Known Issues I updated the game and lost my progress! Last Updated: 841d If your progress disappeared and your game was already connected to Facebook or Apple ID before the lat",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2523-how-can-i-find-my-player-id-in-the-game/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2131-what-s-the-jenga-mode-and-how-can-i-unlock-it-where-can-i-get-the-code-1725029008",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "levels",
+        "transform_vehicle",
+        "resources",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "关卡与模式",
+        "变形与载具",
+        "能量与资源",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "What’s the Jenga mode, and how can I unlock it? Where can I get the code? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What’s the Jenga mode, and how can I unlock it? Where can I get the code? Last Updated: 846d Jenga mode is an extra level in the game ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2145-how-do-i-move-my-progress-when-changing-devices",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "How do I move my progress when changing devices? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Game Progress and Account How do I move my progress when changing devices? Last Updated: 847d To transfer your progress, make sure that your game is synchronized with F",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2523-how-can-i-find-my-player-id-in-the-game",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -718,7 +957,28 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2139-can-i-backup-my-progress-to-icloud-3rd-party-backup-application/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2140-how-do-i-save-my-progress",
+      "source_type": "official_support",
+      "topics": [
+        "characters",
+        "transform_vehicle",
+        "gameplay_controls",
+        "account_support"
+      ],
+      "topic_labels": [
+        "角色与队友",
+        "变形与载具",
+        "玩法与操作",
+        "账号与存档"
+      ],
+      "content_status": "article_text_collected",
+      "evidence_excerpt": "How do I save my progress? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Game Progress and Account How do I save my progress? Last Updated: 847d Game progress can be saved by connecting it to Facebook (Android and iOS devices) and Apple ID (iOS devices only). To ",
+      "training_data": false,
+      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
+    },
+    {
+      "title": "Rovio support article",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2139-can-i-backup-my-progress-to-icloud-3rd-party-backup-application",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -739,7 +999,7 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2128-how-do-i-progress-in-the-game/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2128-how-do-i-progress-in-the-game",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -760,7 +1020,7 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2134-can-you-brief-me-on-the-controls/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2134-can-you-brief-me-on-the-controls",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -785,7 +1045,7 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2130-what-happens-when-i-thank-my-teammate/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2130-what-happens-when-i-thank-my-teammate",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -806,7 +1066,7 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2126-what-happens-in-the-game-when-i-scan-a-telepod/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2126-what-happens-in-the-game-when-i-scan-a-telepod",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -827,7 +1087,7 @@
     },
     {
       "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2154-what-are-crates/",
+      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2149-what-are-grades",
       "source_type": "official_support",
       "topics": [
         "characters",
@@ -846,32 +1106,7 @@
         "账号与存档"
       ],
       "content_status": "article_text_collected",
-      "evidence_excerpt": "What are crates? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are crates? Last Updated: 842d Two types of crates are available in the game: Steel and Gold. The quality of the items inside these crates varies by rarity. Steel crates contain common, ",
-      "training_data": false,
-      "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
-    },
-    {
-      "title": "Rovio support article",
-      "url": "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/faq/2157-what-is-the-spark-run-feature-all-about/",
-      "source_type": "official_support",
-      "topics": [
-        "characters",
-        "levels",
-        "transform_vehicle",
-        "resources",
-        "gameplay_controls",
-        "account_support"
-      ],
-      "topic_labels": [
-        "角色与队友",
-        "关卡与模式",
-        "变形与载具",
-        "能量与资源",
-        "玩法与操作",
-        "账号与存档"
-      ],
-      "content_status": "article_text_collected",
-      "evidence_excerpt": "What is the Spark Run feature all about? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What is the Spark Run feature all about? Last Updated: 841d What is it? Spark Run is a game mode where players can test their skills on extra hard runs to earn valuabl",
+      "evidence_excerpt": "What are grades? — Angry Birds Transformers Help Center This website uses only the necessary cookies required for the site's proper functioning. By using the website, you consent to all cookies in accordance with the cookie policy. To know more, refer Cookie Policy. Rovio Entertainment Support Home Gameplay What are grades? Last Updated: 842d Grade is the level of the Energonicon or Accessory. Energonicon’s grade is shown in the top left corner of the item. The grade of an Accessory is shown und",
       "training_data": false,
       "note": "关键词索引仅用于资料检索，不代表视频已被理解，也不构成视觉训练标签。"
     },

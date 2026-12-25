@@ -1,6 +1,6 @@
 {
   "project": "ABT AI Bot",
-  "generated_at": "2026-12-25T01:44:39.492376+00:00",
+  "generated_at": "2026-12-25T03:37:42.037508+00:00",
   "method": "YouTube search metadata plus available public subtitles; no paid AI API",
   "count": 20,
   "caption_count": 0,
@@ -17,7 +17,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "ERROR: [youtube] 9IMfboxXcA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n"
+      "extractor_error": "ERROR: [youtube] 9IMfboxXcA4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:40.402765+00:00"
     },
     {
       "id": "0VUHRQwb4Hw",
@@ -30,7 +31,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "extractor_error": "ERROR: [youtube] 0VUHRQwb4Hw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:40.205481+00:00"
     },
     {
       "id": "E90wCFyoDAE",
@@ -43,7 +45,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "extractor_error": "ERROR: [youtube] E90wCFyoDAE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:40.311923+00:00"
     },
     {
       "id": "WKGx_OmH35A",
@@ -56,7 +59,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "extractor_error": "ERROR: [youtube] WKGx_OmH35A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:41.722948+00:00"
     },
     {
       "id": "hop6TUWR1a4",
@@ -69,7 +73,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "extractor_error": "ERROR: [youtube] hop6TUWR1a4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:41.805898+00:00"
     },
     {
       "id": "gDaXFEmQ1_w",
@@ -82,7 +87,8 @@
       "captions_available": false,
       "transcript_excerpt": "",
       "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "extractor_error": "ERROR: [youtube] gDaXFEmQ1_w: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies\n",
+      "caption_checked_at": "2026-12-25T03:37:42.036912+00:00"
     },
     {
       "id": "LM1oYhu8MBs",
@@ -94,21 +100,21 @@
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
-      "id": "TBOPW5LB2L8",
-      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android)",
+      "id": "D0pcEW549l0",
+      "title": "Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)",
       "channel": "TapGameplay",
-      "url": "https://www.youtube.com/watch?v=TBOPW5LB2L8",
-      "duration_seconds": 917,
-      "description": "Angry Birds Transformers - Gameplay Walkthrough Part 29 - Ultimate Optimus Prime (iOS, Android) Angry Birds Transformers ...",
+      "url": "https://www.youtube.com/watch?v=D0pcEW549l0",
+      "duration_seconds": 938,
+      "description": "Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android) Angry Birds Transformers ...",
       "query": "Angry Birds Transformers gameplay walkthrough",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
       "id": "c3bLlFvXijg",
@@ -120,8 +126,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
       "id": "K8WE0U1KdWA",
@@ -133,8 +139,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
       "id": "BoYRr01-Mgw",
@@ -146,34 +152,8 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "PGmVH-bD6FM",
-      "title": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers",
-      "channel": "RedsRabb1t",
-      "url": "https://www.youtube.com/watch?v=PGmVH-bD6FM",
-      "duration_seconds": 30,
-      "description": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers #angrybirds #angrybirdstransformers #rovio ...",
-      "query": "Angry Birds Transformers tips strategy characters",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "fkS0qmrPN9g",
-      "title": "Angry Birds Transformers Galvatron Gameplay Guide",
-      "channel": "sonicOring",
-      "url": "https://www.youtube.com/watch?v=fkS0qmrPN9g",
-      "duration_seconds": 132,
-      "description": "Angry Birds Transformers Galvatron Gameplay Guide - Character : Corporal Pig as Galvatron Angry Birds Transformers by Rovio ...",
-      "query": "Angry Birds Transformers tips strategy characters",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
       "id": "bAcoVAPtXXg",
@@ -185,73 +165,47 @@
       "query": "Angry Birds Transformers tips strategy characters",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
-      "id": "pOE3odTt47U",
-      "title": "Angry Birds 2 - Play as Leonard Tutorial",
-      "channel": "Angry Birds",
-      "url": "https://www.youtube.com/watch?v=pOE3odTt47U",
-      "duration_seconds": 31,
-      "description": "A dreamy world of puzzle fun! ☁️ Play Dream Blast NOW ➡️ https://rov.io/dreamblast_yt ​ ​ King Pig himself, Leonard from ...",
+      "id": "PGmVH-bD6FM",
+      "title": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers",
+      "channel": "RedsRabb1t",
+      "url": "https://www.youtube.com/watch?v=PGmVH-bD6FM",
+      "duration_seconds": 30,
+      "description": "How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers #angrybirds #angrybirdstransformers #rovio ...",
+      "query": "Angry Birds Transformers tips strategy characters",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "fkS0qmrPN9g",
+      "title": "Angry Birds Transformers Galvatron Gameplay Guide",
+      "channel": "sonicOring",
+      "url": "https://www.youtube.com/watch?v=fkS0qmrPN9g",
+      "duration_seconds": 132,
+      "description": "Angry Birds Transformers Galvatron Gameplay Guide - Character : Corporal Pig as Galvatron Angry Birds Transformers by Rovio ...",
+      "query": "Angry Birds Transformers tips strategy characters",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "EkHIbwbhOHo",
+      "title": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios)",
+      "channel": "UYEY",
+      "url": "https://www.youtube.com/watch?v=EkHIbwbhOHo",
+      "duration_seconds": 723,
+      "description": "Angry Birds Transformers - Gameplay - Walkthrough - Part 2 (android,ios) Thank's For Watching:) support this channel by ...",
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "uxQcqjzKFYA",
-      "title": "Angry Birds Transformers - Spark Run Series - Level 131 - Featuring Breakdown",
-      "channel": "Nighty Knight Gaming",
-      "url": "https://www.youtube.com/watch?v=uxQcqjzKFYA",
-      "duration_seconds": 339,
-      "description": "In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound, Ironhide ...",
-      "query": "Angry Birds Transformers boss level guide",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "9NODh3mo6Io",
-      "title": "Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig",
-      "channel": "Nighty Knight Gaming",
-      "url": "https://www.youtube.com/watch?v=9NODh3mo6Io",
-      "duration_seconds": 91,
-      "description": "Here is a look at Ionstorm going up against Boss Pig. . . . Thanks for watching until end, don't forget to Like, Share, Comment ...",
-      "query": "Angry Birds Transformers boss level guide",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "NOWSrS7VjMc",
-      "title": "Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.",
-      "channel": "Live Hornet",
-      "url": "https://www.youtube.com/watch?v=NOWSrS7VjMc",
-      "duration_seconds": 2546,
-      "description": "",
-      "query": "Angry Birds Transformers boss level guide",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
-    },
-    {
-      "id": "P3AfIpPVkjQ",
-      "title": "Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica",
-      "channel": "Nighty Knight Gaming",
-      "url": "https://www.youtube.com/watch?v=P3AfIpPVkjQ",
-      "duration_seconds": 415,
-      "description": "In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound & Ironhide. I'll be ...",
-      "query": "Angry Birds Transformers boss level guide",
-      "captions_available": false,
-      "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     },
     {
       "id": "3s4hPA45PPg",
@@ -263,8 +217,60 @@
       "query": "Angry Birds Transformers boss level guide",
       "captions_available": false,
       "transcript_excerpt": "",
-      "learning_status": "blocked_by_youtube",
-      "extractor_error": "Skipped: YouTube requested sign-in after bot detection."
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "NOWSrS7VjMc",
+      "title": "Galvatron Boss Fight, Angry Birds Transformers Full Gameplay, No Commentary.",
+      "channel": "Live Hornet",
+      "url": "https://www.youtube.com/watch?v=NOWSrS7VjMc",
+      "duration_seconds": 2546,
+      "description": "",
+      "query": "Angry Birds Transformers boss level guide",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "QGgARoENygA",
+      "title": "Angry Birds Transformers - Challenge Run - Day 6 - Scoring Issues Continue",
+      "channel": "Nighty Knight Gaming",
+      "url": "https://www.youtube.com/watch?v=QGgARoENygA",
+      "duration_seconds": 2411,
+      "description": "Day 6 of the Challenge Run is here. . . Thanks for watching, don't forget to Like, Share, Comment & RING THAT BELL!!! More ...",
+      "query": "Angry Birds Transformers boss level guide",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "vzOhq_Zylzk",
+      "title": "Minecraft x Angry Birds DLC - All Bosses/All Boss Fights + ENDING (PC, Xbox, PS4, Nintendo, Mobile)",
+      "channel": "DoctorHg",
+      "url": "https://www.youtube.com/watch?v=vzOhq_Zylzk",
+      "duration_seconds": 1374,
+      "description": "... movie angry birds transformers angry birds rio angry birds 2 full movie angry birds star wars minecraft angry birds all bosses.",
+      "query": "Angry Birds Transformers boss level guide",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
+    },
+    {
+      "id": "iINujoYG8pg",
+      "title": "Angry Birds Transformers - Spark Run Series - Level 139 - Featuring Devastator",
+      "channel": "Nighty Knight Gaming",
+      "url": "https://www.youtube.com/watch?v=iINujoYG8pg",
+      "duration_seconds": 693,
+      "description": "In this series, I'll be taking on the Spark Run to see how far I can go. I'll be featuring Devastator, Mirage, Hound, Ironhide ...",
+      "query": "Angry Birds Transformers boss level guide",
+      "captions_available": false,
+      "transcript_excerpt": "",
+      "learning_status": "skipped_efficiency_limit",
+      "extractor_error": "Caption attempt budget reached; metadata retained."
     }
   ]
 }
