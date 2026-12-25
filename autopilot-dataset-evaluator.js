@@ -18,7 +18,7 @@ function averagePrecision(tpFlags,total){
  for(const hit of tpFlags){if(hit)tp++;else fp++;points.push({r:tp/total,p:tp/(tp+fp)})}
  let ap=0;
  for(let i=0;i<=100;i++){const recall=i/100;let best=0;for(const p of points)if(p.r>=recall)best=Math.max(best,p.p);ap+=best}
- return ap/101;
+ return Math.max(0,Math.min(1,ap/101));
 }
 function evaluate(input,policy={}){
  const errors=[];
