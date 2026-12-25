@@ -32,7 +32,7 @@ Official references:
 
 ## Frame payload adapter
 
-`ABTPixelBufferAdapter.copyBGRA` copies a ScreenCaptureKit `CVPixelBuffer` into owned `Data` while the pixel buffer is read-locked. It emits `bgra8`, row stride, dimensions, UUID, and presentation timestamp in milliseconds, matching the JavaScript frame-gateway input contract. Padded row strides are preserved. Unsupported pixel formats, invalid timestamps, oversized frames, and buffer access errors are rejected. The host forwards conversion errors to its error callback. This Swift source is still uncompiled/unverified on hardware.
+`ABTPixelBufferAdapter.copyBGRA` copies a ScreenCaptureKit `CVPixelBuffer` into owned `Data` while the pixel buffer is read-locked. It emits `bgra8`, row stride, dimensions, UUID, and Unix-epoch arrival timestamp in milliseconds, matching the JavaScript frame-gateway input contract. The media presentation timestamp is validated but deliberately not forwarded because its clock domain is not Unix epoch. Padded row strides are preserved. Unsupported pixel formats, invalid timestamps, oversized frames, and buffer access errors are rejected. The host forwards conversion errors to its error callback. This Swift source is still uncompiled/unverified on hardware.
 
 ## iPadOS app shell and consent picker
 
