@@ -36,7 +36,7 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('VNRecognizeTextRequest', recognizer)
         self.assertIn('recognizer.recognize(frame)', app)
         self.assertIn('receivedFrames % 6 == 0', app)
-        self.assertIn('DispatchSemaphore(value: 1)', app)
+        self.assertIn('sampleCounter.isMultiple(of: 6)', (ROOT / 'ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift').read_text(encoding='utf-8'))\n        self.assertIn('DispatchSemaphore(value: 1)', app)
         self.assertIn('ocrPermit.wait(timeout: .now())', app)
         self.assertIn('defer { ocrPermit.signal() }', app)
         self.assertIn('not a game-object detector', recognizer)
@@ -86,3 +86,4 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
