@@ -78,3 +78,12 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - Outcome verification requires an active cycle; review requires a verified outcome. This prevents review from silently treating an unverified state as a result.
 - Added tests for pixel-to-decision integration, missing pixel adapter, forged/modified action rejection, cycle-bound confirmation, and verification-before-review ordering.
 - CI #1303 exposed one test expectation mismatch (the correct result for a valid planned action with mismatched confirmation is `CONFIRMATION_REQUIRED`); corrected the assertion. CI #1304 passed all JavaScript tests, same-runner performance comparison, decision/vision/data benchmarks, release-readiness audit and Python tests.
+
+
+## Native iPadOS capture app scaffold increment (2026-12-25)
+
+- Added an XcodeGen app/test project specification, SwiftUI host, explicit system picker consent flow, SCStream startup from the OS-provided filter, cancel/stop handling, privacy usage text, and screen-capture background mode.
+- Added XCTest cases for the BGRA pixel adapter and a macOS build-for-testing CI job.
+- This is a source-level scaffold only. Native generation/compilation/test execution, signing, iPad installation, target-game capture, frame-to-detector forwarding, and physical performance acceptance remain unverified.
+- The frame heartbeat is not game recognition. Dynamic cross-app touch is still unavailable/unimplemented; no unattended game execution is accepted.
+- Detailed checklist: `docs/IOS_CAPTURE_HOST_BUILD_AND_DEVICE_ACCEPTANCE.md`.
