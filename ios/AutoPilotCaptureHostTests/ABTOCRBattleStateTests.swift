@@ -61,6 +61,7 @@ final class ABTOCRBattleStateTests: XCTestCase {
         for (frameID, timestamp) in [("", 6000.0), ("f6", 0.0), ("f7", Double.nan), ("f8", .infinity)] {
             let state = ABTOCRBattleState.classify(frameID: frameID, timestampMs: timestamp, rows: rows)
             XCTAssertEqual(state.status, "unknown")
+            XCTAssertEqual(state.timestampMs, 0)
             XCTAssertFalse(state.confirmed)
             XCTAssertTrue(state.evidence.isEmpty)
         }
