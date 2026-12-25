@@ -20,3 +20,6 @@ test('backup includes all newly registered ABT intelligence and model governance
 
 
 test('storage report bounds top-five selection and preserves all counters',()=>{const data=new Map(Array.from({length:1200},(_,i)=>['other-'+i,'x'.repeat(i%31)]));data.set('abt-battle-journal-v1','{broken'+ 'x'.repeat(100));const storage={get length(){return data.size},key:i=>[...data.keys()][i]??null,getItem:k=>data.get(k)??null};const r=backup.storageReport(storage);assert.equal(r.key_count,1201);assert.equal(r.malformed_registered_count,1);assert.equal(r.largest.length,5);assert.ok(r.largest.every((x,i,a)=>i===0||a[i-1].bytes>=x.bytes));assert.equal(r.largest.some(x=>x.key==='abt-battle-journal-v1'),true);assert.equal(r.largest.find(x=>x.key==='abt-battle-journal-v1').json_valid,false)});
+
+test('backup rejects oversized object bundles before preview or restore',()=>{const b=backup.createBundle(store({'abt-battle-journal-v1':'[]'}));const huge={...b,data:{...b.data,'abt-battle-journal-v1':'x'.repeat(backup.MAX_BYTES)}};huge.keys=1;huge.checksum=backup.checksum(JSON.stringify({format:huge.format,version:huge.version,created_at:huge.created_at,keys:huge.keys,data:huge.data}));assert.throws(()=>backup.parseBundle(huge),/超过10MB/)});
+test('backup allowlist has unique keys',()=>assert.equal(new Set(backup.KEYS).size,backup.KEYS.length));
