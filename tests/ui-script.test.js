@@ -551,3 +551,25 @@ test('controller session invalidates confirmation when the game frame changes',(
  assert.equal(api.status(s).status,'paused');
  assert.equal(api.status(s).pending_sequence,null);
 });
+
+test('vision evidence keeps manual marks and filters low-confidence model proposals',()=>{
+ const api=require('../vision-evidence');
+ const result=api.prepare([{kind:'enemy',x:.5,y:.5},{kind:'enemy',x:.6,y:.5,source:'onnx',confidence:.4},{kind:'tnt',x:.7,y:.5,source:'onnx',confidence:.9},{kind:'enemy',x:2,y:.5,source:'model',confidence:.99}]);
+ assert.equal(result.length,2);assert.equal(result[0].evidence,'manual_or_imported');assert.equal(result[1].kind,'tnt');
+});
+test('vision fusion requires independent fresh frames and spatial agreement',()=>{
+ const api=require('../vision-evidence'),now=10000;
+ const frames=[
+  {id:'a',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.9}]},
+  {id:'b',timestamp:9950,detections:[{kind:'enemy',x:.51,y:.5,source:'onnx',confidence:.8}]},
+  {id:'c',timestamp:9960,detections:[{kind:'tnt',x:.8,y:.5,source:'onnx',confidence:.95}]},
+  {id:'old',timestamp:1000,detections:[{kind:'enemy',x:.5,y:.5,source:'onnx',confidence:.99}]}
+ ];
+ const result=api.fuse(frames,{now,minFrames:2});
+ assert.equal(result.length,1);assert.equal(result[0].kind,'enemy');assert.equal(result[0].evidence_count,2);assert.ok(result[0].x>.5&&result[0].x<.51);
+});
+test('vision fusion rejects duplicate frame IDs and weak detections',()=>{
+ const api=require('../vision-evidence'),frame={id:'same',timestamp:9900,detections:[{kind:'enemy',x:.5,y:.5,source:'model',confidence:.9}]};
+ assert.deepEqual(api.fuse([frame,frame],{now:10000}),[]);
+ assert.deepEqual(api.fuse([{...frame,detections:[{...frame.detections[0],confidence:.2}]}],{now:10000,minFrames:1}),[]);
+});
