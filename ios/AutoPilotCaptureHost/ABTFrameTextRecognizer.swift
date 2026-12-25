@@ -40,7 +40,7 @@ final class ABTFrameTextRecognizer {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = false
-        request.recognitionLanguages = ["en-US"]
+        request.recognitionLanguages = ["en-US", "zh-Hans"]
         try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
         let limit = max(1, min(maximumResults, 64))
         return (request.results ?? []).compactMap { observation in
