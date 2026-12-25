@@ -409,6 +409,7 @@ test('decision spatial index exposes allocation-free boolean proximity checks',(
 });
 
 test('Vision Lab draws a calibrated low-arc trajectory over the screenshot',()=>{
+ const html=fs.readFileSync('index.html','utf8');
  assert.match(html,/aimPath=result\?window\.ABTDecision\.sampleBallisticTrajectory/);
  assert.match(html,/截图已叠加低弹道轨迹/);
  assert.match(html,/if\(aimPath\?\.length>1\)/);

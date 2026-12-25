@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {rank,solveBallisticAngles,summarizeCalibration}=require('../decision-engine');
+const {rank,solveBallisticAngles,sampleBallisticTrajectory,summarizeCalibration}=require('../decision-engine');
 test('empty and malformed marks are safe',()=>{assert.deepEqual(rank(),[]);assert.deepEqual(rank([{kind:'enemy',x:NaN,y:0},{kind:'enemy',x:2,y:0}]),[])});
 test('urgent danger outranks attack opportunities',()=>{const r=rank([{kind:'player',x:.5,y:.5},{kind:'danger',x:.55,y:.5},{kind:'enemy',x:.8,y:.5}]);assert.equal(r[0].action,'紧急规避：危险接近角色')});
 test('TNT proximity creates chain candidate',()=>{const r=rank([{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.55,y:.5}]);assert.ok(r.some(x=>x.action.includes('TNT（连锁收益候选）')))});
