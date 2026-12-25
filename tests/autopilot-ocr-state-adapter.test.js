@@ -74,3 +74,10 @@ test('native OCR envelope cannot forge a terminal label with unrelated text or i
  const overconfident=OCR.normalizeEnvelope({...base,evidence:[{text:'VICTORY',confidence:1.5,label:'win'}]});
  assert.equal(overconfident.valid,false);
 });
+
+test('native OCR terminal evidence tolerates harmless whitespace and punctuation only',()=>{
+ const valid=OCR.normalizeEnvelope({schema:'abt-ocr-battle-state-v1',frameID:'trimmed',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false,evidence:[{text:'  VICTORY!  ',confidence:.99,label:'win'}]});
+ assert.equal(valid.valid,true);
+ const forged=OCR.normalizeEnvelope({schema:'abt-ocr-battle-state-v1',frameID:'forged-space',timestampMs:1700000000000,status:'win',confirmed:true,conflict:false,evidence:[{text:'VICTORY IS NOT FINAL',confidence:.99,label:'win'}]});
+ assert.equal(forged.valid,false);
+});
