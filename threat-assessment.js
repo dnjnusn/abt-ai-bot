@@ -5,7 +5,7 @@ const BASE={shooter:4,projectile:5,danger:5,enemy:2};
 const point=x=>x&&Number.isFinite(x.x)&&Number.isFinite(x.y)&&x.x>=0&&x.x<=1&&x.y>=0&&x.y<=1;
 const clamp=n=>Math.max(0,Math.min(1,n));
 function assess(marks=[],context={}){
- if(!Array.isArray(marks)||!context||typeof context!=='object'||Array.isArray(context))throw new TypeError('invalid threat assessment input');
+ if(!Array.isArray(marks)||marks.length>12000||!context||typeof context!=='object'||Array.isArray(context))throw new TypeError('invalid threat assessment input');
  const player=marks.find(x=>x?.kind==='player'&&point(x));
  const ratio=Number.isFinite(context.aspect_ratio)&&context.aspect_ratio>0&&context.aspect_ratio<=10?context.aspect_ratio:1;
  const health=context.health,max=context.max_health;
