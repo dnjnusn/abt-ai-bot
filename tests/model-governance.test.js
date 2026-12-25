@@ -10,3 +10,6 @@ test('evaluation rejects invalid threshold and malformed input',()=>{assert.thro
 test('evaluation rejects duplicate frame IDs and malformed normalized boxes',()=>{assert.throws(()=>api.evaluate([{image_id:'a',boxes:[]},{image_id:'a',boxes:[]}],[]),/unique image_id/);assert.throws(()=>api.evaluate([{image_id:'a',boxes:[{kind:'enemy',x:2,y:.5,w:.2,h:.2}]}],[]),/normalized valid rectangles/)});
 
 test('review queue rejects duplicate image IDs and invalid prediction boxes',()=>{assert.throws(()=>api.createReviewQueue([{image_id:'a',boxes:[]},{image_id:'a',boxes:[]}]),/unique image_id/);assert.throws(()=>api.createReviewQueue([{image_id:'a',boxes:[{kind:'enemy',x:2,y:.5,w:.2,h:.2}]}]),/normalized boxes/)});
+
+test('model evaluation and review queues reject oversized image and box datasets',()=>{assert.throws(()=>api.evaluate(Array(api.MAX_IMAGES+1).fill({image_id:'x',boxes:[]}),[]),/invalid evaluation/);assert.throws(()=>api.evaluate([{image_id:'p',boxes:Array(api.MAX_BOXES+1).fill(box('enemy'))}],[]),/invalid evaluation/);assert.throws(()=>api.createReviewQueue([{image_id:'p',boxes:Array(api.MAX_BOXES+1).fill(box('enemy'))}]),/12000/)});
+test('model review rejects oversized queues before mapping records',()=>{assert.throws(()=>api.review(Array(api.MAX_BOXES+1).fill({id:'x'}),'x','reject'),/12000/)});
