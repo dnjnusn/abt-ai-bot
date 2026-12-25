@@ -35,8 +35,7 @@ test('main vision lab imports ONNX boxes as review-only candidates',()=>{
 
 test('index.html inline JavaScript parses without syntax errors',()=>{
  const html=fs.readFileSync('index.html','utf8');
-  const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(x=>x.trim());
- assert.ok(scripts.length>0,'expected at least one inline script');
+ const source=html.split('<script>')[1].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:inline'}));
  const scene=scripts[0].match(/function analyzeScene\(\)\{[\s\S]*?\n\}/)?.[0]||'';
  assert.ok(scene.includes("const byKind={},player=marks.find(m=>m.kind==='player')"),'scene should locate the player before a single aggregation pass');
  assert.ok(!scene.includes('marks.filter'),'scene analysis must not rescan marks by category');
