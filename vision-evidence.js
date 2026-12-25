@@ -3,7 +3,7 @@ const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n)),TAXONOMY=t
 const MODEL=new Set(['model','onnx','detector']);
 function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
 function auditMarks(marks=[]){
- if(!Array.isArray(marks))fail('marks must be an array');
+ if(!Array.isArray(marks)||marks.length>2000)fail('marks must be an array of at most 2000 records');
  const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id));
  marks.forEach((m,index)=>{
   const issue=(type,message)=>issues.push({index,type,message});
@@ -25,13 +25,13 @@ function auditMarks(marks=[]){
  return {total:marks.length,valid_count:valid.length,issue_count:issues.length,issues,valid_indices:valid,ready:issues.length===0};
 }
 function prepare(marks=[],{minConfidence=.6}={}){
- if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
+ if(!Array.isArray(marks)||marks.length>2000||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
  const out=[];
  for(const m of marks)if(m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence))out.push({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'});
  return out;
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
- if(!Array.isArray(frames)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
+ if(!Array.isArray(frames)||frames.length>500||frames.some(f=>!f||!Array.isArray(f.detections)||f.detections.length>500)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
  const tracks=[],grid=new Map(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(x,y)=>x+','+y;
  for(const frame of validFrames(frames,{maxAgeMs,now})){
   for(const kindGrid of grid.values())kindGrid.clear();
@@ -75,7 +75,7 @@ function createPipeline({maxFrames=5,maxAgeMs=2000,minFrames=2,radius=.045,minCo
  const snapshot=(policy,context,now)=>analyze(frames,policy,context,{...options,now});
  return {
   push(frame,policy,context={},now=Date.now()){
-   if(!frame||typeof frame.id!=='string'||!frame.id||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||!Number.isFinite(now))fail('invalid pipeline frame');
+   if(!frame||typeof frame.id!=='string'||!frame.id||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||frame.detections.length>500||!Number.isFinite(now))fail('invalid pipeline frame');
    if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)fail('stale pipeline frame');
    for(let i=frames.length-1;i>=0;i--)if(frames[i].timestamp<now-maxAgeMs)frames.splice(i,1);
    if(frames.some(x=>x.id===frame.id))fail('duplicate pipeline frame');
