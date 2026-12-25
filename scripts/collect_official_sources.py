@@ -14,6 +14,8 @@ ROOT = "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/"
 ALLOWED = "roviosupport.helpshift.com"
 MAX_WORKERS = 4
 MAX_ARTICLES = 30
+MAX_RESPONSE_BYTES = 2_000_000
+FETCH_TIMEOUT = 15
 OUT = Path(__file__).resolve().parents[1] / "docs"
 
 
@@ -80,8 +82,11 @@ def fetch(url):
     if not is_allowed_url(url):
         raise ValueError("Blocked non-official or non-HTTPS source URL.")
     req = Request(url, headers={"User-Agent": "ABT-AI-Bot-Research/1.0"})
-    with build_opener(SafeRedirectHandler()).open(req, timeout=25) as response:
-        return response.read().decode("utf-8", "replace")
+    with build_opener(SafeRedirectHandler()).open(req, timeout=FETCH_TIMEOUT) as response:
+        body = response.read(MAX_RESPONSE_BYTES + 1)
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise ValueError("Official source page exceeded the 2 MB safety limit.")
+    return body.decode("utf-8", "replace")
 
 
 def collect_page(url):
