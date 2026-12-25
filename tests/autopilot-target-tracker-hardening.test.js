@@ -30,3 +30,12 @@ test('tracker rejects invalid coordinates and out-of-range confidence',()=>{
  assert.equal(t.push({id:'bad-confidence',timestamp:1000,detections:[{...det(),confidence:2}]},1000).valid,false);
  assert.equal(t.snapshot(1000).frame_count,0);
 });
+
+test('tracker rejects duplicate frame IDs and unknown game taxonomy',()=>{
+ const t=Tracker.create();
+ assert.equal(t.push({id:'same',timestamp:1000,detections:[det()]},1000).valid,true);
+ assert.deepEqual(t.push({id:'same',timestamp:1100,detections:[det()]},1100),{valid:false,error:'帧 ID 重复'});
+ assert.equal(t.push({id:'unknown',timestamp:1100,detections:[{...det(),kind:'made_up'}]},1100).valid,false);
+ assert.equal(t.snapshot(1100).frame_count,1);
+ assert.equal(t.snapshot(1100).latest_timestamp,1000);
+});
