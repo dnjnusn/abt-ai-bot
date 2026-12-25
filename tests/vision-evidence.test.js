@@ -190,7 +190,7 @@ test('annotation audit reports invalid coordinates, unknown kinds, duplicates an
  const before=JSON.stringify(marks,(k,v)=>Number.isNaN(v)?'NaN':v);
  const out=vision.auditMarks(marks);
  assert.equal(out.total,7);
- assert.equal(out.valid_count,5);
+ assert.equal(out.valid_count,4);
  assert.ok(out.issues.some(x=>x.type==='duplicate_mark'));
  assert.ok(out.issues.some(x=>x.type==='category_collision'));
  assert.ok(out.issues.some(x=>x.type==='out_of_bounds'));
