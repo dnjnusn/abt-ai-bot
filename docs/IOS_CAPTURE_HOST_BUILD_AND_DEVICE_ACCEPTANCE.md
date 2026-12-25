@@ -96,3 +96,12 @@ Keep the iPad as the authorized capture/monitor/control surface, but run the gam
 - `autopilot-ocr-state-adapter.js` accepts only exact terminal phrases (e.g. VICTORY / DEFEAT / 关卡完成 / 战败) above a confidence threshold; ordinary HUD text and conflicting win/loss text remain unknown.
 - `autopilot-orchestrator.detectOutcome({ocr})` routes those conservative signals into the existing outcome verifier and records the OCR evidence metadata.
 - This JS adapter is covered by `tests/autopilot-ocr-state-adapter.test.js`. The native Swift capture host currently displays OCR text but does **not** yet stream OCR JSON directly into the JS orchestrator; that cross-runtime transport remains an integration task.
+
+
+## Native OCR terminal-state envelope increment (2026-12-25)
+
+- The iPad capture host now classifies only exact, high-confidence terminal phrases in English and Simplified Chinese using `ABTOCRBattleState`. Conflicting win/loss phrases remain unknown.
+- Each sampled OCR result is encoded as versioned JSON (`abt-ocr-battle-state-v1`) containing frame ID, presentation timestamp, status, confidence evidence, and conflict flag; the Capture Host UI exposes the JSON for inspection/copying.
+- The JavaScript adapter validates the same envelope schema via `normalizeEnvelope`, and `autopilot-orchestrator.detectOutcome({ocrEnvelope})` routes valid evidence through the existing outcome verifier. JS tests cover valid and contradictory envelopes; Swift XCTest covers classification, Chinese phrases, conflict handling, and Codable round-trip.
+- **Remaining integration boundary:** this is a defined native-to-JS data contract, not a live transport. The standalone SwiftUI host currently displays the JSON; it does not yet send it to a running JavaScript engine. Do not claim a fully connected real-time native-to-JS closed loop.
+- Native Swift code and XCTest are not yet confirmed compiled or run on an iPad. Keep dynamic cross-app input disabled.
