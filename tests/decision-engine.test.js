@@ -68,7 +68,7 @@ test('TNT chain edges are undirected and preserve multi-node connectivity',()=>{
 test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/连通组 2 个/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
 
-test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.equal(r.reliability,'波动较大：建议继续校准')});
+test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.match(r.reliability,/异常校准样本/);assert.equal(r.outlier_count,1)});
 
 test('spatial indexing preserves TNT chains, nearby threats, and buddy clusters',()=>{
  const {rank}=require('../decision-engine.js');
