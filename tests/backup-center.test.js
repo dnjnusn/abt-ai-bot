@@ -42,3 +42,9 @@ test('backup rejects sparse arrays and non-plain object instances',()=>{
  assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':sparse}}),/空项/);
  assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':new Date()}}),/普通 JSON/);
 });
+
+test('backup accepts normal arrays with multi-digit indexes',()=>{
+ const rows=Array.from({length:40},(_,i)=>({id:'r'+i,value:i}));
+ const bundle=backup.createBundle(store({'abt-battle-journal-v1':JSON.stringify(rows)}));
+ assert.equal(backup.parseBundle(bundle).data['abt-battle-journal-v1'].length,40);
+});
