@@ -15,7 +15,7 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
   seen.add(frame.id);
   const detections=prepare(frame.detections,{minConfidence}).filter(d=>d.evidence==='model_candidate').sort((a,b)=>a.kind.localeCompare(b.kind)||a.x-b.x||a.y-b.y||a.confidence-b.confidence||String(a.source).localeCompare(String(b.source)));
   for(const d of detections){
-   const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=radius;
+   const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=Infinity;
    for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const i of grid.get(key(x,y))||[]){
     const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
     const elapsed=Math.max(0,frame.timestamp-t.lastTimestamp),px=t.lastX+t.vx*elapsed,py=t.lastY+t.vy*elapsed,dist=Math.hypot(px-d.x,py-d.y),gate=t.hasVelocity?radius*1.5:radius;if(dist<Math.min(bestDistance,gate)){best=i;bestDistance=dist}
