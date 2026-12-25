@@ -142,3 +142,11 @@ Status key:
 - Public cycle snapshots and event snapshots are detached copies and recursively immutable; nested review state and event details cannot be modified by callers to corrupt internal state or audit records.
 - Added regression tests for top-level and nested mutation attempts. Exact-head CI for this increment is pending; do not mark tasks accepted until it passes.
 - No speedup ratio or code-size reduction is claimed from this hardening change.
+
+
+## Current increment — frame identity and event snapshot integrity (2026-12-25)
+- Frame gateway event snapshots are detached immutable copies, preventing callers from mutating the retained event log through diagnostics.
+- Target tracker rejects duplicate frame IDs within its bounded history and rejects detections outside the shared game-state taxonomy before fusion.
+- Tracker snapshots now include the latest accepted timestamp for explicit freshness diagnostics.
+- Added regression tests for event snapshot immutability, duplicate frame identity, unknown target classes, and retained frame count.
+- Exact-head CI is pending. These are source-level safeguards; they do not establish detector accuracy or live iPad performance.
