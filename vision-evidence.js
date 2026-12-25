@@ -4,7 +4,7 @@ const MODEL=new Set(['model','onnx','detector']);
 function validFrames(frames,{maxAgeMs=2000,now=Date.now()}={}){const seen=new Set();return frames.slice().sort((a,b)=>(a?.timestamp??0)-(b?.timestamp??0)||String(a?.id??'').localeCompare(String(b?.id??''))).filter(frame=>{if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))return false;seen.add(frame.id);return true})}
 function auditMarks(marks=[]){
  if(!Array.isArray(marks))fail('marks must be an array');
- const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id)),rows=[],cells=new Map(),cellSize=.006,collisions=[];
+ const issues=[],valid=[],seen=new Map(),known=new Set((TAXONOMY?.categories||[]).map(x=>x.id)),cells=new Map(),cellSize=.006,collisions=[];
  const cellKey=(x,y)=>x+','+y;
  for(let index=0;index<marks.length;index++){
   const issue=(type,message)=>issues.push({index,type,message});
@@ -23,7 +23,7 @@ function auditMarks(marks=[]){
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const priorRow of cells.get(cellKey(x,y))||[]){
    if(priorRow.m.kind!==m.kind&&Math.hypot(priorRow.m.x-m.x,priorRow.m.y-m.y)<=cellSize)collisions.push({prior:priorRow.index,index});
   }
-  const key2=cellKey(cx,cy),bucket=cells.get(key2);if(bucket)bucket.push(row);else cells.set(key2,[row]);rows.push(row);
+  const key2=cellKey(cx,cy),bucket=cells.get(key2);if(bucket)bucket.push(row);else cells.set(key2,[row]);
  }
  collisions.sort((a,b)=>a.prior-b.prior||a.index-b.index);
  for(const pair of collisions)issues.push({index:pair.index,type:'category_collision',message:'与第 '+(pair.prior+1)+' 个不同类别标注位置过近；请复核是否误标'});
