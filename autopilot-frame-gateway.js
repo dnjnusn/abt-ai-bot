@@ -19,7 +19,7 @@ function create(options={}){
  }
  async function drain(){
   if(busy)return;busy=true;
-  try{while(pending&&!stopped){const item=pending;pending=null;try{const detections=await detect(item.frame);if(!Array.isArray(detections))throw new TypeError('detector must return an array');processed++;event('inference_complete',{frameId:item.frame.id||'',detections:detections.length});item.resolve({accepted:true,frameId:item.frame.id||'',timestamp:item.frame.timestamp,detections,captureVerified:item.frame.captureVerified===true});}catch(error){failed++;event('inference_failed',{message:String(error&&error.message||error)});item.resolve({accepted:false,reason:'inference_failed',error:String(error&&error.message||error)});}}}
+  try{while(pending&&!stopped){const item=pending;pending=null;try{const detections=await detect(item.frame);if(!Array.isArray(detections))throw new TypeError('detector must return an array');processed++;event('inference_complete',{frameId:item.frame.id||'',detections:detections.length});item.resolve({accepted:true,frameId:item.frame.id||'',timestamp:item.frame.timestamp,detections,captureVerified:false});}catch(error){failed++;event('inference_failed',{message:String(error&&error.message||error)});item.resolve({accepted:false,reason:'inference_failed',error:String(error&&error.message||error)});}}}
   finally{busy=false;if(pending&&!stopped)void drain()}
  }
  function submit(frame){
@@ -31,7 +31,7 @@ function create(options={}){
  }
  function stop(){stopped=true;if(pending){pending.resolve({accepted:false,reason:'stopped'});pending=null}event('stopped');return snapshot()}
  function snapshot(){return {stopped,busy,queued:pending?1:0,processed,dropped,failed,lastTimestamp,events:log.slice(),liveCaptureVerified:false,executionEnabled:false}}
- return Object.freeze({submit,stop,snapshot,reset(){stopped=false;lastTimestamp=0;lastAcceptedAt=-Infinity;processed=dropped=failed=0;pending=null;log.length=0;busy=false;return snapshot()}})
+ return Object.freeze({submit,stop,snapshot,reset(){if(busy||pending)return {ok:false,reason:'inference_in_progress'};stopped=false;lastTimestamp=0;lastAcceptedAt=-Infinity;processed=dropped=failed=0;log.length=0;return {ok:true,...snapshot()}}})
 }
 return {create}
 });
