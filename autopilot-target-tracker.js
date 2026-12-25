@@ -1,5 +1,24 @@
 'use strict';
 (function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./vision-evidence'):root.ABTVisionEvidence);if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTAutoTargetTracker=api})(typeof globalThis!=='undefined'?globalThis:this,function(vision){
-function create(options={}){if(!vision?.fuse)throw new Error('vision-evidence module required');const frames=[],maxFrames=Math.max(2,Math.min(30,Number(options.maxFrames)||8)),maxAgeMs=Math.max(100,Number(options.maxAgeMs)||2000);let last=-Infinity;return Object.freeze({push(frame,now=Date.now()){if(!frame||typeof frame.id!=='string'||!frame.id||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections))return {valid:false,error:'帧格式无效'};if(frame.timestamp<=last)return {valid:false,error:'帧时间戳必须严格递增'};if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)return {valid:false,error:'帧已过期或来自未来'};last=frame.timestamp;frames.push(frame);while(frames.length>maxFrames)frames.shift();return {valid:true,tracks:vision.fuse(frames,{now,maxAgeMs,minFrames:Math.min(2,frames.length),minConfidence:Number.isFinite(options.minConfidence)?options.minConfidence:.6}),frame_count:frames.length}},snapshot(now=Date.now()){return {frame_count:frames.length,tracks:vision.fuse(frames,{now,maxAgeMs,minFrames:2,minConfidence:Number.isFinite(options.minConfidence)?options.minConfidence:.6})}},reset(){frames.length=0;last=-Infinity;return true}})}
+function create(options={}){
+ if(!vision?.fuse)throw new Error('vision-evidence module required');
+ const frames=[],maxFrames=Math.max(2,Math.min(30,Number(options.maxFrames)||8)),maxAgeMs=Math.max(100,Math.min(10000,Number(options.maxAgeMs)||2000)),maxDetections=Math.max(1,Math.min(500,Number(options.maxDetections)||200));
+ const minConfidence=Number.isFinite(options.minConfidence)?Math.max(0,Math.min(1,options.minConfidence)):.6;let last=-Infinity;
+ function fused(now){return vision.fuse(frames,{now,maxAgeMs,minFrames:2,minConfidence})}
+ return Object.freeze({
+  push(frame,now=Date.now()){
+   if(!frame||typeof frame.id!=='string'||!frame.id||frame.id.length>128||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||!Number.isFinite(now))return {valid:false,error:'帧格式无效'};
+   if(frame.detections.length>maxDetections)return {valid:false,error:'单帧检测数量超出上限'};
+   if(frame.detections.some(d=>!d||typeof d!=='object'))return {valid:false,error:'检测项格式无效'};
+   if(frame.timestamp<=last)return {valid:false,error:'帧时间戳必须严格递增'};
+   if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)return {valid:false,error:'帧已过期或来自未来'};
+   const owned={id:frame.id,timestamp:frame.timestamp,detections:frame.detections.map(d=>({...d}))};
+   last=frame.timestamp;frames.push(owned);while(frames.length>maxFrames)frames.shift();
+   return {valid:true,tracks:fused(now),frame_count:frames.length,detections:owned.detections.length};
+  },
+  snapshot(now=Date.now()){return {frame_count:frames.length,tracks:fused(now)}},
+  reset(){frames.length=0;last=-Infinity;return true}
+ });
+}
 return {create}
 });
