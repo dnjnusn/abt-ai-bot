@@ -62,3 +62,14 @@
 - 识别置信度不足、帧过期、状态冲突、推理超时或设备能力未验证时，停止并请求人工复核。
 - 真实全自动验收必须在真实 iPad 上通过：持续游戏帧输入、合规动态触控（若存在公开接口）、动作反馈、胜负确认、异常停止和连续战斗。
 - 在执行接口未解决前，只能称为“本地视觉分析与战术建议系统”，不得标记为全自动游戏机器人。
+## 本轮新增实现（2026-12-25）
+
+- 新增 `autopilot-detector-adapter.js`：将本地 detector 的原始预测统一映射到现有游戏类别；校验归一化坐标和置信度；限制输出数量；记录未知类别、低置信度和无效预测的拒绝计数。模型元数据固定标记 `modelValidated:false`，不伪称已经训练或实机验证。
+- `autopilot-orchestrator.ingestPixels()` 已接入 detector adapter，经过类别/坐标/置信度门禁后才进入目标跟踪和威胁分析。
+- 新增 `ios/AutoPilotCaptureHost/ABTScreenCaptureHost.swift`：iOS/iPadOS 27+ ScreenCaptureKit 帧接收宿主原型，接收由系统内容共享选择器授权后产生的 `SCContentFilter`，输出 `CVPixelBuffer` 与 presentation timestamp。它不包含 picker UI、签名工程或触控注入。
+- 新增 `ios/AutoPilotCaptureHost/README.md`，列出原生宿主集成要求和实机验收步骤。
+- 新增 detector adapter 与像素集成 Node 测试。
+
+## 原生宿主状态
+
+Swift 文件是源代码原型，当前仓库没有可确认的 iOS Xcode 工程/签名配置；GitHub CI 的 Node/Python runner 不会编译或在 iPad 上运行该文件。因此不能声称 ScreenCaptureKit 宿主已经构建、安装或实际捕获到 Angry Birds Transformers。需在 iOS/iPadOS 27+ SDK 和真实 iPad 上完成构建、授权、游戏画面可见性、帧率、延迟、后台行为、内存/电量及停止释放测试。
