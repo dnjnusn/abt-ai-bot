@@ -73,6 +73,8 @@ class VideoLearningTests(unittest.TestCase):
         now = datetime(2026, 12, 25, tzinfo=timezone.utc)
         cached = {"learning_status":"caption_unavailable","caption_checked_at":(now-timedelta(days=2)).isoformat()}
         self.assertFalse(caption_retry_due(cached, now))
+        deferred = {**cached, "learning_status":"retry_deferred"}
+        self.assertFalse(caption_retry_due(deferred, now))
         old = {**cached, "caption_checked_at":(now-timedelta(days=CAPTION_RETRY_COOLDOWN_DAYS-1)).isoformat()}
         self.assertFalse(caption_retry_due(old, now))
         expired = {**cached, "caption_checked_at":(now-timedelta(days=CAPTION_RETRY_COOLDOWN_DAYS+1)).isoformat()}
