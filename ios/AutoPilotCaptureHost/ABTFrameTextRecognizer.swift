@@ -20,8 +20,10 @@ final class ABTFrameTextRecognizer {
     func recognize(_ frame: ABTPixelFrame, maximumResults: Int = 24) throws -> [ABTRecognizedText] {
         let (minimumRowBytes, rowOverflow) = frame.width.multipliedReportingOverflow(by: 4)
         let (requiredBytes, byteOverflow) = frame.rowBytes.multipliedReportingOverflow(by: frame.height)
+        let (pixelCount, pixelOverflow) = frame.width.multipliedReportingOverflow(by: frame.height)
         guard frame.width > 0, frame.height > 0, frame.rowBytes >= minimumRowBytes,
-              !rowOverflow, !byteOverflow, frame.data.count >= requiredBytes,
+              !rowOverflow, !byteOverflow, !pixelOverflow, pixelCount <= 8_294_400,
+              requiredBytes <= 40_000_000, frame.data.count >= requiredBytes,
               frame.pixelFormat == "bgra8" else {
             throw RecognitionError.invalidImage
         }
