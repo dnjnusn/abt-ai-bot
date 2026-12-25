@@ -31,7 +31,7 @@ function prepare(marks=[],{minConfidence=.6}={}){
  return out;
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
- if(!Array.isArray(frames)||frames.length>500||frames.some(f=>!f||!Array.isArray(f.detections)||f.detections.length>500)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
+ if(!Array.isArray(frames)||frames.length>500||frames.some(f=>f&&Array.isArray(f.detections)&&f.detections.length>500)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
  const tracks=[],grid=new Map(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(x,y)=>x+','+y;
  for(const frame of validFrames(frames,{maxAgeMs,now})){
   for(const kindGrid of grid.values())kindGrid.clear();
