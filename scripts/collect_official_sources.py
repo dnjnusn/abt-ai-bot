@@ -104,6 +104,28 @@ def collect_page(url):
     }, parser.links
 
 
+
+def build_payload(articles, previous=None):
+    previous = previous if isinstance(previous, dict) else {}
+    generated_at = previous.get("generated_at") if previous.get("articles") == articles else None
+    return {
+        "project": "ABT AI Bot",
+        "source_policy": "Official Rovio support pages only; source text is reference material, not visual training labels.",
+        "generated_at": generated_at or datetime.now(timezone.utc).isoformat(),
+        "source_root": ROOT,
+        "article_count": sum(a["status"] == "collected" for a in articles),
+        "articles": articles,
+    }
+
+
+def write_if_changed(path, content):
+    path = Path(path)
+    if path.is_file() and path.read_text(encoding="utf-8") == content:
+        return False
+    path.write_text(content, encoding="utf-8")
+    return True
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     urls = deque([ROOT])
@@ -125,19 +147,17 @@ def main():
                     if relevant and link not in seen and link not in queued:
                         urls.append(link)
                         queued.add(link)
-    payload = {
-        "project": "ABT AI Bot",
-        "source_policy": "Official Rovio support pages only; source text is reference material, not visual training labels.",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source_root": ROOT,
-        "article_count": sum(a["status"] == "collected" for a in articles),
-        "articles": articles,
-    }
-    (OUT / "official-learning-library.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    previous = {}
+    try:
+        previous = json.loads((OUT / "official-learning-library.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        pass
+    payload = build_payload(articles, previous)
+    write_if_changed(OUT / "official-learning-library.json", json.dumps(payload, ensure_ascii=False, indent=2))
     lines = ["# ABT 官方资料学习库", "", f"- 更新时间：{payload['generated_at']}", f"- 成功读取页面：{payload['article_count']}", "- 来源限定：Rovio 官方帮助中心。", "- 注意：官方文字资料用于学习规则，不会自动生成目标检测框或视觉训练标签。", ""]
     for item in articles:
         lines += [f"## {item['title']}", "", f"- 来源：{item['url']}", f"- 状态：{item['status']}", "", item.get("text", item.get("error", ""))[:4000], ""]
-    (OUT / "official-learning-library.md").write_text("\n".join(lines), encoding="utf-8")
+    write_if_changed(OUT / "official-learning-library.md", "\n".join(lines))
     print(f"Official support pages collected: {payload['article_count']}; failed: {len(articles)-payload['article_count']}")
 
 
