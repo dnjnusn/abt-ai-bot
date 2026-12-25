@@ -1,29 +1,35 @@
 (()=>{'use strict';
-const fail=m=>{throw new Error(m)};
-const clamp=n=>Math.max(0,Math.min(1,n));
+const fail=m=>{throw new Error(m)},clamp=n=>Math.max(0,Math.min(1,n));
+const MODEL=new Set(['model','onnx','detector']);
 function prepare(marks=[],{minConfidence=.6}={}){
  if(!Array.isArray(marks)||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1)fail('invalid vision input');
- return marks.filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!['model','onnx','detector'].includes(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence)).map(m=>({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:m.source&&['model','onnx','detector'].includes(m.source)?'model_candidate':'manual_or_imported'}));
+ return marks.filter(m=>m&&typeof m.kind==='string'&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1&&(!MODEL.has(m.source)||Number.isFinite(m.confidence)&&m.confidence>=minConfidence)).map(m=>({...m,confidence:Number.isFinite(m.confidence)?clamp(m.confidence):1,evidence:MODEL.has(m.source)?'model_candidate':'manual_or_imported'}));
 }
 function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now=Date.now()}={}){
  if(!Array.isArray(frames)||!Number.isInteger(minFrames)||minFrames<1||!Number.isFinite(radius)||radius<=0||!Number.isFinite(minConfidence)||minConfidence<0||minConfidence>1||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||!Number.isFinite(now))fail('invalid fusion options');
- const tracks=[],seenFrames=new Set();
+ const tracks=[],grid=new Map(),seen=new Set(),cell=(x,y)=>[Math.floor(x/radius),Math.floor(y/radius)],key=(x,y)=>x+':'+y;
  for(const frame of frames){
-  if(!frame||typeof frame.id!=='string'||!frame.id||seenFrames.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))continue;
-  seenFrames.add(frame.id);
-  for(const d of prepare(frame.detections,{minConfidence})){
-   if(d.evidence!=='model_candidate')continue;
-   let best=null,bestDistance=radius;
-   for(const track of tracks){if(track.kind!==d.kind||track.frames.has(frame.id))continue;const dist=Math.hypot(track.x/track.weight-d.x,track.y/track.weight-d.y);if(dist<bestDistance){best=track;bestDistance=dist}}
-   if(!best){best={kind:d.kind,frames:new Set(),weight:0,x:0,y:0,confidence:0,confidenceWeight:0};tracks.push(best)}
-   const w=Math.max(.01,d.confidence);best.frames.add(frame.id);best.x+=d.x*w;best.y+=d.y*w;best.weight+=w;best.confidence+=d.confidence*w;best.confidenceWeight+=w;
+  if(!frame||typeof frame.id!=='string'||!frame.id||seen.has(frame.id)||!Number.isFinite(frame.timestamp)||frame.timestamp>now+100||now-frame.timestamp>maxAgeMs||!Array.isArray(frame.detections))continue;
+  seen.add(frame.id);
+  for(const d of prepare(frame.detections,{minConfidence}))if(d.evidence==='model_candidate'){
+   const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=radius;
+   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const i of grid.get(key(x,y))||[]){
+    const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
+    const dist=Math.hypot(t.x/t.weight-d.x,t.y/t.weight-d.y);if(dist<bestDistance){best=i;bestDistance=dist}
+   }
+   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:0,x:0,y:0,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
+   const t=tracks[best],w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;
   }
  }
  return tracks.filter(t=>t.frames.size>=minFrames).map(t=>({kind:t.kind,x:+(t.x/t.weight).toFixed(5),y:+(t.y/t.weight).toFixed(5),confidence:+(t.confidence/t.confidenceWeight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames]}));
 }
-function trackSumX(t){return t.x}
-function trackSumY(t){return t.y}
-const api={prepare,fuse};
+function analyze(frames,policy,context={},options={}){
+ const evidence=fuse(frames,options),engine=typeof module!=='undefined'&&module.exports?require('./decision-engine'):window.ABTDecision;
+ if(!engine?.rank)fail('decision engine unavailable');
+ const decisions=engine.rank(evidence,policy,context);
+ return {evidence,decisions,summary:{frames_seen:new Set((frames||[]).filter(f=>f&&typeof f.id==='string').map(f=>f.id)).size,stable_targets:evidence.length,decision_count:decisions.length,manual_confirmation_required:true,automatic_input_enabled:false}};
+}
+const api={prepare,fuse,analyze};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.ABTVisionEvidence=api;
 })();

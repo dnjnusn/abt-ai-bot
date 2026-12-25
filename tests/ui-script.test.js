@@ -580,3 +580,17 @@ test('vision fusion uses weighted centroids when matching a third frame',()=>{
  const result=api.fuse(frames,{now,minFrames:3,radius:.05});
  assert.equal(result.length,1);assert.equal(result[0].evidence_count,3);assert.ok(result[0].x>.5&&result[0].x<.52);
 });
+
+test('vision fusion uses spatial indexing and keeps separate nearby targets',()=>{
+ const api=require('../vision-evidence'),now=20000;
+ const frames=[0,1].map(i=>({id:'f'+i,timestamp:now-20+i,detections:Array.from({length:300},(_,n)=>({kind:'enemy',x:.05+(n%20)*.045+(i*.001),y:.05+Math.floor(n/20)*.06,source:'onnx',confidence:.9}))}));
+ const result=api.fuse(frames,{now,minFrames:2,radius:.02});
+ assert.equal(result.length,300);assert.ok(result.every(x=>x.evidence_count===2));
+});
+test('vision analysis feeds stable detections into tactical ranking without enabling input',()=>{
+ const api=require('../vision-evidence'),now=30000;
+ const frames=[0,1].map(i=>({id:'scene'+i,timestamp:now-10+i,detections:[{kind:'enemy',x:.8,y:.5,source:'onnx',confidence:.95},{kind:'player',x:.2,y:.5,source:'onnx',confidence:.99}]}));
+ const result=api.analyze(frames,null,{}, {now,minFrames:2});
+ assert.equal(result.summary.stable_targets,2);assert.ok(result.decisions.some(x=>x.action==='攻击敌方目标'));
+ assert.equal(result.summary.automatic_input_enabled,false);assert.equal(result.summary.manual_confirmation_required,true);
+});
