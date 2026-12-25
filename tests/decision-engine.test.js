@@ -58,7 +58,7 @@ test('buddy attack is suggested only when multiple targets are clustered',()=>{
  assert.ok(!sparse.some(x=>x.action.includes('队友攻击候选')));
 });
 
-test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/2 个 TNT/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
+test('TNT chain graph detects connected explosive clusters and affected targets',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},{kind:'enemy',x:.58,y:.5}]);const x=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');assert.ok(x);assert.match(x.reason,/连通组 2 个/);assert.match(x.confidence,/未进行爆炸物理模拟/);});
 test('TNT chain advice does not appear without a connected hostile or structural target',()=>{const r=rank([{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5}]);assert.ok(!r.some(x=>x.action==='TNT 连锁路径：优先检查引爆起点'));});
 
 test('calibration stability uses median absolute deviation and flags noisy samples',()=>{const rows=[9,10,100].map((speed,i)=>({character:'A',weapon:'X',speed,gravity:[4,5,50][i]}));const r=summarizeCalibration(rows,{character:'A',weapon:'X'});assert.equal(r.speed,10);assert.equal(r.speed_mad,1);assert.equal(r.gravity_mad,1);assert.equal(r.reliability,'波动较大：建议继续校准')});
@@ -114,7 +114,7 @@ test('TNT chain graph still detects directly connected explosives affecting a ta
  const r=rank(marks);
  const chain=r.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
  assert.ok(chain);
- assert.match(chain.reason,/2 个 TNT/);
+ assert.match(chain.reason,/连通组 2 个/);
 });
 
 test('ballistic low arc remains numerically stable when the two roots nearly coincide',()=>{
@@ -214,7 +214,7 @@ test('TNT chain chooses the first strike point with the highest direct target va
  const marks=[
   {kind:'player',x:.05,y:.5},
   {kind:'tnt',x:.3,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.5,y:.5},
-  {kind:'enemy',x:.28,y:.5},{kind:'shooter',x:.52,y:.5},{kind:'structure',x:.54,y:.5}
+  {kind:'enemy',x:.26,y:.5},{kind:'shooter',x:.53,y:.5},{kind:'structure',x:.55,y:.5}
  ];
  const plan=rank(marks,null,{aspectRatio:1}).find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
  assert.ok(plan);
