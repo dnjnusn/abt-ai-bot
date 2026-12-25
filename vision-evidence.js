@@ -23,7 +23,7 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
     const elapsed=Math.max(0,frame.timestamp-t.lastTimestamp),px=t.lastX+t.vx*elapsed,py=t.lastY+t.vy*elapsed,dist=(px-d.x)**2+(py-d.y)**2,gate=t.hasVelocity?radius*1.5:radius;if(dist<Math.min(bestDistance,gate*gate)){best=i;bestDistance=dist}
    }
    if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:0,x:0,y:0,lastX:d.x,lastY:d.y,lastTimestamp:frame.timestamp,vx:0,vy:0,hasVelocity:false,confidence:0});const bucket=kindGrid.get(key(cx,cy));if(bucket)bucket.push(best);else kindGrid.set(key(cx,cy),[best])}
-   const t=tracks[best],oldCell=cell(t.lastX,t.lastY),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;const elapsed=frame.timestamp-t.lastTimestamp;if(elapsed>0){const vx=(d.x-t.lastX)/elapsed,vy=(d.y-t.lastY)/elapsed;t.vx=t.hasVelocity?t.vx*.35+vx*.65:vx;t.vy=t.hasVelocity?t.vy*.35+vy*.65:vy;t.hasVelocity=true}t.lastTimestamp=frame.timestamp;t.lastX=d.x;t.lastY=d.y;
+   const t=tracks[best],w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;const elapsed=frame.timestamp-t.lastTimestamp;if(elapsed>0){const vx=(d.x-t.lastX)/elapsed,vy=(d.y-t.lastY)/elapsed;t.vx=t.hasVelocity?t.vx*.35+vx*.65:vx;t.vy=t.hasVelocity?t.vy*.35+vy*.65:vy;t.hasVelocity=true}t.lastTimestamp=frame.timestamp;t.lastX=d.x;t.lastY=d.y;
   }
  }
  return tracks.filter(t=>t.frames.size>=minFrames).map(t=>({kind:t.kind,x:+(t.x/t.weight).toFixed(5),y:+(t.y/t.weight).toFixed(5),confidence:+(t.confidence/t.weight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames]}));
