@@ -166,3 +166,10 @@ test('analysis counts only unique valid processed frames, including valid empty 
  assert.equal(out.summary.frames_seen,3);
  assert.equal(out.summary.stable_targets,1);
 });
+
+test('duplicate frame IDs keep the earliest timestamp regardless of input order',()=>{
+ const now=960000,frames=[frame('dup',now,.7),frame('dup',now-10,.2),frame('next',now,.21)];
+ const out=vision.analyze(frames,null,{}, {now,minFrames:2,maxAgeMs:1000});
+ assert.equal(out.summary.frames_seen,2);
+ assert.ok(Math.abs(out.evidence[0].x-.205)<.01);
+});
