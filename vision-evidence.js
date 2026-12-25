@@ -15,10 +15,10 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
    const [cx,cy]=cell(d.x,d.y);let best=-1,bestDistance=radius;
    for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++)for(const i of grid.get(key(x,y))||[]){
     const t=tracks[i];if(t.kind!==d.kind||t.frames.has(frame.id))continue;
-    const dist=Math.hypot(t.x/t.weight-d.x,t.y/t.weight-d.y);if(dist<bestDistance){best=i;bestDistance=dist}
+    const dist=Math.hypot(t.lastX-d.x,t.lastY-d.y);if(dist<bestDistance){best=i;bestDistance=dist}
    }
-   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:1e-9,x:d.x*1e-9,y:d.y*1e-9,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
-   const t=tracks[best],oldCell=cell(t.x/t.weight,t.y/t.weight),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;const nextCell=cell(t.x/t.weight,t.y/t.weight);if(oldCell[0]!==nextCell[0]||oldCell[1]!==nextCell[1]){const oldBucket=grid.get(key(oldCell[0],oldCell[1]));if(oldBucket){const at=oldBucket.indexOf(best);if(at>=0)oldBucket.splice(at,1);if(!oldBucket.length)grid.delete(key(oldCell[0],oldCell[1]))}const nextKey=key(nextCell[0],nextCell[1]),nextBucket=grid.get(nextKey);if(nextBucket)nextBucket.push(best);else grid.set(nextKey,[best])}
+   if(best<0){best=tracks.length;tracks.push({kind:d.kind,frames:new Set(),weight:1e-9,x:d.x*1e-9,y:d.y*1e-9,lastX:d.x,lastY:d.y,confidence:0,confidenceWeight:0});const bucket=grid.get(key(cx,cy));if(bucket)bucket.push(best);else grid.set(key(cx,cy),[best])}
+   const t=tracks[best],oldCell=cell(t.lastX,t.lastY),w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;t.confidenceWeight+=w;t.lastX=d.x;t.lastY=d.y;const nextCell=cell(t.lastX,t.lastY);if(oldCell[0]!==nextCell[0]||oldCell[1]!==nextCell[1]){const oldBucket=grid.get(key(oldCell[0],oldCell[1]));if(oldBucket){const at=oldBucket.indexOf(best);if(at>=0)oldBucket.splice(at,1);if(!oldBucket.length)grid.delete(key(oldCell[0],oldCell[1]))}const nextKey=key(nextCell[0],nextCell[1]),nextBucket=grid.get(nextKey);if(nextBucket)nextBucket.push(best);else grid.set(nextKey,[best])}
   }
  }
  return tracks.filter(t=>t.frames.size>=minFrames).map(t=>({kind:t.kind,x:+(t.x/t.weight).toFixed(5),y:+(t.y/t.weight).toFixed(5),confidence:+(t.confidence/t.confidenceWeight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames]}));
