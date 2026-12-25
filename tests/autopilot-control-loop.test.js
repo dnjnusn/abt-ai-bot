@@ -55,3 +55,20 @@ test('review is blocked until the current cycle has a verified outcome',()=>{
  const {loop}=fixture();loop.observe({id:'frame-1'});
  assert.equal(loop.learn().code,'VERIFICATION_REQUIRED');
 });
+
+test('pixel frames enter the same observation and decision cycle',async()=>{
+ const calls=[];
+ const orchestrator={
+  ingest:input=>({valid:true}),ingestPixels:async frame=>{calls.push(frame.id);return {valid:true,tracks:[{kind:'enemy'}]}},
+  decide:()=>({valid:true,plan:{actions:[]}}),detectOutcome:()=>({status:'unknown',confirmed:false}),
+  review:()=>({recorded:false,unresolved:true})
+ };
+ const loop=Loop.create({orchestrator,now:()=>99});
+ const result=await loop.observePixels({id:'pixel-1'});
+ assert.equal(result.ok,true);assert.equal(result.cycle.observation.tracks.length,1);
+ assert.deepEqual(calls,['pixel-1']);
+});
+test('pixel path fails closed when no pixel ingestion adapter is available',async()=>{
+ const {loop}=fixture();
+ assert.equal((await loop.observePixels({id:'pixel-1'})).code,'PIXEL_INGEST_UNAVAILABLE');
+});
