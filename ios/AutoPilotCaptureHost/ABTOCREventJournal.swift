@@ -24,9 +24,7 @@ final class ABTOCREventJournal: @unchecked Sendable {
         if event.confirmed {
             return ["win", "loss"].contains(event.status) && !event.evidence.isEmpty
                 && event.evidence.allSatisfy {
-                    !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        && $0.label == event.status
-                        && $0.confidence.isFinite && (0.0...1.0).contains($0.confidence)
+                    ABTOCRBattleState.isValidTerminalEvidence($0, status: event.status)
                 }
         }
         return event.status == "unknown" && event.evidence.isEmpty
