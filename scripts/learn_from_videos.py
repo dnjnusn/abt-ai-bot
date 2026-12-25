@@ -76,7 +76,7 @@ def apply_cached_caption(video: dict, cached: dict | None) -> bool:
 def caption_retry_due(cached: dict | None, now: datetime | None = None) -> bool:
     if not isinstance(cached, dict) or cached.get("captions_available"):
         return True
-    if cached.get("learning_status") not in ("caption_unavailable", "blocked_by_youtube"):
+    if cached.get("learning_status") not in ("caption_unavailable", "blocked_by_youtube", "retry_deferred"):
         return True
     checked = cached.get("caption_checked_at")
     if not isinstance(checked, str):
