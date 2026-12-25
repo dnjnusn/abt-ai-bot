@@ -37,6 +37,8 @@ function summarizeCalibration(samples=[],context={}){
  return {character,weapon,evidence_count:rows.length,inlier_count,outlier_count,speed,gravity,speed_mad,gravity_mad,speed_relative_mad,gravity_relative_mad,usable_for_target_selection,quality_status,reliability:quality_status};
 }
 function rank(input=[],policy,context={}){
+ if(!Array.isArray(input))return [];
+ if(input.length>5000||Array.isArray(policy?.policies)&&policy.policies.length>2000)throw new RangeError('decision input exceeds safety limits');
  const byKind=new Map();
  (Array.isArray(input)?input:[]).forEach(m=>{if(!m||typeof m.kind!=='string'||![m.x,m.y].every(Number.isFinite)||m.x<0||m.x>1||m.y<0||m.y>1)return;let group=byKind.get(m.kind);if(group)group.push(m);else byKind.set(m.kind,[m])});
  const aspectRatio=Number.isFinite(context.aspectRatio)&&context.aspectRatio>0.1&&context.aspectRatio<10?context.aspectRatio:1;
