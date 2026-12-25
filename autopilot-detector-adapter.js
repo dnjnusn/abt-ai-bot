@@ -15,7 +15,8 @@
   const scanned=Math.min(predictions.length,scanLimit);
   for(let i=0;i<scanned;i++){
    const p=predictions[i];
-   if(!p||typeof p!=='object'||!GameState.KINDS.has(String(p.kind))){rejected.unknown_class++;continue}
+   if(!Object.prototype.hasOwnProperty.call(predictions,i)||!p||typeof p!=='object'||Array.isArray(p)){rejected.invalid++;continue}
+   if(!GameState.KINDS.has(String(p.kind))){rejected.unknown_class++;continue}
    if(!Number.isFinite(p.confidence)||p.confidence<0||p.confidence>1){rejected.invalid++;continue}
    if(p.confidence<threshold){rejected.low_confidence++;continue}
    const row=GameState.normalizeDetection({...p,source:'detector'});
