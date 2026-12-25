@@ -10,7 +10,8 @@ function create(options={}){
    if(!frame||typeof frame.id!=='string'||!frame.id||frame.id.length>128||!Number.isFinite(frame.timestamp)||!Array.isArray(frame.detections)||!Number.isFinite(now))return {valid:false,error:'帧格式无效'};
    if(frame.detections.length>maxDetections)return {valid:false,error:'单帧检测数量超出上限'};
    if(frame.detections.some(d=>!d||typeof d!=='object'||typeof d.kind!=='string'||!gameState.KINDS.has(d.kind)||!Number.isFinite(d.x)||!Number.isFinite(d.y)||d.x<0||d.x>1||d.y<0||d.y>1||(d.confidence!==undefined&&d.confidence!==null&&(!Number.isFinite(d.confidence)||d.confidence<0||d.confidence>1))))return {valid:false,error:'检测项格式或置信度无效'};
-   if(!frames.some(row=>row.id===frame.id)&&frame.timestamp>last){}else if(frames.some(row=>row.id===frame.id))return {valid:false,error:'帧 ID 重复'};\n   if(frame.timestamp<=last)return {valid:false,error:'帧时间戳必须严格递增'};
+   if(frames.some(row=>row.id===frame.id))return {valid:false,error:'帧 ID 重复'};
+   if(frame.timestamp<=last)return {valid:false,error:'帧时间戳必须严格递增'};
    if(frame.timestamp>now+100||now-frame.timestamp>maxAgeMs)return {valid:false,error:'帧已过期或来自未来'};
    const owned={id:frame.id,timestamp:frame.timestamp,detections:frame.detections.map(d=>({kind:d.kind,x:d.x,y:d.y,confidence:Number.isFinite(d.confidence)?d.confidence:null,source:String(d.source||'manual').slice(0,32),id:String(d.id||'').slice(0,128)}))};
    last=frame.timestamp;frames.push(owned);while(frames.length>maxFrames)frames.shift();
