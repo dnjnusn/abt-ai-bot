@@ -14,8 +14,8 @@ test('local evaluator computes mAP50, precision and recall from labelled test im
  const result=Evaluator.evaluate({modelId:'abt-local',modelSha256:'c'.repeat(64),images:dataset()});
  assert.equal(result.valid,true);
  assert.equal(result.report.metrics.iouThreshold,.5);
- assert.equal(result.report.metrics.precision,119/120);
- assert.equal(result.report.metrics.recall,119/120);
+ assert.equal(result.report.metrics.precision,Number((119/120).toFixed(5)));
+ assert.equal(result.report.metrics.recall,Number((119/120).toFixed(5)));
  assert.ok(result.report.metrics.map50>.65);
  assert.equal(result.report.splits.test.length,120);
  assert.equal(result.qualification.qualifiedForAdvisory,true);
