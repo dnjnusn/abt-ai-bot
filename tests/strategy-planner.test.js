@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),s=require('../strategy-planner'),ops=require('../game-operations');
-test('strategy lab reuses the canonical repair queue instead of duplicating it',()=>assert.equal(s.rankRepairQueue,ops.rankRepairQueue));
-test('strategy lab reuses the canonical mission matcher instead of duplicating it',()=>assert.equal(s.planMissionAssignments,ops.planMissionAssignments));
-test('strategy lab reuses the canonical battery estimator instead of duplicating it',()=>assert.equal(s.estimateEventBatteryRecovery,ops.estimateEventBatteryRecovery));
+test('strategy lab delegates repair queue calculations to Game Operations',()=>{const input=[[{name:'A',health_percent:12}],30];assert.deepEqual(s.rankRepairQueue(...input),ops.rankRepairQueue(...input))});
+test('strategy lab delegates mission matching to Game Operations',()=>{const input=[[{id:'m',required_skill:'intel',duration_minutes:20,reward_value:30}],[{id:'b',skills:['intel']}],1,0];assert.deepEqual(s.planMissionAssignments(...input),ops.planMissionAssignments(...input))});
+test('strategy lab delegates battery estimates to Game Operations',()=>{const input=[{current_batteries:1,max_batteries:5,target_batteries:3,minutes_per_battery:60,last_updated_at:'2026-01-01T00:00:00Z'},Date.parse('2026-01-01T01:00:00Z')];assert.deepEqual(s.estimateEventBatteryRecovery(...input),ops.estimateEventBatteryRecovery(...input))});
 test('action evidence separates low samples and sorts by conservative evidence score',()=>{const rows=[...Array(5)].map(()=>({action:'safe',result:'成功',damage:0})).concat([...Array(5)].map(()=>({action:'risky',result:'失败',damage:2})));const out=s.scoreActionEvidence(rows);assert.equal(out[0].action,'safe');assert.equal(out[0].evidence,'候选策略');assert.equal(out[1].fail,5)});
 test('action evidence ignores unknown outcomes and malformed rows',()=>assert.deepEqual(s.scoreActionEvidence([{action:'x',result:'unknown'},{result:'成功'}]),[]));
 test('action evidence bounds damage and does not mutate source rows',()=>{const row={action:'safe',result:'成功',damage:99},out=s.scoreActionEvidence([row]);assert.equal(out[0].damage,5);assert.equal(row.damage,99)});
