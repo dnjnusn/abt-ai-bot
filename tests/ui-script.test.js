@@ -486,6 +486,23 @@ test('mission decision imports merge tasks without overwriting completed work',(
  assert.equal(result.items[1].action,'检查 TNT');
 });
 
+test('action plan validates coordinates and never enables automatic input',()=>{
+ const api=require('../action-plan');
+ const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击射手',priority:1,target:{x:.4,y:.6},requires_confirmation:true,execute:false}]});
+ assert.equal(api.validate(plan).actions.length,1);
+ assert.deepEqual(api.toViewport(plan.actions[0],{left:10,top:20,width:200,height:100}),{x:90,y:80});
+ assert.throws(()=>api.toViewport(plan.actions[0],{left:0,top:0,width:0,height:100}),/viewport/);
+ assert.throws(()=>api.validate({...plan,actions:[{...plan.actions[0],target:{x:1.2,y:.5}}]}),/coordinates/);
+ assert.throws(()=>api.validate({...plan,safety:{automatic_input_enabled:true}}),/automatic input/);
+});
+
+test('mission accepts action plans as manual checklist items only',()=>{
+ const html=fs.readFileSync('mission.html','utf8');
+ assert.match(html,/d\.kind==='game_action_plan'/);
+ assert.match(html,/没有执行任何游戏操作/);
+ assert.match(html,/window\.ABTActionPlan\.validate\(d\)/);
+});
+
 test('decision engine applies only exact-context validated empirical priority evidence',()=>{
  const engine=fs.readFileSync('decision-engine.js','utf8');
  assert.match(engine,/p\.status!=='validated_candidate'/);
