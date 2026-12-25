@@ -275,6 +275,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("48. [x] **性能优化与回归门槛**", tasks)
         self.assertIn("同一 GitHub Actions runner", tasks)
         self.assertIn("固定 Top-5 选择", tasks)
+        self.assertIn("p50 2.1123→1.8094 ms（1.167×）", tasks)
+        self.assertIn("p95 2.9613→2.4826 ms（1.193×）", tasks)
+        self.assertIn("吞吐 463→538 ops/s（1.162×）", tasks)
 if __name__ == "__main__":
     unittest.main()
 
