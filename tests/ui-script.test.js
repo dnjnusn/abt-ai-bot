@@ -344,7 +344,7 @@ test('experiment aggregates AI feedback during the primary records pass',()=>{
 
 test('aim target selection is linear and does not sort target arrays',()=>{
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
- assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/for\(const item of ranked\)/);assert.doesNotMatch(block,/targets\.sort/);
+ assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/selectReachableTarget\(marks,ranked,player,speed,gravity/);assert.doesNotMatch(block,/targets\.sort/);
 });
 test('decision feedback metrics share one aggregation pass',()=>{
  const html=fs.readFileSync('decision-engine.js','utf8'),start=html.indexOf('if(level&&character&&Array.isArray(policy?.feedback_summary))'),end=html.indexOf("action:'AI建议复盘",start),block=html.slice(start,end);
@@ -425,7 +425,7 @@ test('mission board handles local storage quota failures without breaking the UI
 test('aim solver selects the highest-ranked reachable tactical target instead of the nearest mark',()=>{
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
  assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);
- assert.match(block,/for\(const item of ranked\)/);
+ assert.match(block,/selectReachableTarget\(marks,ranked,player,speed,gravity/);
  assert.match(block,/if\(ranked\[0\]\?\.priority===0\)/);
  assert.match(block,/战术优先目标/);
  assert.doesNotMatch(block,/marks\.reduce\(\(best,m\)/);
