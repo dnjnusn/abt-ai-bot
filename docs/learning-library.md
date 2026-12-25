@@ -1,6 +1,6 @@
 # ABT AI Bot · 自主学习资料库
 
-- 更新时间：2026-12-25T08:23:53.700527+00:00
+- 更新时间：2026-12-25T10:51:46.587919+00:00
 - 收录视频：20 条
 - 成功收集字幕：0 条；字幕不可用/提取失败：20 条
 - 获取方式：公开视频搜索结果 + 可访问的英文/中文字幕；没有字幕的视频只保存基本资料。
@@ -41,19 +41,19 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
-### 5. Angry Birds Transformers Android Walkthrough - Part 3 -
-
-- 频道：gocalibergaming
-- 视频：[打开观看](https://www.youtube.com/watch?v=BZN3Y15EyZM)
-- 时长（秒）：911
-- 字幕状态：未取得字幕/提取失败
-- 搜索主题：Angry Birds Transformers gameplay walkthrough
-
-### 6. Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)
+### 5. Angry Birds Transformers - Gameplay Walkthrough Part 1 - Saving Bumblebee (iOS, Android)
 
 - 频道：TapGameplay
 - 视频：[打开观看](https://www.youtube.com/watch?v=hop6TUWR1a4)
 - 时长（秒）：767
+- 字幕状态：未取得字幕/提取失败
+- 搜索主题：Angry Birds Transformers gameplay walkthrough
+
+### 6. I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...
+
+- 频道：ColdStoner
+- 视频：[打开观看](https://www.youtube.com/watch?v=gDaXFEmQ1_w)
+- 时长（秒）：2515
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
@@ -65,11 +65,11 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
-### 8. I Spent 350 HOURS Attempting to 100% Angry Birds Transformers...
+### 8. Angry Birds Transformers - Gameplay Walkthrough Part 18 - Energon Soundwave (iOS, Android)
 
-- 频道：ColdStoner
-- 视频：[打开观看](https://www.youtube.com/watch?v=gDaXFEmQ1_w)
-- 时长（秒）：2515
+- 频道：TapGameplay
+- 视频：[打开观看](https://www.youtube.com/watch?v=D0pcEW549l0)
+- 时长（秒）：938
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers gameplay walkthrough
 
@@ -113,27 +113,27 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers tips strategy characters
 
-### 14. Angry Birds Transformers Optimus Prime Gameplay Guide
+### 14. How To Get The Battle Pass (Prime Pass) For FREE In Angry Birds Transformers
 
-- 频道：sonicOring
-- 视频：[打开观看](https://www.youtube.com/watch?v=ROskZgjj494)
-- 时长（秒）：122
+- 频道：RedsRabb1t
+- 视频：[打开观看](https://www.youtube.com/watch?v=PGmVH-bD6FM)
+- 时长（秒）：30
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers tips strategy characters
 
-### 15. Angry Birds Transformers Bumblebee Gameplay Guide
-
-- 频道：sonicOring
-- 视频：[打开观看](https://www.youtube.com/watch?v=9boOixkY-rY)
-- 时长（秒）：161
-- 字幕状态：未取得字幕/提取失败
-- 搜索主题：Angry Birds Transformers tips strategy characters
-
-### 16. Angry Birds 2 - Play as Leonard Tutorial
+### 15. Angry Birds 2 - Play as Leonard Tutorial
 
 - 频道：Angry Birds
 - 视频：[打开观看](https://www.youtube.com/watch?v=pOE3odTt47U)
 - 时长（秒）：31
+- 字幕状态：未取得字幕/提取失败
+- 搜索主题：Angry Birds Transformers boss level guide
+
+### 16. Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig
+
+- 频道：Nighty Knight Gaming
+- 视频：[打开观看](https://www.youtube.com/watch?v=9NODh3mo6Io)
+- 时长（秒）：91
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
@@ -145,11 +145,11 @@
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
-### 18. Angry Birds Transformers 2.0 - Ionstorm vs. Boss Pig
+### 18. Angry Birds Transformers - Spark Run Series - Level 126 - Featuring Energon Nautica
 
 - 频道：Nighty Knight Gaming
-- 视频：[打开观看](https://www.youtube.com/watch?v=9NODh3mo6Io)
-- 时长（秒）：91
+- 视频：[打开观看](https://www.youtube.com/watch?v=P3AfIpPVkjQ)
+- 时长（秒）：415
 - 字幕状态：未取得字幕/提取失败
 - 搜索主题：Angry Birds Transformers boss level guide
 
