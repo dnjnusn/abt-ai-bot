@@ -2,7 +2,7 @@ import Foundation
 
 /// Bounded JSONL handoff for native OCR events. This is an explicit export
 /// bridge, not a live socket or a claim that JavaScript is embedded in the host.
-final class ABTOCREventJournal {
+final class ABTOCREventJournal: @unchecked Sendable {
     private let lock = NSLock()
     private let fileURL: URL
     private let maxBytes: Int
