@@ -74,3 +74,25 @@ Keep the iPad as the authorized capture/monitor/control surface, but run the gam
 - Connected OCR to the authorized capture callback on a separate serial worker queue, sampled once every six frames to bound load; the host UI shows a text preview.
 - Added XCTest source for wrong pixel format and truncated frame rejection, plus Python static wiring checks.
 - OCR is generic HUD/text extraction, not object recognition or game-state classification. No native build/test or iPad OCR accuracy/performance result is available yet.
+
+
+## Public iPadOS input capability audit (2026-12-25)
+
+### What the public APIs establish
+
+- Apple documents ScreenCaptureKit for iPadOS screen streaming, with the system `SCContentSharingPicker` recommended and explicit user permission required. This supports the current consent-based capture host; it does not grant touch injection. See Apple's [ScreenCaptureKit documentation](https://developer.apple.com/documentation/ScreenCaptureKit).
+- Apple documents `XCUIAutomation` as a UI-testing framework for manipulating app interfaces during Xcode UI tests. The documentation is for test automation, not a general runtime API that a shipping third-party iPad app can call to inject arbitrary dynamic touches into another app. See [XCUIAutomation](https://developer.apple.com/documentation/XCUIAutomation).
+- No public, supported iPadOS API for a normal third-party app to dynamically synthesize taps/swipes inside an unrelated foreground game was identified in this audit. Do not ship private API, jailbreak, or accessibility abuse as a substitute.
+
+### Consequence for the product
+
+- **Supported on-device path:** user-consented screen capture + local Vision OCR + local inference/decision + advisory actions and review.
+- **Not currently supported as a standalone iPad app:** dynamically injecting arbitrary taps/swipes into Angry Birds Transformers while it is another app.
+- **Practical physical-actuation alternative:** retain the iPad as the game/capture device and use an external, user-authorized physical touch actuator controlled by a separate local computer. This needs hardware, calibration, a physical emergency stop, and per-device validation; it is not implemented in this repository and must not be described as an iPadOS API.
+- **Software-only fallback:** iPad remains the live game display and capture/analysis terminal; the bot produces real-time recommended actions for a human to perform. This is not unattended automation.
+
+### OCR outcome adapter increment
+
+- `autopilot-ocr-state-adapter.js` accepts only exact terminal phrases (e.g. VICTORY / DEFEAT / 关卡完成 / 战败) above a confidence threshold; ordinary HUD text and conflicting win/loss text remain unknown.
+- `autopilot-orchestrator.detectOutcome({ocr})` routes those conservative signals into the existing outcome verifier and records the OCR evidence metadata.
+- This JS adapter is covered by `tests/autopilot-ocr-state-adapter.test.js`. The native Swift capture host currently displays OCR text but does **not** yet stream OCR JSON directly into the JS orchestrator; that cross-runtime transport remains an integration task.
