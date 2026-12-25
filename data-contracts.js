@@ -1,14 +1,14 @@
 'use strict';
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTDataContracts=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
 const VERSION=1,SCHEMAS={
-'abt-vision-labels-v1':{version:1,shape:'array',id:'id',label:'视觉标注'},
+'abt-vision-labels-v1':{version:1,shape:'object',required:['width','height','marks'],label:'当前截图标注'},
 'abt-vision-sessions-v1':{version:1,shape:'array',id:'id',required:['name','width','height','marks'],label:'截图标注会话'},
 'abt-battle-journal-v1':{version:1,shape:'array',id:'id',required:['played_at','result'],label:'战斗记录'},
 'abt-field-tests-v1':{version:1,shape:'array',id:'id',label:'实战实验'},
 'abt-mission-board-v1':{version:1,shape:'object',required:['items'],label:'任务看板'},
 'abt-mission-v1':{version:1,shape:'array',id:'id',label:'任务记录'},
 'abt-dataset-labels-v1':{version:1,shape:'array',id:'id',label:'数据集标注'},
-'abt-operations-routines-v1':{version:1,shape:'object',required:['daily','weekly'],label:'每日/每周运营清单'},
+'abt-operations-routines-v1':{version:1,shape:'object',required:['daily','weekly'],label:'每日/每周运营清单'},\n'abt-game-ops-state':{version:1,shape:'object',required:['screen','crystals','missionCandidates','missionBots'],label:'游戏运营配置'},
 'abt-strategy-library-v1':{version:1,shape:'array',id:'id',required:['title','level','character','weapon','steps','source_url','evidence_status'],label:'关卡策略库'},
 'abt-source-ledger-v1':{version:1,shape:'array',id:'id',required:['title','url','license_status','usage_restrictions'],label:'来源与版权台账'},
 'abt-knowledge-records-v1':{version:1,shape:'array',id:'id',required:['topic','title','claim','source_ids','game_version','status'],label:'结构化攻略知识'},
