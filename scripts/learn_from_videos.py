@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect public ABT tutorial metadata and accessible captions; no video downloads."""
 from __future__ import annotations
-import json, re, subprocess, sys
+import html, json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,8 +41,7 @@ def clean_vtt(path: Path) -> str:
         line = raw.strip()
         if not line or "-->" in line or line.isdigit() or line.startswith(("WEBVTT", "Kind:", "Language:")):
             continue
-        line = re.sub(r"<[^>]+>", "", line)
-        line = re.sub(r"&amp;", "&", line)
+        line = html.unescape(re.sub(r"<[^>]+>", "", line))
         line = re.sub(r"\s+", " ", line).strip()
         if line and line not in seen:
             lines.append(line)

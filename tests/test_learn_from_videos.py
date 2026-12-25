@@ -39,3 +39,13 @@ class VideoLearningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_vtt_cleaner_decodes_named_and_numeric_html_entities(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "entities.vtt"
+            path.write_text(
+                "WEBVTT\\n\\n00:00:01.000 --> 00:00:02.000\\n"
+                "Aim &amp; fire: &#39;TNT&#39; &quot;now&quot;\\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(clean_vtt(path), 'Aim & fire: \'TNT\' "now"')
