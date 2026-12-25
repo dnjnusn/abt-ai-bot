@@ -262,7 +262,7 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
         manifest = re.search(r"const CORE=\[(.*?)\];", sw)
         self.assertIsNotNone(manifest)
-        assets = re.findall(r"'(\\./[^']+)'", manifest.group(1))
+        assets = re.findall(r"'(\./[^']+)'", manifest.group(1))
         self.assertGreaterEqual(len(assets), 20)
         for asset in assets:
             target = (ROOT / asset[2:]) if asset != "./" else ROOT / "index.html"
