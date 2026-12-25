@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
-REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html", "strategy-library.html", "gameplay-command-center.html"}
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html", "abt-intelligence.html", "model-governance.html", "offline.html", "strategy-library.html", "gameplay-command-center.html", "gameplay-advanced-lab.html"}
 
 
 class AssetParser(HTMLParser):
@@ -302,3 +302,15 @@ if __name__ == "__main__":
             self.assertIn(expected, page)
         for expected in ("validateSnapshot", "matchPlaybooks", "rankCharacters", "rankWeapons", "assessResources", "detectConflicts", "planDailyRoutine"):
             self.assertIn("function " + expected, module)
+
+    def test_advanced_gameplay_lab_is_integrated(self):
+        page = (ROOT / "gameplay-advanced-lab.html").read_text(encoding="utf-8")
+        module = (ROOT / "gameplay-advanced.js").read_text(encoding="utf-8")
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        manager = (ROOT / "game-manager.html").read_text(encoding="utf-8")
+        for expected in ("gameplay-advanced.js", "role=\"status\"", "人工确认"):
+            self.assertIn(expected, page)
+        for expected in ("summarizeBattles", "rankLoadouts", "scoreStageDifficulty", "diagnoseRetry", "estimateUpgradeROI", "planCurrencySpend", "projectResources", "planRewardRoute", "buildChallengePlan", "mapFrontier", "analyzeBossPhases", "compareExperiments", "verifyStrategy", "rankStrategyCandidates", "planRepair", "planAccessoryFit", "summarizeCollection", "dailyPriority"):
+            self.assertIn("function " + expected, module)
+        self.assertIn('href="./gameplay-advanced-lab.html"', index)
+        self.assertIn('href="./gameplay-advanced-lab.html"', manager)
