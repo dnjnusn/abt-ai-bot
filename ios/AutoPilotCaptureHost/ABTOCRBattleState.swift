@@ -49,6 +49,13 @@ struct ABTOCRBattleState: Codable, Equatable {
                     conflict: conflict)
     }
 
+    static func isValidTerminalEvidence(_ evidence: Evidence, status: String) -> Bool {
+        guard evidence.confidence.isFinite, (0.0...1.0).contains(evidence.confidence) else { return false }
+        let normalized = evidence.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .uppercased().trimmingCharacters(in: CharacterSet(charactersIn: " !！。.,:：;；"))
+        return terminalLabels[normalized] == status && evidence.label == status
+    }
+
     private static let terminalLabels: [String: String] = [
         "VICTORY": "win", "LEVEL COMPLETE": "win", "MISSION COMPLETE": "win",
         "胜利": "win", "关卡完成": "win", "任务完成": "win",
