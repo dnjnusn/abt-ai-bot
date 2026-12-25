@@ -33,7 +33,7 @@
 
 ## 本轮新增帧网关
 
-`autopilot-frame-gateway.js` 接收已由宿主提供的 RGBA/BGRA 类四通道像素缓冲区，校验尺寸、行跨度、时间戳和帧时效；默认限帧，使用单槽最新帧队列避免推理积压，并记录丢帧/失败。它不采集屏幕、不内置游戏识别模型、不把导入帧认定为实时帧，也不启用设备执行。测试位于 `tests/autopilot-frame-gateway.test.js`。
+`autopilot-frame-gateway.js` 接收已由宿主提供的 RGBA/BGRA 类四通道像素缓冲区，校验尺寸、行跨度、时间戳和帧时效；默认限帧，使用单槽最新帧队列避免推理积压，并记录丢帧/失败。它不采集屏幕、不内置游戏识别模型、不把导入帧认定为实时帧，也不启用设备执行。测试位于 `tests/autopilot-frame-gateway.test.js`。 编排器的 `ingestPixels()` 已把 detector 输出接入状态跟踪、威胁分析和建议决策；像素帧来源仍明确标记为未验证。
 
 ## iPad 实际操作路线
 
