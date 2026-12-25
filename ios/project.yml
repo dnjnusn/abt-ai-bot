@@ -22,6 +22,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.abt.autopilot.capturehost
         PRODUCT_NAME: ABT AutoPilot Capture Host
+        PRODUCT_MODULE_NAME: ABTAutoPilotCaptureHost
   ABTAutoPilotCaptureHostTests:
     type: bundle.unit-test
     platform: iOS
