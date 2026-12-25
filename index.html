@@ -31,7 +31,7 @@ canvas{display:block;max-width:100%;height:auto;touch-action:manipulation}.empty
 <strong>② 标记画面目标</strong><p class="hint">公开实战标注示例：<a href="./examples/public-gameplay-annotated.json" target="_blank" rel="noopener">下载 TechTudo 截图标注 JSON（512×512）</a>，对应 <a href="https://www.techtudo.com.br/review/angry-birds-transformers.ghtml" target="_blank" rel="noopener">TechTudo 原始截图文章</a>；<a href="./examples/public-gameplay-beach-assault.json" target="_blank" rel="noopener">下载 148Apps Beach Assault 标注 JSON（600×450）</a>，对应 <a href="https://www.148apps.com/angry-birds-transformers/canada-angry-birds-transformers/" target="_blank" rel="noopener">148Apps 原始截图文章</a>。使用方法：先打开对应来源并保存原图，再导入图片，最后导入对应 JSON。两份坐标均为人工近似标注，仅供流程演示；版权/训练许可未核实，不能作为训练素材。</p>
 <p>选择类别，然后在截图上点按目标中心。每次点按会记录归一化坐标，方便后续适配不同屏幕尺寸。</p>
 <div class="controls" style="margin:14px 0">
-<div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌方猪 / Eggbot</option><option value="player">玩家角色</option><option value="structure">建筑 / 支撑结构</option><option value="tnt">TNT 炸药箱</option><option value="glass">玻璃结构</option><option value="wood">木结构</option><option value="stone">石结构</option><option value="danger">坠落巨石 / 路面危险</option><option value="shooter">敌方射手</option><option value="projectile">敌方来袭弹体</option><option value="resource">金币 / 能量资源</option><option value="transform">变形按钮</option><option value="buddy">队友攻击按钮</option><option value="other">其他</option></select></div>
+<div><label for="kind">目标类别</label><select id="kind"><option value="enemy">敌方猪 / Eggbot</option><option value="player">玩家角色</option><option value="structure">建筑 / 支撑结构</option><option value="tnt">TNT 炸药箱</option><option value="glass">玻璃结构</option><option value="wood">木结构</option><option value="stone">石结构</option><option value="danger">坠落巨石 / 路面危险</option><option value="shooter">敌方射手</option><option value="projectile">敌方来袭弹体</option><option value="resource">金币 / 能量资源</option><option value="transform">变形按钮</option><option value="buddy">队友攻击按钮</option><option value="ui">其他界面元素</option><option value="obstacle">障碍物</option><option value="other">其他 / 待分类</option></select></div>
 <div><label for="note">备注（可选）</label><input id="note" type="text" placeholder="例如：屏幕右侧敌人" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#101a2a;color:var(--text)"></div>
 </div>
 <div class="canvas-wrap" id="wrap"><div class="empty" id="empty">导入截图后，在图片上点按即可标记</div><canvas id="canvas" hidden></canvas></div>
@@ -337,6 +337,6 @@ renderSessionHistory();loadLearningLibrary();
 fetch('./docs/research-knowledge.json?ts='+Date.now()).then(r=>r.ok?r.json():null).then(data=>{knowledge=data;}).catch(()=>{knowledge=null;});
 })();
 </script>
-<script src="./decision-engine.js"></script><script src="./action-plan.js"></script><script src="./controller-session.js"></script><script src="./vision-evidence.js"></script>
+<script src="./vision-taxonomy.js"></script><script src="./decision-engine.js"></script><script src="./action-plan.js"></script><script src="./controller-session.js"></script><script src="./vision-evidence.js"></script>
 </body>
 </html>
