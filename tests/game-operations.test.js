@@ -9,3 +9,18 @@ test('rewarded ad is optional and requires confirmation',()=>{const t=ops.buildP
 test('all operations preserve manual confirmation',()=>{const p=ops.buildPlan({healthPercent:10,adAvailable:true,adPurpose:'repair',screen:'pig_lab',crystals:{common:40,legendary:3}});assert.equal(p.automatic_input_enabled,false);for(const t of p.tasks){assert.equal(t.execute,false);assert.equal(t.requires_confirmation,true)}});
 test('event playbook covers squad bonuses, target and battery budget',()=>{const p=ops.buildPlan({screen:'live_event',eventTarget:'priority target',promotedSquad:'Autobirds'});assert.ok(p.tasks.some(x=>x.id==='event-prep'));assert.match(p.tasks.find(x=>x.id==='screen-playbook').steps.join(' '),/里程碑/)});
 test('mission portal can claim finished rewards',()=>assert.ok(ops.buildPlan({screen:'mission_portal',missionReady:true}).tasks.some(x=>x.id==='mission-claim')));
+
+test('map coin collection is recommended only when visible coins are reported',()=>{
+ const p=ops.buildPlan({screen:'map',mapCoinsAvailable:3});
+ const task=p.tasks.find(x=>x.id==='map-coins');
+ assert.ok(task);assert.match(task.reason,/3 个/);assert.equal(task.execute,false);
+});
+test('level area preparation uses the selected region playbook',()=>{
+ const p=ops.buildPlan({screen:'battle',levelArea:'cobalt_plateaus'});
+ assert.match(p.tasks.find(x=>x.id==='level-area-prep').title,/Cobalt Plateaus/);
+ assert.match(p.tasks.find(x=>x.id==='level-area-prep').steps.join(' '),/速度/);
+});
+test('unknown area does not fabricate a region-specific strategy',()=>{
+ const p=ops.buildPlan({screen:'battle',levelArea:'not-a-real-area'});
+ assert.ok(!p.tasks.some(x=>x.id==='level-area-prep'));
+});
