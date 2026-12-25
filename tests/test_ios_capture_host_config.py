@@ -66,8 +66,6 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('iOS 27', workflow)
 
 
-if __name__ == '__main__':
-    unittest.main()
     def test_ocr_journal_uses_bounded_append_without_reading_entire_history(self):
         journal = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCREventJournal.swift').read_text(encoding='utf-8')
         self.assertIn('attributesOfItem', journal)
@@ -81,3 +79,7 @@ if __name__ == '__main__':
         self.assertIn('multipliedReportingOverflow', adapter)
         self.assertIn('multipliedReportingOverflow', recognizer)
         self.assertIn('testRejectsIntegerOverflowInFrameDimensionsAndByteCount', (ROOT / 'ios/AutoPilotCaptureHostTests/ABTFrameTextRecognizerTests.swift').read_text(encoding='utf-8'))
+
+
+if __name__ == '__main__':
+    unittest.main()
