@@ -57,3 +57,9 @@ A GitHub Actions workflow runs this build gate on macOS for iOS-source changes. 
 ## Local OCR stage
 
 `ABTFrameTextRecognizer.swift` uses Apple's Vision `VNRecognizeTextRequest` on-device to extract up to 24 HUD/debug text candidates from a copied BGRA frame. The capture host runs OCR on a dedicated serial worker queue once every six frames (nominally about 2 Hz at the configured 12 FPS), keeping Vision work off the ScreenCaptureKit callback queue. The UI displays a short text preview. This is generic OCR only: it does not identify pigs, vehicles, transformers, weapons, projectiles, health bars, or win/loss state, and must not be represented as the trained game detector. Two XCTest cases reject wrong-format and truncated payloads.
+
+## Native OCR event handoff (JSONL)
+
+The capture host now appends each sampled OCR battle-state envelope to a bounded local JSONL journal in the app Documents directory. The UI exposes an explicit ShareLink export action once events exist. The journal is capped at 2 MB by default and refuses further appends instead of growing without bound. The JavaScript OCR adapter provides `normalizeJSONL` to validate and import exported envelopes in bounded batches (2 MB / 2,000 events by default).
+
+This is a real, user-mediated offline handoff from the native capture app to the JS project. It is **not** a live socket, embedded JS runtime, automatic file synchronization, or unattended gameplay loop. The user must export the file and pass its contents to the JS ingestion adapter. Physical device export/import and native compilation remain pending.
