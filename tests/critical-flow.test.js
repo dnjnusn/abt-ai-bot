@@ -35,3 +35,22 @@ test('battle learning loop links player outcomes to reviewed actions and preserv
 test('battle learning loop ignores orphan annotations and rejects oversized inputs',()=>{
  const api=require('../battle-learning-loop');assert.equal(api.analyze([],[{battle_id:'missing',action:'x'}]).unlinked_annotations,1);assert.throws(()=>api.analyze(Array(2001).fill({}),[]),/2000/);assert.throws(()=>api.analyze([] ,Array(2001).fill({})),/2000/);
 });
+
+test('multi-frame annotation tracker preserves local identities and resets at battle boundaries',()=>{
+ const api=require('../vision-sequence');
+ const frame=(id,time,battle,marks)=>({id,name:id,width:1000,height:600,updated_at:String(time).padStart(4,'0'),level_id:'L1',battle_id:battle,marks});
+ const result=api.trackSequence([
+  frame('f1',1,'b1',[{kind:'enemy',x:.2,y:.3},{kind:'enemy',x:.8,y:.7}]),
+  frame('f2',2,'b1',[{kind:'enemy',x:.21,y:.3},{kind:'enemy',x:.79,y:.7}]),
+  frame('f3',3,'b2',[{kind:'enemy',x:.22,y:.3}])
+ ]);
+ assert.equal(result.frame_count,3);assert.equal(result.track_count,3);assert.equal(result.tracks[0].observations.length,2);assert.equal(result.skipped_boundaries[0].reason,'different_battles');assert.equal(result.frames[1].assignments[0].status,'matched_moved');assert.equal(result.parameters.max_gap_frames,0);
+ assert.throws(()=>api.trackSequence([],{maxGapFrames:1}),/gap bridging/);
+});
+test('tactical synthesis optionally includes bounded annotation identity tracking',()=>{
+ const api=require('../tactical-synthesis');
+ const annotationFrames=[{id:'a',name:'a',width:100,height:100,updated_at:'1',level_id:'L',battle_id:'B',marks:[{kind:'enemy',x:.2,y:.2}]},{id:'b',name:'b',width:100,height:100,updated_at:'2',level_id:'L',battle_id:'B',marks:[{kind:'enemy',x:.21,y:.2}]}];
+ const report=api.synthesize({frames:[],annotationFrames,structureNodes:[],explosions:[],now:100000});
+ assert.equal(report.schema_version,'1.1');assert.equal(report.tracking.track_count,1);assert.equal(report.tracking.tracks[0].observations.length,2);assert.equal(report.control.manual_confirmation_required,true);
+ assert.throws(()=>api.synthesize({annotationFrames:Array(31).fill(annotationFrames[0])}),/annotation frames/);
+});
