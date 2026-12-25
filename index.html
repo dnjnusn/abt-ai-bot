@@ -96,8 +96,8 @@ function saveSession(){
  try{
   const record={id:imageMeta.id,name:imageMeta.name,size:imageMeta.size,lastModified:imageMeta.lastModified,width:image.naturalWidth,height:image.naturalHeight,level_id:$('sequenceLevel')?.value.trim().slice(0,80)||'',battle_id:$('sequenceBattle')?.value.trim().slice(0,80)||'',updated_at:new Date().toISOString(),marks};
   const sessions=readSessions().filter(x=>x&&x.id!==record.id);sessions.unshift(record);
-  localStorage.setItem(HISTORY,JSON.stringify(sessions.slice(0,30)));
-  localStorage.setItem(STORE,JSON.stringify({width:record.width,height:record.height,marks:record.marks}));
+  writeContract(HISTORY,sessions.slice(0,30));
+  writeContract(STORE,{width:record.width,height:record.height,marks:record.marks});
   renderSessionHistory();
  }catch(e){$('sessionStatus').textContent='本机保存空间不足；请立即导出标注 JSON。'}
 }
