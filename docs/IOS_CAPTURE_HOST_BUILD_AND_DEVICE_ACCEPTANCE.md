@@ -105,3 +105,7 @@ Keep the iPad as the authorized capture/monitor/control surface, but run the gam
 - The JavaScript adapter validates the same envelope schema via `normalizeEnvelope`, and `autopilot-orchestrator.detectOutcome({ocrEnvelope})` routes valid evidence through the existing outcome verifier. JS tests cover valid and contradictory envelopes; Swift XCTest covers classification, Chinese phrases, conflict handling, and Codable round-trip.
 - **Remaining integration boundary:** this is a defined native-to-JS data contract, not a live transport. The standalone SwiftUI host currently displays the JSON; it does not yet send it to a running JavaScript engine. Do not claim a fully connected real-time native-to-JS closed loop.
 - Native Swift code and XCTest are not yet confirmed compiled or run on an iPad. Keep dynamic cross-app input disabled.
+
+## Frame timestamp interoperability
+
+The native pixel adapter validates that the ScreenCaptureKit presentation timestamp is finite, but does not pass media-clock seconds to the JavaScript frame gateway. The JS gateway compares frame timestamps against `Date.now()` and therefore requires Unix-epoch milliseconds. The native adapter stamps frame arrival with `Date().timeIntervalSince1970 * 1000`; an XCTest guards this clock-domain contract. Physical capture latency and frame freshness still need device measurement.
