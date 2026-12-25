@@ -45,6 +45,9 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('abt-ocr-battle-state-v1', state)
         self.assertIn('ABTOCRBattleState.classify', app)
         self.assertIn('JSONEncoder().encode(outcome)', app)
+        self.assertIn('journal.append(outcome)', app)
+        self.assertIn('ShareLink(item: url)', app)
+        self.assertIn('ABTOCREventJournal', app)
         self.assertIn('zh-Hans', recognizer)
         self.assertIn('en-US', recognizer)
 
@@ -65,3 +68,16 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+    def test_ocr_journal_uses_bounded_append_without_reading_entire_history(self):
+        journal = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCREventJournal.swift').read_text(encoding='utf-8')
+        self.assertIn('attributesOfItem', journal)
+        self.assertIn('FileHandle(forWritingTo:', journal)
+        self.assertIn('maxBytes - line.count', journal)
+        self.assertNotIn('Data(contentsOf: fileURL)', journal)
+
+    def test_native_frame_arithmetic_is_overflow_checked(self):
+        adapter = (ROOT / 'ios/AutoPilotCaptureHost/ABTPixelBufferAdapter.swift').read_text(encoding='utf-8')
+        recognizer = (ROOT / 'ios/AutoPilotCaptureHost/ABTFrameTextRecognizer.swift').read_text(encoding='utf-8')
+        self.assertIn('multipliedReportingOverflow', adapter)
+        self.assertIn('multipliedReportingOverflow', recognizer)
+        self.assertIn('testRejectsIntegerOverflowInFrameDimensionsAndByteCount', (ROOT / 'ios/AutoPilotCaptureHostTests/ABTFrameTextRecognizerTests.swift').read_text(encoding='utf-8'))
