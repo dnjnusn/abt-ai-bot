@@ -212,5 +212,25 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         for expected in ("筛选角色", "统计武器表现", "分析变形记录", "统计队友技能收益", "检索策略库"):
             self.assertIn(expected, combat)
 
+
+    def test_intelligence_model_governance_and_offline_pages(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        for page in ("abt-intelligence.html", "model-governance.html"):
+            self.assertIn('href="./' + page + '"', index)
+        self.assertIn("serviceWorker.register", index)
+        sw = (ROOT / "service-worker.js").read_text(encoding="utf-8")
+        self.assertIn("skipWaiting", sw)
+        self.assertIn("clients.claim", sw)
+        self.assertIn("offline.html", sw)
+        self.assertNotIn("http://", sw)
+        intelligence = (ROOT / "abt-intelligence.html").read_text(encoding="utf-8")
+        for expected in ("登记来源", "保存知识条目", "筛选保守候选", "保存决策"):
+            self.assertIn(expected, intelligence)
+        governance = (ROOT / "model-governance.html").read_text(encoding="utf-8")
+        for expected in ("计算 Precision", "生成待复核队列", "判断是否允许参与建议"):
+            self.assertIn(expected, governance)
+        module = (ROOT / "model-governance.js").read_text(encoding="utf-8")
+        self.assertIn("human_review", module)
+
 if __name__ == "__main__":
     unittest.main()
