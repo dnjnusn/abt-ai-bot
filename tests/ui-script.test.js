@@ -673,3 +673,20 @@ test('vision preparation filters and normalizes marks in one stable pass',()=>{
  assert.equal(result[1].confidence,1);
  assert.equal(result[1].evidence,'model_candidate');
 });
+test('pausing a controller session cancels an unconfirmed proposal and allows safe resume',()=>{
+ const controller=require('../controller-session'),now=99000,plan=require('../action-plan').create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',created_at:new Date(now).toISOString(),control_mode:'manual_confirmation_required',safety:{automatic_input_enabled:false},screen:{coordinate_system:'normalized_0_to_1'},actions:[{sequence:1,type:'tap_candidate',label:'检查目标',priority:1,target:{x:.5,y:.5},execute:false,requires_confirmation:true}]});
+ const session=controller.create(plan,{left:0,top:0,width:100,height:100},now);
+ controller.propose(session,now,now,1000,'frame-before-pause');
+ assert.equal(controller.pause(session).pending_sequence,null);
+ assert.equal(session.pending,null);
+ assert.equal(controller.resume(session).status,'ready');
+ const next=controller.propose(session,now,now,1000,'fresh-frame');
+ assert.equal(next.frame_id,'fresh-frame');
+ assert.equal(next.requires_confirmation,true);
+ assert.equal(next.execute,false);
+});
+test('vision pipeline rejects invalid configuration at construction time',()=>{
+ const {createPipeline}=require('../vision-evidence');
+ for(const options of [{minFrames:0},{minFrames:6,maxFrames:5},{radius:0},{minConfidence:1.1},{maxFrames:31},{maxAgeMs:0}])assert.throws(()=>createPipeline(options),/invalid pipeline limits/);
+ assert.equal(createPipeline({maxFrames:4,minFrames:4,radius:.03,minConfidence:.8}).status().max_frames,4);
+});
