@@ -1,0 +1,47 @@
+import plistlib
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class IOSCaptureHostConfigTests(unittest.TestCase):
+    def test_info_plist_declares_user_notice_and_screen_capture_mode(self):
+        info_path = ROOT / 'ios/AutoPilotCaptureHost/Info.plist'
+        with info_path.open('rb') as stream:
+            info = plistlib.load(stream)
+        self.assertIn('授权', info['NSScreenCaptureUsageDescription'])
+        self.assertIn('screen-capture', info['UIBackgroundModes'])
+
+    def test_xcodegen_spec_contains_app_and_unit_test_targets(self):
+        spec = (ROOT / 'ios/project.yml').read_text(encoding='utf-8')
+        self.assertIn('iOS: "27.0"', spec)
+        self.assertIn('ABTAutoPilotCaptureHostTests:', spec)
+        self.assertIn('ABTAutoPilotCaptureHost:', spec)
+        self.assertIn('ABTAutoPilotCaptureHostTests', spec)
+
+    def test_capture_picker_requires_system_filter_callback(self):
+        source = (ROOT / 'ios/AutoPilotCaptureHost/ABTScreenCapturePicker.swift').read_text(encoding='utf-8')
+        self.assertIn('picker.add(self)', source)
+        self.assertIn('picker.present()', source)
+        self.assertIn('didUpdateWith filter: SCContentFilter', source)
+        self.assertIn('host.start(filter: filter)', source)
+
+    def test_capture_host_does_not_enable_dynamic_input(self):
+        app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
+        bridge = (ROOT / 'device-bridge.js').read_text(encoding='utf-8')
+        self.assertIn('动态跨 App 触控关闭', app)
+        self.assertIn('automaticInputEnabled', bridge)
+        self.assertNotIn('automatic_input_enabled=true', app)
+
+    def test_pr_workflow_has_macos_native_build_gate(self):
+        workflow = (ROOT / '.github/workflows/abt-tests.yml').read_text(encoding='utf-8')
+        self.assertIn('ios-capture-host:', workflow)
+        self.assertIn('runs-on: macos-latest', workflow)
+        self.assertIn('xcodebuild build-for-testing', workflow)
+        self.assertIn('iOS 27', workflow)
+
+
+if __name__ == '__main__':
+    unittest.main()
