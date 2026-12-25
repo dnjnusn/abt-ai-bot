@@ -25,7 +25,7 @@ function sampleBallisticTrajectory(dx,dy,speed,gravity,angle,steps=24){
 }
 function summarizeCalibration(samples=[],context={}){
  const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
- if(!character||!weapon||!Array.isArray(samples))return null;
+ if(!character||!weapon||!Array.isArray(samples)||samples.length>12000)return null;
  const rows=samples.filter(x=>x&&x.character===character&&x.weapon===weapon&&Number.isFinite(x.speed)&&x.speed>0&&Number.isFinite(x.gravity)&&x.gravity>0);
  if(rows.length<3)return null;
  const median=a=>{const v=a.slice().sort((x,y)=>x-y),m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
