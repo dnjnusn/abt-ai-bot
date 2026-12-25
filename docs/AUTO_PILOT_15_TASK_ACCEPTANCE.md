@@ -145,3 +145,12 @@ Added `autopilot-control-loop.js` as the explicit observation → advisory decis
 - XCTest covers append/export/clear and journal size limits; Node tests cover valid batch import, malformed lines, oversized files and event-count limits.
 - This closes a user-mediated native-to-JS offline data handoff. It does not implement a live socket, automatic synchronization, or embedded JS runtime. Manual export/import remains necessary.
 - Native build and physical iPad verification remain pending; automatic touch execution remains disabled.
+
+## P4 OCR replay and operator lab integration (2026-12-25)
+
+- Added exact-text and confidence validation for imported native terminal evidence; harmless whitespace/punctuation is normalized, but unrelated HUD text cannot claim victory/defeat.
+- Added deterministic `autopilot-ocr-replay.js` with duplicate-frame and non-monotonic timestamp rejection. Replay is offline and has no device or persistence side effects.
+- Exposed `replayOCRBatch()` through the orchestrator and added a JSONL import/replay panel to `autopilot-lab.html`. The page loads both OCR modules before the orchestrator and enforces a 2 MB file limit.
+- Added Node tests for replay outcomes, invalid batches, duplicate IDs, time ordering, forged labels, and UI script wiring.
+- Latest head at this note: `901933f56808e689e43c81fc2e28818096f898f5`. Current workflow #1472 has passed the JavaScript test step; full Linux job is still running and macOS iOS build remains queued. Previous head workflow #1468 completed the Linux test job successfully.
+- This provides a working offline export → import → replay path, not live native-to-JS synchronization or unattended gameplay.
