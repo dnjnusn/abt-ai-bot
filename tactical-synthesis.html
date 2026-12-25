@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>ABT AI Bot · 多源战术融合</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--line:#304158;--text:#edf3fb;--muted:#a8b7ca;--accent:#55c5a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:auto;padding:20px 14px 40px}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}.muted{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;color:var(--muted);font-size:14px;margin-bottom:7px}textarea{width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:#0d1726;color:var(--text);padding:12px;font:13px ui-monospace,SFMono-Regular,monospace;line-height:1.5}
+button,a.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:var(--accent);color:#09231d;font-weight:700;text-decoration:none;cursor:pointer}button.secondary,a.secondary{background:#2b3b52;color:var(--text)}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #8fdcc5;outline-offset:2px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.status{min-height:24px;color:var(--accent);margin-top:9px;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:650px;overflow:auto;background:#0b1421;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;line-height:1.5}.warning{border-left:3px solid #d6a85c;padding-left:10px}
+@media(max-width:680px){main{padding:15px 10px 30px}.grid{grid-template-columns:1fr}textarea{min-height:170px}.panel{padding:12px}}
+</style></head>
+<body><main>
+<header><h1>🧭 ABT AI Bot · 多源战术融合</h1><p class="muted">P1 视觉证据 → P2 目标排序 → P3 结构 / TNT 联合分析。iPad 友好，全部在本机浏览器运行。</p></header>
+<section class="panel"><h2>工作边界</h2><p class="muted warning">仅处理你主动导入的 JSON。视觉融合只采纳 source 为 onnx / model / detector 的模型候选，并要求多帧独立证据；结构与爆炸位置必须由你提供人工标注。输出是候选排序，不是游戏物理预测，也不会读取其他 App 实时画面、自动点击或消耗资源。</p><p class="muted">帧时间戳必须接近当前时间（默认 2 秒窗口）。同一目标至少需要 2 帧一致证据；演示数据仅用于验证流程，不是真实游戏数据。</p></section>
+<section class="panel"><h2>① 多帧视觉检测 JSON</h2><label for="frames">frames：每帧包含 id、timestamp（毫秒）、detections 数组</label><textarea id="frames" spellcheck="false" placeholder='[{"id":"frame-1","timestamp":...,"detections":[{"kind":"enemy","x":0.7,"y":0.4,"source":"onnx","confidence":0.95}]},{"id":"frame-2","timestamp":...,"detections":[...]}]'></textarea></section>
+<div class="grid">
+<section class="panel"><h2>② 建筑结构人工标注</h2><label for="nodes">structureNodes：坐标、材料、负载、阻力、支撑连接</label><textarea id="nodes" spellcheck="false" placeholder='[{"id":"beam-1","kind":"wood","x":0.5,"y":0.5,"load":0.8,"resistance":0.2,"support_links":["pillar-1"]}]'></textarea></section>
+<section class="panel"><h2>③ TNT / 爆炸区域人工标注</h2><label for="explosions">explosions：中心坐标和人工估计半径</label><textarea id="explosions" spellcheck="false" placeholder='[{"id":"tnt-1","x":0.5,"y":0.5,"radius":0.2}]'></textarea></section></div>
+<section class="panel"><h2>④ 运行融合分析</h2><p class="muted">输入上限：30 帧、每帧 500 个检测、300 个结构节点、100 个爆炸区域。单份 JSON 不超过 2 MB。</p>
+<div class="actions"><button id="demo" class="secondary" type="button">填入演示数据</button><button id="run" type="button">运行融合分析</button><button id="download" class="secondary" type="button" disabled>导出分析 JSON</button><a class="button secondary" href="./index.html">返回视觉实验室</a></div><div class="status" id="status" role="status" aria-live="polite"></div></section>
+<section class="panel"><h2>⑤ 分析报告</h2><pre id="result" aria-live="polite">等待输入。完成分析后，这里显示证据链、结构候选、爆炸暴露候选和联合优先级。</pre></section>
+</main>
+<script src="./data-contracts.js"></script><script src="./vision-taxonomy.js"></script><script src="./decision-engine.js"></script><script src="./action-plan.js"></script><script src="./vision-evidence.js"></script><script src="./structure-analysis.js"></script><script src="./target-priority.js"></script><script src="./tactical-synthesis.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),MAX=2*1024*1024;let last=null;
+function parse(id){const raw=$(id).value.trim();if(!raw)return [];const r=window.ABTDataContracts.parseJson(raw,{maxBytes:MAX});if(!r.valid)throw new Error(id+'：'+r.error);if(!Array.isArray(r.value))throw new Error(id+' 必须是 JSON 数组');return r.value}
+function show(message){$('status').textContent=message}
+$('demo').addEventListener('click',()=>{const now=Date.now(),d=[{kind:'player',x:.16,y:.55,source:'onnx',confidence:.99},{kind:'enemy',x:.76,y:.42,source:'onnx',confidence:.96},{kind:'tnt',x:.51,y:.5,source:'onnx',confidence:.94}];$('frames').value=JSON.stringify([{id:'demo-1',timestamp:now-100,detections:d},{id:'demo-2',timestamp:now,detections:d}],null,2);$('nodes').value=JSON.stringify([{id:'beam',kind:'wood',x:.51,y:.5,load:.8,resistance:.2,support_links:['pillar']},{id:'pillar',kind:'stone',x:.51,y:.68,load:.5,resistance:.9,support_links:[]}],null,2);$('explosions').value=JSON.stringify([{id:'tnt-demo',x:.51,y:.5,radius:.24}],null,2);last=null;$('download').disabled=true;show('已填入合成演示数据；请勿将演示结果当作真实游戏观测。')});
+$('run').addEventListener('click',()=>{try{const frames=parse('frames'),structureNodes=parse('nodes'),explosions=parse('explosions');const bytes=$('frames').value.length+$('nodes').value.length+$('explosions').value.length;if(bytes>MAX)throw new Error('全部输入合计超过 2 MB');last=window.ABTTacticalSynthesis.synthesize({frames,structureNodes,explosions,now:Date.now()});$('result').textContent=JSON.stringify(last,null,2);$('download').disabled=false;show('分析完成：视觉证据 '+last.vision.summary.stable_targets+' 个，结构候选 '+last.structure.items.length+' 个，优先级候选 '+last.priorities.items.length+' 个。所有动作仍需人工确认。')}catch(e){last=null;$('download').disabled=true;show('分析未完成：'+(e?.message||'输入无效'))}});
+$('download').addEventListener('click',()=>{if(!last)return;const blob=new Blob([JSON.stringify(last,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abt-tactical-synthesis.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);show('分析报告已导出。')});
+})();
+</script></body></html>
