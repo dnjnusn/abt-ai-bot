@@ -421,3 +421,20 @@ test('mission board handles local storage quota failures without breaking the UI
  assert.match(html,/自动保存失败：请导出报告后清理浏览器存储/);
  assert.match(html,/const save=\(\)=>\{try\{localStorage\.setItem\(KEY/);
 });
+
+test('aim solver selects the highest-ranked reachable tactical target instead of the nearest mark',()=>{
+ const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
+ assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);
+ assert.match(block,/for\(const item of ranked\)/);
+ assert.match(block,/if\(ranked\[0\]\?\.priority===0\)/);
+ assert.match(block,/战术优先目标/);
+ assert.doesNotMatch(block,/marks\.reduce\(\(best,m\)/);
+ const source=html.split('<script>')[1].split('</script>')[0];
+ assert.doesNotThrow(()=>new vm.Script(source,{filename:'index.html:inline-script'}));
+});
+test('ballistic overlay is cleared when screenshot or marks are reset',()=>{
+ const html=fs.readFileSync('index.html','utf8');
+ assert.match(html,/image=img;marks=\[\];candidates=\[\];aimPath=null/);
+ assert.match(html,/\$\('clear'\)\.onclick=\(\)=>\{marks=\[\];aimPath=null/);
+ assert.match(html,/\$\('undo'\)\.onclick=\(\)=>\{marks\.pop\(\);aimPath=null/);
+});
