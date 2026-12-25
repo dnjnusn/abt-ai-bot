@@ -17,7 +17,7 @@ final class CaptureHostModel: ObservableObject {
             return
         }
         let recognitionQueue = DispatchQueue(label: "abt.local.vision.ocr", qos: .userInitiated)
-        let recognizer = ABTFrameTextRecognizer()
+        let recognizer = ABTFrameTextRecognizer()\n        let journal = self.journal
         var receivedFrames = 0
         let host = ABTScreenCaptureHost(onFrame: { [weak self] frame in
             receivedFrames += 1
@@ -38,11 +38,11 @@ final class CaptureHostModel: ObservableObject {
                         .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
                     let journaled: Bool
                     do {
-                        journaled = try self?.journal.append(outcome) ?? false
+                        journaled = try journal.append(outcome)
                     } catch {
                         journaled = false
                     }
-                    let exportURL = self?.journal.exportURL()
+                    let exportURL = journal.exportURL()
                     Task { @MainActor [weak self] in
                         self?.latestText = summary.isEmpty ? "当前帧未识别到清晰文字" : summary
                         self?.latestOutcomeJSON = payload
