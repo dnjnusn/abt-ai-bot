@@ -26,3 +26,19 @@ test('backup allowlist has unique keys',()=>assert.equal(new Set(backup.KEYS).si
 
 test('restore rolls back a storage write that mutates and then throws',()=>{const data=new Map([['abt-battle-journal-v1','[]']]);let fail=true;const storage={getItem:k=>data.has(k)?data.get(k):null,setItem(k,v){data.set(k,String(v));if(fail){fail=false;throw Error('post-write quota failure')}},removeItem:k=>data.delete(k)};const bundle=backup.createBundle(store({'abt-battle-journal-v1':'[{\"id\":\"new\"}]'}));assert.throws(()=>backup.restoreBundle(bundle,storage),/已尝试回滚/);assert.equal(data.get('abt-battle-journal-v1'),'[]')});
 test('restore reports keys whose rollback also fails instead of claiming complete recovery',()=>{const data=new Map([['abt-battle-journal-v1','[]']]);const storage={getItem:k=>data.has(k)?data.get(k):null,setItem(k,v){data.set(k,String(v));throw Error('write failure')},removeItem:k=>data.delete(k)};const bundle=backup.createBundle(store({'abt-battle-journal-v1':'[{\"id\":\"new\"}]'}));assert.throws(()=>backup.restoreBundle(bundle,storage),/已尝试回滚但.*abt-battle-journal-v1/)});
+
+test('backup rejects cycles, non-JSON values, accessors and excessive nesting before restore',()=>{
+ const b=backup.createBundle(store({'abt-battle-journal-v1':'[]'}));
+ const cycle={};cycle.self=cycle;assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':cycle}}),/循环引用/);
+ assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':{value:NaN}}}),/非有限数字/);
+ assert.throws(()=>backup.parseBundle({...b,unexpected:true}),/格式或版本/);
+ const deep={};let cursor=deep;for(let i=0;i<45;i++){cursor.next={};cursor=cursor.next}
+ assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':deep}}),/过于复杂/);
+ const accessor={};Object.defineProperty(accessor,'secret',{enumerable:true,get(){return 'x'}});
+ assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':accessor}}),/访问器/);
+});
+test('backup rejects sparse arrays and non-plain object instances',()=>{
+ const b=backup.createBundle(store({'abt-battle-journal-v1':'[]'})),sparse=[];sparse.length=2;sparse[1]='x';
+ assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':sparse}}),/空项/);
+ assert.throws(()=>backup.parseBundle({...b,data:{...b.data,'abt-battle-journal-v1':new Date()}}),/普通 JSON/);
+});
