@@ -25,3 +25,20 @@ test('detector adapter bounds result count and clamps threshold',()=>{
 test('detector adapter rejects non-array detector output',()=>{
  assert.equal(Adapter.normalize(null).valid,false);
 });
+
+test('detector adapter rejects confidence outside [0,1] instead of clamping forged values',()=>{
+ const r=Adapter.normalize([
+  {kind:'enemy',x:.2,y:.3,confidence:1.5},
+  {kind:'enemy',x:.4,y:.5,confidence:-.1},
+  {kind:'enemy',x:.6,y:.7,confidence:.99}
+ ],{minConfidence:.5});
+ assert.equal(r.detections.length,1);
+ assert.equal(r.meta.rejected.invalid,2);
+});
+test('detector adapter bounds work on oversized prediction batches and reports unscanned rows',()=>{
+ const input=Array.from({length:10000},(_,i)=>({kind:'enemy',x:.5,y:.5,confidence:.9,id:String(i)}));
+ const r=Adapter.normalize(input,{maxDetections:3});
+ assert.equal(r.detections.length,3);
+ assert.equal(r.meta.scanned,12);
+ assert.equal(r.meta.unscanned,9988);
+});
