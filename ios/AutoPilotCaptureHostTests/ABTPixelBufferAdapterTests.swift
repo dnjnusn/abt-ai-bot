@@ -20,7 +20,7 @@ final class ABTPixelBufferAdapterTests: XCTestCase {
         XCTAssertEqual(frame.pixelFormat, "bgra8")
         XCTAssertEqual(frame.data.count, frame.rowBytes * frame.height)
         XCTAssertGreaterThanOrEqual(frame.rowBytes, frame.width * 4)
-        XCTAssertFalse(frame.id.isEmpty)
+        XCTAssertFalse(frame.id.isEmpty)\n        // Native frames must share the Unix-epoch millisecond clock used by JS Date.now().\n        XCTAssertGreaterThan(frame.timestampMs, 1_700_000_000_000)
     }
 
     func testRejectsInvalidPresentationTimestamp() throws {
