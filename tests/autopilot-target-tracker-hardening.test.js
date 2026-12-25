@@ -39,3 +39,11 @@ test('tracker rejects duplicate frame IDs and unknown game taxonomy',()=>{
  assert.equal(t.snapshot(1100).frame_count,1);
  assert.equal(t.snapshot(1100).latest_timestamp,1000);
 });
+
+test('tracker rejects sparse detection arrays and array-shaped detections',()=>{
+ const t=Tracker.create();
+ const sparse=new Array(2);sparse[1]=det();
+ assert.equal(t.push({id:'sparse',timestamp:1000,detections:sparse},1000).valid,false);
+ assert.equal(t.push({id:'array-row',timestamp:1000,detections:[Object.assign([1],{kind:'enemy',x:.5,y:.5,confidence:.9})]},1000).valid,false);
+ assert.equal(t.snapshot(1000).frame_count,0);
+});
