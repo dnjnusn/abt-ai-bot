@@ -46,7 +46,7 @@ jobs:
       - name: JavaScript tests
         run: node --test
       - name: Create pre-optimization worktree
-        run: git worktree add --detach /tmp/abt-before HEAD^
+        run: git worktree add --detach /tmp/abt-before f9f68b9cc770a937fac342548679465fab5d09cc
       - name: Same-runner before/after performance comparison
         run: node scripts/benchmark-compare.js /tmp/abt-before
       - name: Decision engine performance baseline
