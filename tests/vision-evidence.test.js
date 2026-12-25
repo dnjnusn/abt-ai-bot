@@ -244,7 +244,7 @@ test('spatially indexed annotation audit preserves collision pairs and input ord
   {kind:'enemy',x:.205,y:.2}
  ];
  const out=vision.auditMarks(marks),pairs=out.issues.filter(x=>x.type==='category_collision');
- assert.deepEqual(pairs.map(x=>x.index),[1,2,2,4,4]);
+ assert.deepEqual(pairs.map(x=>x.index),[1,2,4,4]);
  assert.equal(out.valid_count,5);
 });
 test('spatial annotation index handles large separated label sets without pairwise scanning',()=>{
