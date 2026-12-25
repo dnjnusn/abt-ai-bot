@@ -774,7 +774,7 @@ test('tactical, combat, strategy, packaging and ONNX imports use bounded shared 
 test('Vision Lab user JSON file imports share a bounded file reader',()=>{const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('readJsonFile=async f'));assert.ok(html.includes('validateFile(f,{maxBytes:10*1024*1024,extensions:[\'json\']})'));for(const source of ['JSON.parse(await f.text())','JSON.parse(await file.text())'])assert.ok(!html.includes(source),source)});
 
 test('main page loads tactical synthesis and battle learning modules after their dependencies',()=>{
- const html=fs.readFileSync('index.html','utf8'),ordered=['vision-evidence.js','structure-analysis.js','target-priority.js','tactical-synthesis.js','game-operations.js','game-battle-log.js','strategy-planner.js','battle-learning-loop.js'];
+ const html=fs.readFileSync('index.html','utf8'),ordered=['vision-evidence.js','vision-sequence.js','vision-prelabel-adapter.js','structure-analysis.js','target-priority.js','tactical-synthesis.js','game-operations.js','game-battle-log.js','strategy-planner.js','battle-learning-loop.js'];
  const positions=ordered.map(name=>html.indexOf('src="./'+name+'"'));
  assert.ok(positions.every(x=>x>=0),'all integration modules must be loaded');
  assert.deepEqual(positions,[...positions].slice().sort((a,b)=>a-b),'integration scripts must preserve dependency order');
@@ -813,4 +813,12 @@ test('batch model comparison previews and exports the best-scoring model rather 
  const html=fs.readFileSync('prelabel.html','utf8');
  for(const snippet of ['bestModelFailures=[]','bestModelFailures=[...failures]','results=bestModelResults.map','failures=[...bestModelFailures]','当前预览已切换为最佳模型'])assert.ok(html.includes(snippet),'missing '+snippet);
  const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'prelabel.html:batch-evaluation'}));
+});
+
+test('tactical workbench imports bounded ONNX predictions with explicit battle identity',()=>{
+ const html=fs.readFileSync('tactical-synthesis.html','utf8');
+ for(const x of ['vision-prelabel-adapter.js','id="prelabels"','parseObject(\'prelabels\')','prelabels,structureNodes','未复核预测','level_id','battle_id'])assert.ok(html.includes(x),x);
+ const source=html.split('<script>').slice(-1)[0].split('</script>')[0];assert.doesNotThrow(()=>new vm.Script(source,{filename:'tactical-synthesis.html:prelabels'}));
+ const sw=fs.readFileSync('service-worker.js','utf8');assert.ok(sw.includes("'./vision-prelabel-adapter.js'"));assert.ok(sw.includes('abt-ai-bot-static-v12'));
+ const audit=fs.readFileSync('scripts/release-audit.js','utf8');assert.ok(audit.includes("'vision-prelabel-adapter.js'"));assert.ok(audit.includes("'tactical-synthesis.html'"));
 });
