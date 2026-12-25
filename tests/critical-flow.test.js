@@ -64,3 +64,10 @@ test('multi-frame tracker uses augmenting matches to avoid avoidable identity lo
  ],{matchRadius:.035});
  assert.equal(report.track_count,2);assert.equal(report.tracks.filter(x=>x.observations.length===2).length,2);assert.equal(report.frames[1].assignments.filter(x=>x.status.startsWith('matched')).length,2);
 });
+
+test('multi-frame tracker orders numeric capture timestamps without lexical sorting',()=>{
+ const api=require('../vision-sequence');
+ const frame=(id,t)=>({id,name:id,width:100,height:100,timestamp:t,level_id:'L',battle_id:'B',marks:[{kind:'enemy',x:.2,y:.2}]});
+ const result=api.trackSequence([frame('late',10),frame('early',2)]);
+ assert.deepEqual(result.frames.map(x=>x.frame_id),['early','late']);
+});
