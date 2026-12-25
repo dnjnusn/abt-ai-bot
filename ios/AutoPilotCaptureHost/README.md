@@ -45,7 +45,7 @@ Generate the project on a Mac with XcodeGen:
 ```sh
 cd ios
 xcodegen generate --spec project.yml
- xcodebuild build-for-testing \
+xcodebuild build-for-testing \
   -project ABTAutoPilotCaptureHost.xcodeproj \
   -scheme ABTAutoPilotCaptureHost \
   -destination "generic/platform=iOS Simulator" \
