@@ -93,3 +93,13 @@ test('calibration summary preserves medians and MAD with one sample traversal',(
  const result=summarizeCalibration(samples,{character:'A',weapon:'B'});
  assert.equal(result.evidence_count,3);assert.equal(result.speed,11);assert.equal(result.gravity,5);assert.equal(result.speed_mad,1);assert.equal(result.gravity_mad,1);
 });
+
+test('TNT impact scoring reuses the chain spatial index and ignores nearby TNT-only marks',()=>{
+ const marks=[{kind:'player',x:.1,y:.5},{kind:'tnt',x:.4,y:.5},{kind:'tnt',x:.48,y:.5},{kind:'enemy',x:.52,y:.5}];
+ const result=rank(marks);
+ const impact=result.find(x=>x.action==='优先引爆 TNT（连锁收益候选）');
+ const chain=result.find(x=>x.action==='TNT 连锁路径：优先检查引爆起点');
+ assert.ok(impact);
+ assert.ok(chain);
+ assert.match(impact.reason,/2 个关联目标标记/);
+});
