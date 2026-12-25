@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.build_research_knowledge import topics_for
+from scripts.build_research_knowledge import add_record, topics_for
 
 class ResearchKnowledgeTests(unittest.TestCase):
     def test_classifies_tnt_and_structure(self):
@@ -18,6 +18,19 @@ class ResearchKnowledgeTests(unittest.TestCase):
 
     def test_chinese_keywords(self):
         self.assertIn("weapons", topics_for("导弹武器与射击"))
+
+    def test_rejects_unsafe_or_missing_source_urls(self):
+        records = []
+        add_record(records, "HTTP source", "http://example.org/tnt", "research", "TNT", "reference")
+        add_record(records, "Credential URL", "https://user:pass@example.org/tnt", "research", "TNT", "reference")
+        add_record(records, "Missing URL", "", "research", "TNT", "reference")
+        self.assertEqual(records, [])
+
+    def test_keeps_valid_https_source(self):
+        records = []
+        add_record(records, "Official guide", "https://example.org/tnt", "official", "TNT", "collected")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["url"], "https://example.org/tnt")
 
 if __name__ == "__main__":
     unittest.main()
