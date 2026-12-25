@@ -28,3 +28,8 @@ Official references:
 - https://developer.apple.com/documentation/ScreenCaptureKit
 - https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios
 - https://developer.apple.com/documentation/screencapturekit/scstream
+
+
+## Frame payload adapter
+
+`ABTPixelBufferAdapter.copyBGRA` copies a ScreenCaptureKit `CVPixelBuffer` into owned `Data` while the pixel buffer is read-locked. It emits `bgra8`, row stride, dimensions, UUID, and presentation timestamp in milliseconds, matching the JavaScript frame-gateway input contract. Padded row strides are preserved. Unsupported pixel formats, invalid timestamps, oversized frames, and buffer access errors are rejected. The host forwards conversion errors to its error callback. This Swift source is still uncompiled/unverified on hardware.
