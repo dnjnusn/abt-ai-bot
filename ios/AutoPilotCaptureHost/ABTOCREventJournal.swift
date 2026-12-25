@@ -14,8 +14,27 @@ final class ABTOCREventJournal: @unchecked Sendable {
         self.maxBytes = max(16_384, maxBytes)
     }
 
+    private func isValid(_ event: ABTOCRBattleState) -> Bool {
+        guard event.schema == "abt-ocr-battle-state-v1",
+              !event.frameID.isEmpty, event.timestampMs.isFinite, event.timestampMs > 0,
+              ["win", "loss", "unknown"].contains(event.status) else { return false }
+        if event.conflict {
+            return event.status == "unknown" && !event.confirmed && event.evidence.isEmpty
+        }
+        if event.confirmed {
+            return ["win", "loss"].contains(event.status) && !event.evidence.isEmpty
+                && event.evidence.allSatisfy {
+                    !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        && $0.label == event.status
+                        && $0.confidence.isFinite && (0.0...1.0).contains($0.confidence)
+                }
+        }
+        return event.status == "unknown" && event.evidence.isEmpty
+    }
+
     @discardableResult
     func append(_ event: ABTOCRBattleState) throws -> Bool {
+        guard isValid(event) else { return false }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         var line = try encoder.encode(event)
