@@ -351,6 +351,7 @@ test('experiment aggregates AI feedback during the primary records pass',()=>{
  assert.doesNotThrow(()=>new vm.Script(source,{filename:'experiment.html:inline'}));
 });
 
+test('aim calibration persistence catches quota errors and reports failure before claiming save',()=>{const html=fs.readFileSync('index.html','utf8');assert.match(html,/const saveAimSamples=rows=>\{try\{localStorage\.setItem\(aimCalibrationKey,JSON\.stringify\(rows\.slice\(-1000\)\)\);return true\}catch\{return false\}\}/);assert.match(html,/if\(!saveAimSamples\(rows\.slice\(-500\)\)\)\{\$\('aimCalibrationStatus'\)\.textContent='浏览器存储空间不足，校准记录未保存/);assert.match(html,/if\(!saveAimSamples\(rows\)\)throw Error\('浏览器存储空间不足，导入未保存；原有记录未更改'\)/)});
 test('aim target selection is linear and does not sort target arrays',()=>{
  const html=fs.readFileSync('index.html','utf8'),start=html.indexOf("$('calculateAim').onclick"),end=html.indexOf("$('decide').onclick",start),block=html.slice(start,end);
  assert.match(block,/window\.ABTDecision\?\.rank\(marks,policy/);assert.match(block,/calibrationUsable=calibrated\?\.usable_for_target_selection===true/);assert.match(block,/selectReachableTarget\(marks,ranked,player,calibrationUsable\?calibrated:speed/);assert.match(html,/aimCalibration\?\.usable_for_target_selection===true/);assert.doesNotMatch(block,/targets\.sort/);
