@@ -38,5 +38,8 @@ if(s.screen==='pig_lab'&&Number(crystal.legendary)>0)add('legendary-warning',0,'
 if(s.levelArea&&areas[s.levelArea])add('level-area-prep',3,areas[s.levelArea][0],'关卡区域预备方案：',areas[s.levelArea][1],'level');
 tasks.sort((a,b)=>a.priority-b.priority);return {schema_version:'1.0',generated_at:new Date().toISOString(),screen:s.screen,health_percent:health,repair_threshold:threshold,tasks,control_mode:'manual_confirmation_required',automatic_input_enabled:false};}
 function summarizeInventory(c={}){return rarities.map(r=>({rarity:r,count:Math.max(0,Number(c[r])||0),craftable:r!=='legendary'}))}
-const api={buildPlan,summarizeInventory,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+function createProgress(tasks=[],saved={}){const out={};for(const task of tasks){if(!task||typeof task.id!=='string'||!task.id.trim())continue;const value=saved&&saved[task.id];out[task.id]={done:value===true||value?.done===true,updated_at:Number.isFinite(value?.updated_at)?value.updated_at:null}}return out}
+function updateProgress(progress={},taskId,done,now=Date.now()){if(typeof taskId!=='string'||!taskId.trim()||typeof done!=='boolean'||!Number.isFinite(now))throw new TypeError('invalid task progress');return {...progress,[taskId]:{done,updated_at:now}}}
+function summarizeProgress(tasks=[],progress={}){const total=Array.isArray(tasks)?tasks.length:0,completed=Array.isArray(tasks)?tasks.reduce((n,t)=>n+(progress?.[t.id]?.done===true?1:0),0):0;return {total,completed,remaining:total-completed,percent:total?Math.round(completed/total*100):0}}
+const api={buildPlan,summarizeInventory,createProgress,updateProgress,summarizeProgress,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
