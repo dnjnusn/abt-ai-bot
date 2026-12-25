@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - 'decision-engine.js'
+      - 'vision-evidence.js'
       - '*.html'
       - 'scripts/**'
       - 'tests/**'
