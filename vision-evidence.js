@@ -26,7 +26,7 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
    const t=tracks[best],w=Math.max(.01,d.confidence);t.frames.add(frame.id);t.x+=d.x*w;t.y+=d.y*w;t.weight+=w;t.confidence+=d.confidence*w;const elapsed=frame.timestamp-t.lastTimestamp;if(elapsed>0){const vx=(d.x-t.lastX)/elapsed,vy=(d.y-t.lastY)/elapsed;t.vx=t.hasVelocity?t.vx*.35+vx*.65:vx;t.vy=t.hasVelocity?t.vy*.35+vy*.65:vy;t.hasVelocity=true}t.lastTimestamp=frame.timestamp;t.lastX=d.x;t.lastY=d.y;
   }
  }
- return tracks.filter(t=>t.frames.size>=minFrames).map(t=>({kind:t.kind,x:+(t.x/t.weight).toFixed(5),y:+(t.y/t.weight).toFixed(5),confidence:+(t.confidence/t.weight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames]}));
+ return tracks.filter(t=>t.frames.size>=minFrames).map(t=>{const x=t.x/t.weight,y=t.y/t.weight,hasMotion=t.frames.size>=3&&t.hasVelocity,horizon=100,maxSpeed=.002,speed=Math.hypot(t.vx,t.vy),scale=speed>maxSpeed?maxSpeed/speed:1,dx=hasMotion?t.vx*horizon*scale:0,dy=hasMotion?t.vy*horizon*scale:0;return {kind:t.kind,x:+x.toFixed(5),y:+y.toFixed(5),confidence:+(t.confidence/t.weight).toFixed(4),source:'model',evidence_count:t.frames.size,frame_ids:[...t.frames],motion:hasMotion?{status:'experimental_estimate',horizon_ms:horizon,velocity_per_ms:{x:+(t.vx*scale).toFixed(7),y:+(t.vy*scale).toFixed(7)},predicted:{x:+Math.max(0,Math.min(1,x+dx)).toFixed(5),y:+Math.max(0,Math.min(1,y+dy)).toFixed(5)}}:null}});
 }
 function analyze(frames,policy,context={},options={}){
  const evidence=fuse(frames,options),engine=typeof module!=='undefined'&&module.exports?require('./decision-engine'):window.ABTDecision;
