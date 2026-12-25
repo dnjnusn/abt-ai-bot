@@ -73,3 +73,5 @@
 ## 原生宿主状态
 
 Swift 文件是源代码原型，当前仓库没有可确认的 iOS Xcode 工程/签名配置；GitHub CI 的 Node/Python runner 不会编译或在 iPad 上运行该文件。因此不能声称 ScreenCaptureKit 宿主已经构建、安装或实际捕获到 Angry Birds Transformers。需在 iOS/iPadOS 27+ SDK 和真实 iPad 上完成构建、授权、游戏画面可见性、帧率、延迟、后台行为、内存/电量及停止释放测试。
+
+- **BGRA buffer bridge increment:** Added `ABTPixelBufferAdapter.swift`, which copies BGRA `CVPixelBuffer` memory into owned `Data` with dimensions, row stride and millisecond presentation timestamp. `ABTScreenCaptureHost` now forwards this payload to its frame handler and reports conversion errors separately. Added JS gateway tests for padded BGRA8 row strides and truncated buffers. Swift compilation and iPad execution remain unverified.
