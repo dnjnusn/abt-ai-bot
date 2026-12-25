@@ -19,8 +19,8 @@ function compare(before,after,{moveThreshold=.006,matchRadius=.06,aspectRatio=1}
 function compareSequence(frames,options){
  if(!Array.isArray(frames)||frames.some(x=>!validFrame(x)))throw new TypeError('frames must contain valid frames');
  const ordered=[...frames].sort((a,b)=>String(a.updated_at||'').localeCompare(String(b.updated_at||''))||a.id.localeCompare(b.id));
- const comparisons=[];for(let i=1;i<ordered.length;i++)comparisons.push(compare(ordered[i-1],ordered[i],options));
- return {frame_count:ordered.length,frame_ids:ordered.map(x=>x.id),comparisons,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只对已有标注帧进行差异比较；原始截图文件需由用户自行保留。'};
+ const comparisons=[],skipped_pairs=[];for(let i=1;i<ordered.length;i++){const a=ordered[i-1],b=ordered[i],reason=a.battle_id&&b.battle_id&&a.battle_id!==b.battle_id?'different_battles':a.level_id&&b.level_id&&a.level_id!==b.level_id?'different_levels':'';if(reason)skipped_pairs.push({before_id:a.id,after_id:b.id,reason});else comparisons.push(compare(a,b,options))}
+ return {frame_count:ordered.length,frame_ids:ordered.map(x=>x.id),comparisons,skipped_pairs,level_id:ordered[0]?.level_id||'',battle_id:ordered[0]?.battle_id||'',ordering:'updated_at ascending, then id',limitation:'只比较同一关卡/战斗的相邻标注帧；跨关卡或跨战斗自动跳过，原始截图文件需由用户自行保留。'};
 }
 return {list,compare,compareSequence};
 });
