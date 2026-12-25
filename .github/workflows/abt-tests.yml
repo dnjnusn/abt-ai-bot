@@ -4,6 +4,7 @@ on:
     paths:
       - 'decision-engine.js'
       - 'game-operations.js'
+      - 'game-battle-log.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
       - '*.html'
@@ -14,6 +15,8 @@ on:
   pull_request:
     paths:
       - 'decision-engine.js'
+      - 'game-operations.js'
+      - 'game-battle-log.js'
       - 'controller-session.js'
       - 'vision-evidence.js'
       - '*.html'
