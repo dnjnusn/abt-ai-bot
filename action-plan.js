@@ -12,8 +12,9 @@ function validate(plan){
  return {...plan,actions};
 }
 function create(plan){return validate(plan)}
+const validViewport=v=>!!v&&[v.left,v.top,v.width,v.height].every(Number.isFinite)&&v.width>0&&v.height>0;
 function toViewport(action,viewport){
- if(!action?.target||!viewport||![viewport.left,viewport.top,viewport.width,viewport.height].every(Number.isFinite)||viewport.width<=0||viewport.height<=0)fail('invalid viewport');
+ if(!action?.target||!validViewport(viewport))fail('invalid viewport');
  const {x,y}=action.target;
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)fail('invalid action coordinates');
  return {x:Math.round(viewport.left+x*viewport.width),y:Math.round(viewport.top+y*viewport.height)};
@@ -21,7 +22,7 @@ function toViewport(action,viewport){
 function compile(plan,viewport,now=Date.now(),maxAgeMs=15000){
  const clean=validate(plan),created=Date.parse(clean.created_at);
  if(!Number.isFinite(created)||!Number.isFinite(now)||!Number.isFinite(maxAgeMs)||maxAgeMs<=0||created>now+1000||now-created>maxAgeMs)fail('stale action plan');
- if(!viewport||viewport.width<=0||viewport.height<=0)fail('invalid viewport');
+ if(!validViewport(viewport))fail('invalid viewport');
  return clean.actions.map(a=>({sequence:a.sequence,type:a.type,label:a.label,priority:a.priority,point:toViewport(a,viewport),requires_confirmation:true,execute:false}));
 }
 const api={create,validate,toViewport,compile};
