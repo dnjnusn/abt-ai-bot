@@ -47,7 +47,7 @@ enum ABTPixelBufferAdapter {
         let bytes = Data(bytes: base, count: rowBytes * height)
         return ABTPixelFrame(
             id: UUID().uuidString,
-            timestampMs: seconds * 1_000,
+            // The JS frame gateway compares timestamps with Date.now() (Unix epoch ms).\n            // CMSampleBuffer PTS is a media/host clock, not Unix epoch; mixing them\n            // makes every native frame look stale. Stamp arrival in wall-clock time.\n            timestampMs: Date().timeIntervalSince1970 * 1_000,
             width: width,
             height: height,
             rowBytes: rowBytes,
