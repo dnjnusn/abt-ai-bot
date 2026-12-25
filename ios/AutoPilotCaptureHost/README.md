@@ -1,0 +1,30 @@
+# iPadOS ScreenCaptureKit host prototype
+
+This is a native integration prototype, not a built or signed iPad app.
+
+## Platform and consent
+
+- Target iOS/iPadOS 27+ and an Xcode SDK that exposes the current ScreenCaptureKit iOS APIs.
+- The containing app must present Apple's system content-sharing picker and pass the user-selected `SCContentFilter` to `ABTScreenCaptureHost.start(filter:)`.
+- The user must explicitly authorize screen sharing. The host does not silently start capture.
+- Frames are delivered as `CVPixelBuffer` plus presentation timestamp. Convert the pixel buffer to RGBA8/BGRA8 and forward it to the existing local frame gateway, preserving the capture timestamp.
+- This prototype does not include picker UI, app signing, an Xcode project, on-device compilation, or game-specific image recognition.
+
+## Important execution boundary
+
+ScreenCaptureKit supplies screen frames, not cross-app touch injection. The iPad app must not claim autonomous gameplay based on this capture host. Keep `automatic_input_enabled=false`. No private APIs, jailbreak, or Switch Control gesture scripting are used as a substitute for dynamic AI touch.
+
+## Physical-device acceptance
+
+1. Build with iOS/iPadOS 27+ SDK and run on a physical iPad.
+2. Select full display through the system picker and grant permission.
+3. Verify Angry Birds Transformers appears in captured frames.
+4. Record frame timestamps, effective FPS, dropped frames, end-to-end latency, memory, and battery impact.
+5. Switch foreground/background and verify stream behavior.
+6. Stop sharing in the system UI; verify stream stops and the host releases resources.
+7. Do not enable input execution; public dynamic cross-app touch support remains unverified/unavailable.
+
+Official references:
+- https://developer.apple.com/documentation/ScreenCaptureKit
+- https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios
+- https://developer.apple.com/documentation/screencapturekit/scstream
