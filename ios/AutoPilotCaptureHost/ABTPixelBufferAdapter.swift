@@ -33,8 +33,12 @@ enum ABTPixelBufferAdapter {
         let width = CVPixelBufferGetWidth(buffer)
         let height = CVPixelBufferGetHeight(buffer)
         let rowBytes = CVPixelBufferGetBytesPerRow(buffer)
-        guard width > 0, height > 0, rowBytes >= width * 4,
-              width * height <= 8_294_400 else {
+        let (pixelCount, pixelOverflow) = width.multipliedReportingOverflow(by: height)
+        let (minimumRowBytes, rowOverflow) = width.multipliedReportingOverflow(by: 4)
+        let (byteCount, byteOverflow) = rowBytes.multipliedReportingOverflow(by: height)
+        guard width > 0, height > 0, rowBytes >= minimumRowBytes,
+              !pixelOverflow, !rowOverflow, !byteOverflow,
+              pixelCount <= 8_294_400 else {
             throw ABTPixelBufferAdapterError.invalidDimensions
         }
         guard CVPixelBufferLockBaseAddress(buffer, .readOnly) == kCVReturnSuccess else {
@@ -44,7 +48,7 @@ enum ABTPixelBufferAdapter {
         guard let base = CVPixelBufferGetBaseAddress(buffer) else {
             throw ABTPixelBufferAdapterError.missingBaseAddress
         }
-        let bytes = Data(bytes: base, count: rowBytes * height)
+        let bytes = Data(bytes: base, count: byteCount)
         return ABTPixelFrame(
             id: UUID().uuidString,
             // The JS frame gateway compares timestamps with Date.now() (Unix epoch ms).
