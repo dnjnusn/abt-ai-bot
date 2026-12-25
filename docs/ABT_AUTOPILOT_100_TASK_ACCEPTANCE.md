@@ -177,3 +177,10 @@ Status key:
 - Model-derived marks still require an explicit confidence at or above the configured threshold; manual marks may omit confidence and receive the existing neutral default.
 - Added regression tests for unknown classes, forged confidence, sparse arrays and array-shaped marks.
 - Exact-head CI pending; this hardens evidence admission and does not establish model accuracy.
+
+
+## Current increment — annotation audit complexity reduction (2026-12-25)
+- Replaced the annotation audit's all-pairs collision scan with a 2D spatial hash using the same 0.006 normalized-distance threshold.
+- Collision pairs are sorted back into deterministic original index order, preserving actionable review output.
+- Sparse annotation arrays are now explicitly invalid and cannot be reported as ready.
+- Added regression coverage for sparse input, collision ordering and 4,000 separated marks. Exact-head CI is pending.
