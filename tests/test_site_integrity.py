@@ -144,5 +144,45 @@ class StaticSiteIntegrityTests(unittest.TestCase):
             self.assertIn(expected, module)
 
 
+    def test_external_links_open_safely_and_local_user_data_is_not_uploaded(self):
+        import re
+        for page in PAGES:
+            source = (ROOT / page).read_text(encoding="utf-8")
+            for tag in re.findall(r"<a\\b[^>]*>", source, flags=re.IGNORECASE | re.DOTALL):
+                if re.search(r'target=["\\']_blank["\\']', tag, flags=re.IGNORECASE):
+                    self.assertRegex(tag, r'rel=["\\'][^"\\']*noopener[^"\\']*["\\']')
+        for name in ("index.html", "backup.html", "video-frame.html"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(source, r"XMLHttpRequest|navigator\\.sendBeacon|WebSocket\\s*\\(")
+            self.assertNotRegex(source, r"fetch\\s*\\(\\s*['\\"]https?://")
+        vision = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn("fetch('./docs/learning-library.json", vision)
+        self.assertIn("fetch('./docs/research-knowledge.json", vision)
+        backup = (ROOT / "backup-center.js").read_text(encoding="utf-8")
+        self.assertIn("const allowed=new Set(KEYS)", backup)
+        self.assertNotIn("localStorage.clear(", backup)
+        self.assertIn("只统计，不自动删除", backup)
+
+    def test_core_pages_have_mobile_viewports_keyboard_focus_and_touch_targets(self):
+        for name in ("index.html", "backup.html", "strategy-lab.html", "video-frame.html"):
+            source = (ROOT / name).read_text(encoding="utf-8")
+            self.assertRegex(source, r'name=["\\']viewport["\\']')
+            self.assertIn("@media", source)
+            self.assertIn(":focus-visible", source)
+            self.assertIn("min-height:44px", source)
+        strategy = (ROOT / "strategy-lab.html").read_text(encoding="utf-8")
+        self.assertNotRegex(strategy, r"<label(?![^>]*\\bfor=)[^>]*>")
+        self.assertRegex(strategy, r'role="status" aria-live="polite"')
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('aria-label="快速开始"', index)
+
+    def test_homepage_exposes_all_primary_workflows(self):
+        source = (ROOT / "index.html").read_text(encoding="utf-8")
+        for href in ("./mission.html", "./game-manager.html", "./experiment.html",
+                     "./strategy-lab.html", "./backup.html", "./dataset.html",
+                     "./video-frame.html", "./prelabel.html", "./prepare.html", "./research.html"):
+            self.assertIn('href="' + href + '"', source)
+
+
 if __name__ == "__main__":
     unittest.main()
