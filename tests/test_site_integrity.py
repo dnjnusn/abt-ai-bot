@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
-REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html"}
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html", "vision-archive.html", "tactical-analysis.html", "combat-knowledge.html"}
 
 
 class AssetParser(HTMLParser):
@@ -197,6 +197,20 @@ class StaticSiteIntegrityTests(unittest.TestCase):
                      "./video-frame.html", "./prelabel.html", "./prepare.html", "./research.html"):
             self.assertIn('href="' + href + '"', source)
 
+
+    def test_new_workbenches_are_linked_and_use_local_modules(self):
+        index = (ROOT / "index.html").read_text(encoding="utf-8")
+        for href in ("./vision-archive.html", "./tactical-analysis.html", "./combat-knowledge.html"):
+            self.assertIn('href="' + href + '"', index)
+        archive = (ROOT / "vision-archive.html").read_text(encoding="utf-8")
+        for expected in ("indexedDB", "导出截图归档备份", "预览并恢复备份", "不会自动删除旧图"):
+            self.assertIn(expected, archive)
+        tactical = (ROOT / "tactical-analysis.html").read_text(encoding="utf-8")
+        self.assertIn("ABTThreatAssessment.assess", tactical)
+        self.assertIn("ABTBallisticCalibration.evaluate", tactical)
+        combat = (ROOT / "combat-knowledge.html").read_text(encoding="utf-8")
+        for expected in ("筛选角色", "统计武器表现", "分析变形记录", "统计队友技能收益", "检索策略库"):
+            self.assertIn(expected, combat)
 
 if __name__ == "__main__":
     unittest.main()
