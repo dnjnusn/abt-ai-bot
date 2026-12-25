@@ -34,8 +34,7 @@ function normalizeJSONL(input,options={}){
  if(typeof input!=='string')return {valid:false,error:'jsonl_must_be_string'};
  const maxBytes=Math.max(1024,Math.min(5_000_000,Number(options.maxBytes)||2_000_000));
  if(new TextEncoder().encode(input).length>maxBytes)return {valid:false,error:'jsonl_too_large'};
- const lines=input.split(/\\r?\
-/).filter(line=>line.trim());
+ const lines=input.split(/\r?\n/).filter(line=>line.trim());
  const maxEvents=Math.max(1,Math.min(10_000,Number(options.maxEvents)||2_000));
  if(lines.length>maxEvents)return {valid:false,error:'too_many_ocr_events'};
  const events=[],errors=[];
