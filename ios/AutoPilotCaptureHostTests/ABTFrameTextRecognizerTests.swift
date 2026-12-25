@@ -31,3 +31,17 @@ final class ABTFrameTextRecognizerTests: XCTestCase {
         )
         XCTAssertThrowsError(try recognizer.recognize(overflowingBytes))
     }
+
+    func testRejectsFramesAboveThePixelAndByteBudgets() {
+        let recognizer = ABTFrameTextRecognizer()
+        let tooManyPixels = ABTPixelFrame(
+            id: "large-pixels", timestampMs: 1, width: 3_000, height: 3_000,
+            rowBytes: 12_000, pixelFormat: "bgra8", data: Data()
+        )
+        XCTAssertThrowsError(try recognizer.recognize(tooManyPixels))
+        let oversizedStride = ABTPixelFrame(
+            id: "large-stride", timestampMs: 1, width: 1, height: 1,
+            rowBytes: 40_000_001, pixelFormat: "bgra8", data: Data()
+        )
+        XCTAssertThrowsError(try recognizer.recognize(oversizedStride))
+    }
