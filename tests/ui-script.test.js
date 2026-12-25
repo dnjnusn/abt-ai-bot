@@ -488,7 +488,7 @@ test('mission decision imports merge tasks without overwriting completed work',(
 
 test('action plan validates coordinates and never enables automatic input',()=>{
  const api=require('../action-plan');
- const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击射手',priority:1,target:{x:.4,y:.6},requires_confirmation:true,execute:false}]});
+ const plan=api.create({project:'ABT AI Bot',schema_version:'1.0',kind:'game_action_plan',control_mode:'manual_confirmation_required',screen:{coordinate_system:'normalized_0_to_1'},safety:{automatic_input_enabled:false},actions:[{sequence:1,type:'tap_target',label:'攻击射手',priority:1,target:{x:.4,y:.6},requires_confirmation:true,execute:false}]});
  assert.equal(api.validate(plan).actions.length,1);
  assert.deepEqual(api.toViewport(plan.actions[0],{left:10,top:20,width:200,height:100}),{x:90,y:80});
  assert.throws(()=>api.toViewport(plan.actions[0],{left:0,top:0,width:0,height:100}),/viewport/);
