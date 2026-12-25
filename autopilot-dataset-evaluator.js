@@ -29,7 +29,7 @@ function evaluate(input,policy={}){
  if(errors.length)return {valid:false,errors};
  const images=input.images,ids=new Set(),splits={train:[],validation:[],test:[]},classes=new Set();
  for(const image of images){
-  if(!image||typeof image.id!=='string'||!image.id.trim()||ids.has(image.id)||!Object.hasOwn(splits,image.split)||!Array.isArray(image.groundTruth)||!Array.isArray(image.predictions)){errors.push('invalid_or_duplicate_image_record');continue}
+  if(!image||typeof image.id!=='string'||!image.id.trim()||ids.has(image.id)||!Object.hasOwn(splits,image.split)||typeof image.imageSha256!=='string'||!/^[a-f0-9]{64}$/i.test(image.imageSha256)||!Array.isArray(image.groundTruth)||!Array.isArray(image.predictions)){errors.push('invalid_or_duplicate_image_record');continue}
   ids.add(image.id);splits[image.split].push(image.id);
   if(image.groundTruth.some(x=>!validBox(x))||image.predictions.some(x=>!validBox(x)||!finite(x.confidence)||x.confidence<0||x.confidence>1))errors.push('invalid_box_or_confidence:'+image.id);
   for(const box of image.groundTruth)classes.add(box.kind);
@@ -61,7 +61,7 @@ function evaluate(input,policy={}){
   totalTP+=tp;totalFP+=fp;totalGT+=gtCount;
  }
  const metrics={map50:+(perClass.reduce((n,x)=>n+x.map50,0)/perClass.length).toFixed(5),precision:+(totalTP+totalFP?totalTP/(totalTP+totalFP):0).toFixed(5),recall:+(totalGT?totalTP/totalGT:0).toFixed(5),iouThreshold:.5,confidenceThreshold:threshold};
- const canonical=JSON.stringify(images.map(x=>({id:x.id,split:x.split,groundTruth:x.groundTruth})).sort((a,b)=>a.id.localeCompare(b.id)));
+ const canonical=JSON.stringify(images.map(x=>({id:x.id,split:x.split,imageSha256:x.imageSha256.toLowerCase(),groundTruth:x.groundTruth})).sort((a,b)=>a.id.localeCompare(b.id)));
  const report={schema:'abt-detector-evaluation-v1',modelId:input.modelId,modelSha256:input.modelSha256.toLowerCase(),datasetFingerprint:sha(canonical),evaluator:'abt-local-eval-runner',evaluationRunId:input.evaluationRunId||('local-'+sha(canonical+input.modelSha256).slice(0,16)),splits,metrics,perClass};
  const qualification=Validation.validate(report,policy);
  return {valid:true,report,qualification,executionEligible:false};
