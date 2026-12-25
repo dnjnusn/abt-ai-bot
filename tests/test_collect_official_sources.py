@@ -1,6 +1,8 @@
 import unittest
 from urllib.request import Request
-from scripts.collect_official_sources import (
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from scripts.collect_official_sources import build_payload, write_if_changed,
     ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page, MAX_RESPONSE_BYTES, FETCH_TIMEOUT
 )
 
@@ -70,6 +72,23 @@ class OfficialSourceSecurityTests(unittest.TestCase):
     def test_fetch_rejects_external_url_before_network_access(self):
         with self.assertRaises(ValueError):
             fetch("https://evil.example/")
+
+
+    def test_unchanged_articles_keep_collection_timestamp(self):
+        articles = [{"status":"collected","title":"Guide","url":ROOT,"text":"Aim and fire"}]
+        first = build_payload(articles)
+        second = build_payload(articles, {**first, "generated_at":"earlier"})
+        self.assertEqual(second["generated_at"], "earlier")
+        changed = build_payload(articles + [{"status":"fetch_failed","url":ROOT} ], second)
+        self.assertNotEqual(changed["generated_at"], "earlier")
+
+    def test_unchanged_library_file_is_not_rewritten(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "library.md"
+            self.assertTrue(write_if_changed(path, "same"))
+            before = path.stat().st_mtime_ns
+            self.assertFalse(write_if_changed(path, "same"))
+            self.assertEqual(path.stat().st_mtime_ns, before)
 
 
 if __name__ == "__main__":
