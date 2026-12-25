@@ -62,11 +62,23 @@ class PageParser(HTMLParser):
         self.in_link = False
         self.link_text = []
         self.skip = 0
+        self.in_title = False
+        self.in_heading = False
+        self.page_title = []
+        self.heading_title = []
+
+    @property
+    def article_title(self):
+        return " ".join(self.heading_title or self.page_title).strip()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag in ("script", "style", "noscript"):
             self.skip += 1
+        if tag == "title":
+            self.in_title = True
+        elif tag in ("h1", "h2") and not self.heading_title:
+            self.in_heading = True
         if tag == "a" and attrs.get("href"):
             self.in_link = True
             self.link_href = attrs["href"]
@@ -75,6 +87,10 @@ class PageParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("script", "style", "noscript") and self.skip:
             self.skip -= 1
+        if tag == "title":
+            self.in_title = False
+        elif tag in ("h1", "h2"):
+            self.in_heading = False
         if tag == "a" and self.in_link:
             title = " ".join(" ".join(self.link_text).split())
             url = urljoin(ROOT, self.link_href)
@@ -88,6 +104,10 @@ class PageParser(HTMLParser):
         value = " ".join(data.split())
         if value:
             self.text.append(value)
+            if self.in_title:
+                self.page_title.append(value)
+            if self.in_heading:
+                self.heading_title.append(value)
             if self.in_link:
                 self.link_text.append(value)
 
@@ -110,7 +130,8 @@ def collect_page(url):
         return {"url": url, "status": "fetch_failed", "error": str(exc)[:240]}, []
     parser = PageParser()
     parser.feed(html)
-    title = next((t for t, link in parser.links if link == url), "")
+    title = parser.article_title or next((t for t, link in parser.links if link == url), "")
+    title = re.sub(r"\s*[—|]\s*(?:Angry Birds Transformers )?Help Center$", "", title, flags=re.I).strip()
     body = re.sub(r"\s+", " ", " ".join(parser.text)).strip()
     return {
         "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
