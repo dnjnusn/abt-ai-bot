@@ -21,3 +21,13 @@ test('state selects newest valid observation and never enables execution',()=>{
  assert.equal(state.frame_id,fresh.value.id);assert.equal(state.player.length,1);assert.equal(state.targets.length,0);
  assert.equal(state.status.confidence,null);assert.equal(state.execution_allowed,false);
 });
+
+test('observation rejects sparse detection arrays and array-shaped detection records',()=>{
+ const sparse=new Array(2);sparse[1]={kind:'enemy',x:.2,y:.3,confidence:.9};
+ const base={timestamp:1000,width:100,height:100};
+ assert.equal(State.createObservation({...base,detections:sparse}).valid,false);
+ const shaped=State.createObservation({...base,detections:[Object.assign([1],{kind:'enemy',x:.2,y:.3,confidence:.9})]});
+ assert.equal(shaped.valid,true);
+ assert.equal(shaped.value.detections.length,0);
+ assert.equal(shaped.value.rejected_detections,1);
+});
