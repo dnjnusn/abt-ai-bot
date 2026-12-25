@@ -17,7 +17,7 @@ final class ABTFrameTextRecognizerTests: XCTestCase {
         )
         XCTAssertThrowsError(try ABTFrameTextRecognizer().recognize(frame))
     }
-}
+
     func testRejectsIntegerOverflowInFrameDimensionsAndByteCount() {
         let recognizer = ABTFrameTextRecognizer()
         let overflowingRow = ABTPixelFrame(
@@ -45,3 +45,4 @@ final class ABTFrameTextRecognizerTests: XCTestCase {
         )
         XCTAssertThrowsError(try recognizer.recognize(oversizedStride))
     }
+}
