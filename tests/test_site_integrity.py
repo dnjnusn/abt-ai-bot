@@ -243,5 +243,18 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         release = (ROOT / "docs/ABT_RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
         for expected in ("回滚流程", "localStorage / IndexedDB", "不得直接向 main 推送"):
             self.assertIn(expected, release)
+
+    def test_core_writers_use_shared_contract_adapter(self):
+        mission = (ROOT / "mission.html").read_text(encoding="utf-8")
+        experiment = (ROOT / "experiment.html").read_text(encoding="utf-8")
+        manager = (ROOT / "game-manager.html").read_text(encoding="utf-8")
+        vision = (ROOT / "index.html").read_text(encoding="utf-8")
+        battle = (ROOT / "game-battle-log.js").read_text(encoding="utf-8")
+        for source in (mission, experiment, manager, vision, battle):
+            self.assertIn("ABTDataContracts", source)
+        self.assertIn("withStableId", mission)
+        self.assertIn("withStableId", experiment)
+        self.assertIn("writeContract(HISTORY", vision)
+        self.assertIn("createStorageAdapter(localStorage).write", battle)
 if __name__ == "__main__":
     unittest.main()
