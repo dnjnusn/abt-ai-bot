@@ -2,11 +2,16 @@
 const names={danger:'变形躲避危险',projectile:'拦截或躲避来袭弹体',shooter:'压制敌方射手',tnt:'攻击 TNT',structure:'攻击关键支撑点',glass:'评估玻璃结构',wood:'评估木结构',stone:'寻找石结构薄弱点',enemy:'攻击敌方目标',resource:'收集资源',buddy:'发动队友',transform:'准备变形'};
 function solveBallisticAngles(dx,dy,speed,gravity){
  if(![dx,dy,speed,gravity].every(Number.isFinite)||dx<=0||speed<=0||gravity<=0)return null;
- const v2=speed*speed,disc=v2*v2-gravity*(gravity*dx*dx+2*dy*v2);
- if(disc<0)return null;
+ const v2=speed*speed;
+ if(!Number.isFinite(v2))return null;
+ const disc=v2*v2-gravity*(gravity*dx*dx+2*dy*v2);
+ if(!Number.isFinite(disc)||disc<0)return null;
  const root=Math.sqrt(Math.max(0,disc)),toDeg=x=>x*180/Math.PI;
- const low=toDeg(Math.atan((v2-root)/(gravity*dx))),high=toDeg(Math.atan((v2+root)/(gravity*dx)));
- return {low,high,discriminant:disc};
+ // Rationalize the low-arc root to avoid catastrophic cancellation at long range.
+ const lowRatio=(gravity*dx*dx+2*dy*v2)/(dx*(v2+root));
+ const highRatio=(v2+root)/(gravity*dx);
+ const low=toDeg(Math.atan(lowRatio)),high=toDeg(Math.atan(highRatio));
+ return Number.isFinite(low)&&Number.isFinite(high)?{low,high,discriminant:disc}:null;
 }
 function summarizeCalibration(samples=[],context={}){
  const character=String(context.character||'').trim(),weapon=String(context.weapon||'').trim();
