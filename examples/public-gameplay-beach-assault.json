@@ -1,0 +1,60 @@
+{
+  "project": "abt-ai-bot",
+  "schema_version": "1.0",
+  "source": {
+    "title": "Angry Birds: Transformers Beach Assault",
+    "publisher": "148Apps",
+    "article_url": "https://www.148apps.com/angry-birds-transformers/canada-angry-birds-transformers/",
+    "image_url": "https://images.148apps.com/2014/9/53214/250254/angry-birds-transformers-7-600x450.png",
+    "rights": "Reference-only example. Copyright/license for dataset training not verified; do not use as training data without permission."
+  },
+  "image": {
+    "width": 600,
+    "height": 450
+  },
+  "coordinate_system": "normalized_0_to_1",
+  "marks": [
+    {
+      "kind": "player",
+      "x": 0.31,
+      "y": 0.77,
+      "note": "左下方黄色车辆形态玩家"
+    },
+    {
+      "kind": "stone",
+      "x": 0.38,
+      "y": 0.39,
+      "note": "画面中央大型石质坠落障碍"
+    },
+    {
+      "kind": "wood",
+      "x": 0.8,
+      "y": 0.35,
+      "note": "右侧猪塔的木质横梁与支架"
+    },
+    {
+      "kind": "glass",
+      "x": 0.8,
+      "y": 0.27,
+      "note": "右侧塔架蓝色透明隔层"
+    },
+    {
+      "kind": "enemy",
+      "x": 0.8,
+      "y": 0.27,
+      "note": "顶部绿色猪敌人"
+    },
+    {
+      "kind": "enemy",
+      "x": 0.8,
+      "y": 0.42,
+      "note": "中层绿色猪敌人"
+    },
+    {
+      "kind": "enemy",
+      "x": 0.8,
+      "y": 0.57,
+      "note": "底层绿色猪敌人"
+    }
+  ]
+}
