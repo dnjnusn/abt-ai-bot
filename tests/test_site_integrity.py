@@ -4,10 +4,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = (
-    "index.html", "dataset.html", "prepare.html",
-    "prelabel.html", "video-frame.html", "experiment.html",
-)
+PAGES = tuple(sorted(path.name for path in ROOT.glob("*.html")))
+REQUIRED_PAGES = {"index.html", "mission.html", "experiment.html", "dataset.html", "prepare.html", "prelabel.html", "research.html", "video-frame.html"}
+
 
 
 class AssetParser(HTMLParser):
@@ -62,10 +61,9 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("failures.push(files[i].name", source)
         self.assertIn("所有图片均已处理", source)
 
-    def test_expected_pages_exist(self):
-        for page in PAGES:
-            with self.subTest(page=page):
-                self.assertTrue((ROOT / page).is_file(), page)
+    def test_all_entry_points_exist(self):
+        self.assertTrue(REQUIRED_PAGES.issubset(set(PAGES)), sorted(REQUIRED_PAGES - set(PAGES)))
+        self.assertGreaterEqual(len(PAGES), len(REQUIRED_PAGES))
 
     def test_local_assets_and_links_resolve(self):
         missing = []
