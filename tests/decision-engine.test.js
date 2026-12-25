@@ -284,3 +284,22 @@ test('calibration keeps consistent samples clean and reports zero outliers',()=>
  assert.equal(r.outlier_count,0);assert.equal(r.inlier_count,4);
  assert.match(r.quality_status,/波动较低/);
 });
+
+test('calibration quality gate permits only stable, outlier-free empirical parameters',()=>{
+ const rows=[9.9,10,10.1,10.05].map(speed=>({character:'A',weapon:'X',speed,gravity:5}));
+ const calibration=summarizeCalibration(rows,{character:'A',weapon:'X'});
+ assert.equal(calibration.usable_for_target_selection,true);
+ const marks=[{kind:'enemy',x:.8,y:.5}],ranked=[{action:'攻击敌方目标',priority:2,target:{x:.8,y:.5}}],player={x:.1,y:.5};
+ assert.ok(selectReachableTarget(marks,ranked,player,calibration));
+});
+test('calibration quality gate blocks outliers, noisy samples, and insufficient evidence',()=>{
+ const make=(speeds,gravities)=>speeds.map((speed,i)=>({character:'A',weapon:'X',speed,gravity:gravities[i]}));
+ const noisy=summarizeCalibration(make([5,10,15,20],[2,5,8,11]),{character:'A',weapon:'X'});
+ const outlier=summarizeCalibration(make([9,10,100],[4,5,50]),{character:'A',weapon:'X'});
+ const few=summarizeCalibration(make([10,10],[5,5]),{character:'A',weapon:'X'});
+ assert.equal(noisy.usable_for_target_selection,false);
+ assert.equal(outlier.usable_for_target_selection,false);
+ assert.equal(few,null);
+ const marks=[{kind:'enemy',x:.8,y:.5}],ranked=[{action:'攻击敌方目标',priority:2,target:{x:.8,y:.5}}],player={x:.1,y:.5};
+ for(const calibration of [noisy,outlier])assert.equal(selectReachableTarget(marks,ranked,player,calibration),null);
+});
