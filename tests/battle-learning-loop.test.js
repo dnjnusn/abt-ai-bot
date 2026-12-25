@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),journal=require('../game-battle-log'),learning=require('../battle-learning-loop');
 test('battle learning links only valid annotations to canonical battle records',()=>{
  const records=[journal.createRecord({result:'win',stage:'Forest',character:'Optimus'},1000,'b1'),journal.createRecord({result:'loss',stage:'Desert',character:'Bumblebee'},2000,'b2')];
- const annotations=[{battle_id:'b1',action:' Dodge ',predicted:'Dodge',damage:2},{battle_id:'b2',action:'Attack',failure:'missed timing',damage:8},{battle_id:'missing',action:'ignore'},{battle_id:'b1',action:'   '},{battle_id:{id:'b1'},action:'invalid'},{battle_id:'b1',action:42}];
+ const annotations=[{battle_id:'b1',action:' Dodge ',predicted:'Dodge',damage:2},{battle_id:'b2',action:'Attack',predicted:'Dodge',failure:'missed timing',damage:8},{battle_id:'missing',action:'ignore'},{battle_id:'b1',action:'   '},{battle_id:{id:'b1'},action:'invalid'},{battle_id:'b1',action:42}];
  const out=learning.analyze(records,annotations);
  assert.equal(out.linked_annotations,2);assert.equal(out.unlinked_annotations,4);
  assert.equal(out.strategy_evidence.length,2);assert.equal(out.decision_comparison.matched,1);assert.equal(out.decision_comparison.mismatched,1);
