@@ -8,3 +8,5 @@ test('model gate requires confidence, sample support and human review or falls b
 test('evaluation rejects invalid threshold and malformed input',()=>{assert.throws(()=>api.evaluate([],[],{iouThreshold:2}),/invalid/);assert.throws(()=>api.evaluate([],[{image_id:'a'}]),/ground truth/)});
 
 test('evaluation rejects duplicate frame IDs and malformed normalized boxes',()=>{assert.throws(()=>api.evaluate([{image_id:'a',boxes:[]},{image_id:'a',boxes:[]}],[]),/unique image_id/);assert.throws(()=>api.evaluate([{image_id:'a',boxes:[{kind:'enemy',x:2,y:.5,w:.2,h:.2}]}],[]),/normalized valid rectangles/)});
+
+test('review queue rejects duplicate image IDs and invalid prediction boxes',()=>{assert.throws(()=>api.createReviewQueue([{image_id:'a',boxes:[]},{image_id:'a',boxes:[]}]),/unique image_id/);assert.throws(()=>api.createReviewQueue([{image_id:'a',boxes:[{kind:'enemy',x:2,y:.5,w:.2,h:.2}]}]),/normalized boxes/)});
