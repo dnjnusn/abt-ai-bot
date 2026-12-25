@@ -5,17 +5,17 @@ const fs=require('node:fs');
 const ops=require('../game-operations');
 const html=fs.readFileSync(require.resolve('../game-manager.html'),'utf8');
 test('game manager inline JavaScript parses without browser execution',()=>{
- const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]);
+ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  assert.ok(scripts.length>0,'inline application script exists');
  for(const source of scripts)new Function(source);
 });
 test('every supported game-operation screen is selectable in the manager',()=>{
- const select=html.match(/<select id="screen">([\\s\\S]*?)<\\/select>/)?.[1]||'';
+ const select=html.match(/<select id="screen">([\s\S]*?)<\/select>/)?.[1]||'';
  const values=[...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]);
  for(const key of Object.keys(ops.screens).filter(x=>x!=='unknown'))assert.ok(values.includes(key),'missing screen option: '+key);
 });
 test('every game area playbook has a matching manager selector option',()=>{
- const select=html.match(/<select id="levelArea">([\\s\\S]*?)<\\/select>/)?.[1]||'';
+ const select=html.match(/<select id="levelArea">([\s\S]*?)<\/select>/)?.[1]||'';
  const values=[...select.matchAll(/<option value="([^"]+)"/g)].map(x=>x[1]);
  for(const key of Object.keys(ops.areas))assert.ok(values.includes(key),'missing area option: '+key);
 });
