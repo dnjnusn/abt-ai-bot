@@ -23,3 +23,10 @@ test('tracker rejects future and expired frames without advancing timestamp',()=
  assert.equal(t.push({id:'stale',timestamp:100,detections:[]},1000).valid,false);
  assert.equal(t.push({id:'valid',timestamp:1000,detections:[]},1000).valid,true);
 });
+
+test('tracker rejects invalid coordinates and out-of-range confidence',()=>{
+ const t=Tracker.create();
+ assert.equal(t.push({id:'bad-x',timestamp:1000,detections:[{...det(),x:1.1}]},1000).valid,false);
+ assert.equal(t.push({id:'bad-confidence',timestamp:1000,detections:[{...det(),confidence:2}]},1000).valid,false);
+ assert.equal(t.snapshot(1000).frame_count,0);
+});
