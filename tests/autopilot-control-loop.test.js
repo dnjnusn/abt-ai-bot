@@ -1,0 +1,43 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const Loop=require('../autopilot-control-loop');
+function fixture(overrides={}){
+ const calls=[];
+ const orchestrator={
+  ingest:input=>({valid:true,state:{frame:input.id}}),
+  decide:()=>({valid:true,plan:{actions:[{id:'tap-1',type:'tap',x:.5,y:.5}]}}),
+  detectOutcome:input=>({status:input.phase||'unknown',confirmed:input.phase==='win',source:'test'}),
+  review:input=>({recorded:input.outcome.status==='win',unresolved:input.outcome.status!=='win'}),
+  stop:reason=>calls.push(['stop',reason])
+ };
+ const device={capabilities:{canRunAutopilot:true},execute:async action=>{calls.push(['execute',action]);return {ok:true}}};
+ return {loop:Loop.create({orchestrator,deviceBridge:device,now:()=>1234,...overrides}),calls};
+}
+test('control loop runs observation and advisory decision without executing input',()=>{
+ const {loop,calls}=fixture();
+ const result=loop.observe({id:'frame-1'},[{id:'tap-1',type:'tap',x:.5,y:.5,confidence:.99}]);
+ assert.equal(result.ok,true);assert.equal(result.executionEnabled,false);assert.equal(calls.length,0);
+ assert.equal(loop.snapshot().lastCycle.execution,'not_attempted');
+});
+test('device execution stays disabled unless explicit configuration and matching human confirmation exist',async()=>{
+ const {loop,calls}=fixture();
+ assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap'}, {confirmed:true,actionId:'tap-1'})).code,'EXECUTION_DISABLED');
+ assert.equal(calls.length,0);
+});
+test('even enabled execution requires verified device capability and action-bound confirmation',async()=>{
+ const {loop}=fixture({automaticInputEnabled:true,deviceBridge:{capabilities:{canRunAutopilot:false},execute:async()=>({ok:true})}});
+ assert.equal((await loop.executeConfirmed({id:'tap-1',type:'tap'},{confirmed:true,actionId:'tap-1'})).code,'DEVICE_CAPABILITY_UNVERIFIED');
+ const {loop:loop2}=fixture({automaticInputEnabled:true});
+ assert.equal((await loop2.executeConfirmed({id:'tap-1',type:'tap'},{confirmed:true,actionId:'other'})).code,'CONFIRMATION_REQUIRED');
+});
+test('verification and review form a recorded closed-loop tail',()=>{
+ const {loop}=fixture();loop.observe({id:'frame-1'});const outcome=loop.verify({phase:'win'});
+ assert.equal(outcome.confirmed,true);const review=loop.learn();
+ assert.equal(review.recorded,true);assert.equal(loop.snapshot().lastCycle.learning.recorded,true);
+});
+test('unknown outcome is retained as unresolved and stop blocks later operations',()=>{
+ const {loop,calls}=fixture();loop.observe({id:'frame-1'});const outcome=loop.verify({});
+ assert.equal(outcome.status,'unknown');const review=loop.learn();assert.equal(review.unresolved,true);
+ loop.stop('test-stop');assert.equal(loop.observe({id:'frame-2'}).code,'LOOP_STOPPED');
+ assert.deepEqual(calls,[['stop','test-stop']]);
+});
