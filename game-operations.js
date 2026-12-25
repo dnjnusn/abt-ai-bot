@@ -62,6 +62,18 @@ function createProgress(tasks=[],saved={}){const out={};for(const task of tasks)
 function updateProgress(progress={},taskId,done,now=Date.now()){if(typeof taskId!=='string'||!taskId.trim()||typeof done!=='boolean'||!Number.isFinite(now))throw new TypeError('invalid task progress');return {...progress,[taskId]:{done,updated_at:now}}}
 function summarizeProgress(tasks=[],progress={}){const total=Array.isArray(tasks)?tasks.length:0,completed=Array.isArray(tasks)?tasks.reduce((n,t)=>n+(progress?.[t.id]?.done===true?1:0),0):0;return {total,completed,remaining:total-completed,percent:total?Math.round(completed/total*100):0}}
 
+function evaluateMissionEconomics(missions=[]){
+ if(!Array.isArray(missions))throw new TypeError('missions must be an array');
+ const seen=new Set(),rows=[];
+ for(const m of missions.slice(0,100)){
+  const id=String(m?.id??'').trim().slice(0,80),duration=Number(m?.duration_minutes),reward=Number(m?.reward_value),resourceCost=Number(m?.resource_cost_value??0),opportunity=Number(m?.opportunity_cost_value??0);
+  if(!id||seen.has(id)||![duration,reward,resourceCost,opportunity].every(Number.isFinite)||duration<=0||reward<0||resourceCost<0||opportunity<0)continue;
+  seen.add(id);const net=reward-resourceCost-opportunity;
+  rows.push({id,title:String(m.title||id).slice(0,100),duration_minutes:duration,gross_reward_value:reward,resource_cost_value:resourceCost,opportunity_cost_value:opportunity,net_reward_value:+net.toFixed(4),gross_value_per_hour:+(reward*60/duration).toFixed(4),net_value_per_hour:+(net*60/duration).toFixed(4),recommendation:net>0?'正净收益候选':net===0?'收支平衡':'负净收益候选'});
+ }
+ rows.sort((a,b)=>b.net_value_per_hour-a.net_value_per_hour||a.id.localeCompare(b.id));
+ return {evaluated:rows.length,results:rows,assumptions:'奖励估值、资源成本估值和机会成本均由用户输入；不代表游戏内真实掉落或固定兑换比例。'};
+}
 function detectOperationConflicts(items=[],limits={}){
  if(!Array.isArray(items))throw new TypeError('operations must be an array');
  const rows=[],seen=new Set();
@@ -88,5 +100,5 @@ function detectOperationConflicts(items=[],limits={}){
  conflicts.sort((a,b)=>a.type.localeCompare(b.type)||String(a.resource).localeCompare(String(b.resource))||a.operation_ids.join('|').localeCompare(b.operation_ids.join('|')));
  return {checked_operations:rows.length,conflict_count:conflicts.length,conflicts,valid:conflicts.length===0};
 }
-const api={buildPlan,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
+const api={buildPlan,evaluateMissionEconomics,detectOperationConflicts,planMissionAssignments,evaluateMissionBoost,estimateEventBatteryRecovery,rankRepairQueue,summarizeInventory,createProgress,updateProgress,summarizeProgress,getUtcSchedule,getCrateCooldown,screens,areas,rarities};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(typeof window!=='undefined')window.ABTGameOperations=api;
 })();
