@@ -573,3 +573,10 @@ test('vision fusion rejects duplicate frame IDs and weak detections',()=>{
  assert.deepEqual(api.fuse([frame,frame],{now:10000}),[]);
  assert.deepEqual(api.fuse([{...frame,detections:[{...frame.detections[0],confidence:.2}]}],{now:10000,minFrames:1}),[]);
 });
+
+test('vision fusion uses weighted centroids when matching a third frame',()=>{
+ const api=require('../vision-evidence'),now=10000;
+ const frames=['a','b','c'].map((id,i)=>({id,timestamp:9900+i*20,detections:[{kind:'enemy',x:.5+i*.01,y:.5,source:'onnx',confidence:.9}]}));
+ const result=api.fuse(frames,{now,minFrames:3,radius:.05});
+ assert.equal(result.length,1);assert.equal(result[0].evidence_count,3);assert.ok(result[0].x>.5&&result[0].x<.52);
+});

@@ -14,7 +14,7 @@ function fuse(frames,{minFrames=2,radius=.045,minConfidence=.6,maxAgeMs=2000,now
   for(const d of prepare(frame.detections,{minConfidence})){
    if(d.evidence!=='model_candidate')continue;
    let best=null,bestDistance=radius;
-   for(const track of tracks){if(track.kind!==d.kind||track.frames.has(frame.id))continue;const dist=Math.hypot(track.x-trackSumX(track)/track.weight,d.y-trackSumY(track)/track.weight);if(dist<bestDistance){best=track;bestDistance=dist}}
+   for(const track of tracks){if(track.kind!==d.kind||track.frames.has(frame.id))continue;const dist=Math.hypot(track.x/track.weight-d.x,track.y/track.weight-d.y);if(dist<bestDistance){best=track;bestDistance=dist}}
    if(!best){best={kind:d.kind,frames:new Set(),weight:0,x:0,y:0,confidence:0,confidenceWeight:0};tracks.push(best)}
    const w=Math.max(.01,d.confidence);best.frames.add(frame.id);best.x+=d.x*w;best.y+=d.y*w;best.weight+=w;best.confidence+=d.confidence*w;best.confidenceWeight+=w;
   }
