@@ -7,12 +7,12 @@ function normalize(predictions,options={}){
  for(const p of predictions){
   if(!p||typeof p!=='object'||!GameState.KINDS.has(String(p.kind))){rejected.unknown_class++;continue}
   if(!Number.isFinite(p.confidence)||p.confidence<threshold){rejected.low_confidence++;continue}
-  const row=GameState.normalizeDetection({...p,source:'local_detector'});
+  const row=GameState.normalizeDetection({...p,source:'detector'});
   if(!row){rejected.invalid++;continue}
   rows.push(row);
  }
  rows.sort((a,b)=>b.confidence-a.confidence);
- return {valid:true,detections:rows.slice(0,limit),meta:{source:'local_detector',modelId:String(options.modelId||'unidentified-local-model'),modelValidated:false,confidenceThreshold:threshold,received:predictions.length,accepted:Math.min(rows.length,limit),truncated:Math.max(0,rows.length-limit),rejected}};
+ return {valid:true,detections:rows.slice(0,limit),meta:{source:'detector',modelId:String(options.modelId||'unidentified-local-model'),modelValidated:false,confidenceThreshold:threshold,received:predictions.length,accepted:Math.min(rows.length,limit),truncated:Math.max(0,rows.length-limit),rejected}};
 }
 return {normalize}
 });
