@@ -18,9 +18,10 @@ final class ABTFrameTextRecognizer {
     enum RecognitionError: Error { case invalidImage }
 
     func recognize(_ frame: ABTPixelFrame, maximumResults: Int = 24) throws -> [ABTRecognizedText] {
-        guard frame.width > 0, frame.height > 0,
-              frame.rowBytes >= frame.width * 4,
-              frame.data.count >= frame.rowBytes * frame.height,
+        let (minimumRowBytes, rowOverflow) = frame.width.multipliedReportingOverflow(by: 4)
+        let (requiredBytes, byteOverflow) = frame.rowBytes.multipliedReportingOverflow(by: frame.height)
+        guard frame.width > 0, frame.height > 0, frame.rowBytes >= minimumRowBytes,
+              !rowOverflow, !byteOverflow, frame.data.count >= requiredBytes,
               frame.pixelFormat == "bgra8" else {
             throw RecognitionError.invalidImage
         }
