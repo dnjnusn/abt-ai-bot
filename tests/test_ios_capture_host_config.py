@@ -61,6 +61,8 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         journal = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCREventJournal.swift').read_text(encoding='utf-8')
         self.assertIn('guard isValid(event) else { return false }', journal)
         self.assertIn('event.evidence.allSatisfy', journal)
+        self.assertIn('isValidTerminalEvidence', journal)
+        self.assertIn('terminalLabels[normalized] == status', state)
         self.assertIn('en-US', recognizer)
 
     def test_capture_host_does_not_enable_dynamic_input(self):
