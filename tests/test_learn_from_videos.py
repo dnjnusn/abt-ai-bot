@@ -2,7 +2,8 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from scripts.learn_from_videos import (canonical_video_url, clean_vtt, MAX_CAPTION_ATTEMPTS, MAX_CAPTION_WORKERS, SEARCH_TIMEOUT, CAPTION_TIMEOUT, apply_cached_caption, load_cached_videos, caption_retry_due, build_payload, write_if_changed, CAPTION_RETRY_COOLDOWN_DAYS)
+from unittest.mock import patch
+from scripts.learn_from_videos import (canonical_video_url, clean_vtt, MAX_CAPTION_ATTEMPTS, MAX_CAPTION_WORKERS, SEARCH_TIMEOUT, CAPTION_TIMEOUT, apply_cached_caption, load_cached_videos, caption_retry_due, build_payload, write_if_changed, collect_caption, search_query, CAPTION_RETRY_COOLDOWN_DAYS)
 
 
 class VideoLearningTests(unittest.TestCase):
@@ -91,6 +92,17 @@ class VideoLearningTests(unittest.TestCase):
         self.assertEqual(second["generated_at"], "previous")
         changed = build_payload(videos + [{"id":"abcdefghijk","captions_available":False,"learning_status":"metadata_only"}], second)
         self.assertNotEqual(changed["generated_at"], "previous")
+
+    def test_search_unavailability_does_not_abort_the_batch(self):
+        with patch("scripts.learn_from_videos.run_ytdlp", side_effect=FileNotFoundError("yt-dlp missing")):
+            self.assertEqual(search_query("test query"), [])
+
+    def test_caption_extraction_os_error_is_recorded_as_a_per_video_failure(self):
+        video = {"id":"dQw4w9WgXcQ","url":"https://www.youtube.com/watch?v=dQw4w9WgXcQ"}
+        with patch("scripts.learn_from_videos.run_ytdlp", side_effect=FileNotFoundError("yt-dlp missing")):
+            result = collect_caption(video, Path("."))
+        self.assertFalse(result["transcript"])
+        self.assertIn("unavailable", result["error"])
 
     def test_learning_artifacts_skip_identical_writes(self):
         with tempfile.TemporaryDirectory() as tmp:
