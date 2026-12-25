@@ -97,3 +97,26 @@ test('stop propagates emergency stop to the device bridge',async()=>{
  const {loop,calls}=fixture();loop.stop('panic');await new Promise(r=>setImmediate(r));
  assert.ok(calls.some(x=>x[0]==='emergencyStop'&&x[1]==='panic'));
 });
+
+test('caller cannot forge a winning outcome during review',()=>{
+ const seen=[];const {loop}=fixture();
+ loop.observe({id:'frame-1'});loop.verify({phase:'loss'});
+ const result=loop.learn({outcome:{status:'win',confirmed:true}});
+ assert.equal(result.recorded,false);assert.equal(result.unresolved,true);
+ assert.equal(loop.snapshot().lastCycle.verification.status,'loss');
+});
+test('verification and review can each complete only once per cycle',()=>{
+ const {loop}=fixture();loop.observe({id:'frame-1'});
+ assert.equal(loop.verify({phase:'win'}).status,'win');
+ assert.equal(loop.verify({phase:'loss'}).code,'OUTCOME_ALREADY_VERIFIED');
+ loop.learn();assert.equal(loop.learn().code,'REVIEW_ALREADY_COMPLETED');
+});
+test('malformed verifier output cannot enter the learning stage',()=>{
+ const {loop}=fixture({orchestrator:{
+  ingest:()=>({valid:true}),decide:()=>({valid:true,plan:{actions:[]}}),
+  detectOutcome:()=>({status:'victory',confirmed:'yes'}),review:()=>({recorded:true})
+ }});
+ loop.observe({id:'frame-1'});
+ assert.equal(loop.verify().code,'INVALID_OUTCOME_RESULT');
+ assert.equal(loop.learn().code,'VERIFICATION_REQUIRED');
+});
