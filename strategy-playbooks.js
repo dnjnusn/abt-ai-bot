@@ -17,7 +17,7 @@ function search(catalog,query='',scope=''){
  const q=str(query,160).toLocaleLowerCase();
  return catalog.playbooks.map(p=>{
   const hay=[p.name,...p.scope,...p.when,...p.steps,...p.measure].join(' ').toLocaleLowerCase();
-  const score=q? q.split(/\\s+/).filter(Boolean).reduce((n,t)=>n+(hay.includes(t)?1:0),0):0;
+  const score=q? q.split(/\s+/).filter(Boolean).reduce((n,t)=>n+(hay.includes(t)?1:0),0):0;
   return {playbook:p,score};
  }).filter(x=>(!q||x.score>0)&&(!scope||x.playbook.scope.includes(scope)))
  .sort((a,b)=>b.score-a.score||a.playbook.name.localeCompare(b.playbook.name,'zh-CN'));
