@@ -58,6 +58,9 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         self.assertIn('ShareLink(item: url)', app)
         self.assertIn('ABTOCREventJournal', app)
         self.assertIn('zh-Hans', recognizer)\n        state = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCRBattleState.swift').read_text(encoding='utf-8')\n        self.assertIn('confidence.isFinite', state)\n        self.assertIn('timestampMs.isFinite', state)\n        self.assertIn('maxX <= 1', state)
+        journal = (ROOT / 'ios/AutoPilotCaptureHost/ABTOCREventJournal.swift').read_text(encoding='utf-8')
+        self.assertIn('guard isValid(event) else { return false }', journal)
+        self.assertIn('event.evidence.allSatisfy', journal)
         self.assertIn('en-US', recognizer)
 
     def test_capture_host_does_not_enable_dynamic_input(self):
