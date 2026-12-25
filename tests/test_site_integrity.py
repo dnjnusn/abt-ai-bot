@@ -61,6 +61,16 @@ class StaticSiteIntegrityTests(unittest.TestCase):
         self.assertIn("failures.push(files[i].name", source)
         self.assertIn("所有图片均已处理", source)
 
+    def test_video_frame_zip_flows_directly_into_onnx_prelabel(self):
+        video = (ROOT / "video-frame.html").read_text(encoding="utf-8")
+        prelabel = (ROOT / "prelabel.html").read_text(encoding="utf-8")
+        self.assertIn("localMotion<26", video)
+        self.assertIn("max_tile_difference", video)
+        self.assertIn('id="frameZip"', prelabel)
+        self.assertIn("JSZip.loadAsync(zipFile)", prelabel)
+        self.assertIn("time_seconds:Number.isFinite(file.abtTimeSeconds)", prelabel)
+        self.assertIn("最多导入 240 帧", prelabel)
+
     def test_all_entry_points_exist(self):
         self.assertTrue(REQUIRED_PAGES.issubset(set(PAGES)), sorted(REQUIRED_PAGES - set(PAGES)))
         self.assertGreaterEqual(len(PAGES), len(REQUIRED_PAGES))
