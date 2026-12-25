@@ -1,0 +1,13 @@
+'use strict';
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ABTBattleLearning=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+const MAX_RECORDS=2000,MAX_ANNOTATIONS=2000,RESULTS={win:'成功',loss:'失败',partial:'部分成功'};
+function modules(){if(typeof module==='object'&&module.exports)return {journal:require('./game-battle-log'),strategy:require('./strategy-planner')};return {journal:globalThis.ABTBattleJournal,strategy:globalThis.ABTStrategy}}
+function analyze(records=[],annotations=[]){
+ if(!Array.isArray(records)||records.length>MAX_RECORDS||!Array.isArray(annotations)||annotations.length>MAX_ANNOTATIONS)throw new RangeError('battle learning input exceeds 2000 records');
+ const {journal,strategy}=modules();if(!journal?.analyze||!journal?.diagnoseFailureModes||!journal?.compareDecisions||!strategy?.scoreActionEvidence)throw new Error('battle journal and strategy planner modules must be loaded');
+ const clean=journal.normalizeRecords(records),ids=new Set(clean.map(x=>x.id)),linked=annotations.filter(x=>x&&typeof x==='object'&&ids.has(x.battle_id)&&typeof x.action==='string'&&x.action.trim()).map(x=>{const record=clean.find(r=>r.id===x.battle_id);return {...x,result:RESULTS[record.result]||'无法判断',stage:record.stage,level:record.stage,character:record.character,weapon:record.weapon,played_at:record.played_at}});
+ const strategyEvidence=strategy.scoreActionEvidence(linked),failure=journal.diagnoseFailureModes(linked),comparison=journal.compareDecisions(linked),summary=journal.analyze(clean,{minSamples:3});
+ return {schema_version:'1.0',kind:'abt_battle_learning',records:clean.length,linked_annotations:linked.length,unlinked_annotations:annotations.length-linked.length,summary:{best_character:summary.best_character,weakest_stage:summary.weakest_stage,best_matchup:summary.best_matchup,recommendation:summary.recommendation},strategy_evidence:strategyEvidence,failure_patterns:failure,decision_comparison:comparison,review_queue:strategyEvidence.filter(x=>x.samples<5||x.fail>0).slice(0,20).map(x=>({action:x.action,samples:x.samples,success_rate:x.success_rate,evidence:x.evidence,next_step:'补充同条件记录；一次只改变一个变量，并保留原始战绩。'})),policy:{automatic_strategy_change:false,automatic_resource_spend:false,causal_claims:false,notice:'只连接具有匹配 battle_id 的玩家战绩和人工复盘标注；描述性统计不证明策略造成结果。'}};
+}
+return {MAX_RECORDS,MAX_ANNOTATIONS,analyze};
+});
