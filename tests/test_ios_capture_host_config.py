@@ -35,7 +35,7 @@ class IOSCaptureHostConfigTests(unittest.TestCase):
         app = (ROOT / 'ios/AutoPilotCaptureHost/ABTAutoPilotApp.swift').read_text(encoding='utf-8')
         self.assertIn('VNRecognizeTextRequest', recognizer)
         self.assertIn('recognizer.recognize(frame)', app)
-        self.assertIn('receivedFrames % 6 == 0', app)
+        self.assertIn('receivedFrames % 6 == 0', app)\n        self.assertIn('DispatchSemaphore(value: 1)', app)\n        self.assertIn('ocrPermit.wait(timeout: .now())', app)\n        self.assertIn('defer { ocrPermit.signal() }', app)
         self.assertIn('not a game-object detector', recognizer)
 
     def test_native_ocr_emits_versioned_terminal_state_json(self):
