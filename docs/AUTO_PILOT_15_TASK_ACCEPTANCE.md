@@ -8,8 +8,8 @@
 |---:|---|---|---|---|
 | 01 | 仓库与设备审计 | `AUTO_PILOT_DEVICE_AUDIT.md` | 文档与能力门禁 | 已完成静态审计 |
 | 02 | 统一游戏状态 | `autopilot-game-state.js` | schema、边界、来源测试 | 已实现基础契约 |
-| 03 | 实时视觉输入 | 复用 `vision-evidence.js`；设备桥 | 帧格式/时间校验 | 仅接受传入帧；实时 iPad 输入未实现 |
-| 04 | 目标识别 | 复用 `vision-evidence.js`、`prelabel.html` | 识别数据契约 | 现有 ONNX 是用户导入图片预标注，不是实时捕获 |
+| 03 | 实时视觉输入 | `autopilot-frame-gateway.js` + 设备桥 | 像素缓冲区、尺寸、时效、限帧、背压、停止测试 | 本地像素帧网关已实现；iPad 原生实时采集源未实现 |
+| 04 | 目标识别 | 网关注入本地 detector；复用 `vision-evidence.js`、`prelabel.html` | detector 输入/输出与失败路径测试 | 网关可接本地 detector；Angry Birds 实时模型与实机精度未完成 |
 | 05 | 目标跟踪 | `autopilot-target-tracker.js` + `vision-evidence.fuse` | 乱序/过期/缓冲测试 | 已实现对输入帧的跟踪 |
 | 06 | 威胁评估 | 复用 `threat-assessment.js` | 集成输出测试 | 已接入现有启发式评估 |
 | 07 | 战术决策 | 复用 `gameplay-intelligence.js`、策略库 | 计划格式与置信度门槛 | 只提供候选建议；真实策略自动闭环未完成 |
@@ -30,6 +30,10 @@
 - 只有明确胜负状态或高置信 UI 标签才记录胜负；未知结果保持待复核。
 - 策略学习只形成候选，不自动改写正式策略库。
 - 不自动购买、消耗游戏货币或使用稀有资源。
+
+## 本轮新增帧网关
+
+`autopilot-frame-gateway.js` 接收已由宿主提供的 RGBA/BGRA 类四通道像素缓冲区，校验尺寸、行跨度、时间戳和帧时效；默认限帧，使用单槽最新帧队列避免推理积压，并记录丢帧/失败。它不采集屏幕、不内置游戏识别模型、不把导入帧认定为实时帧，也不启用设备执行。测试位于 `tests/autopilot-frame-gateway.test.js`。
 
 ## iPad 实际操作路线
 
