@@ -2,6 +2,7 @@
 """Collect public ABT tutorial metadata and accessible captions; no video downloads."""
 from __future__ import annotations
 import json, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,6 +15,9 @@ VIDEO_QUERIES = [
 ]
 MAX_PER_QUERY = 8
 MAX_TOTAL = 20
+MAX_CAPTION_ATTEMPTS = 6
+SEARCH_TIMEOUT = 45
+CAPTION_TIMEOUT = 35
 VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 
@@ -23,8 +27,8 @@ def canonical_video_url(video_id: str) -> str | None:
     return f"https://www.youtube.com/watch?v={video_id}"
 
 
-def run_ytdlp(args: list[str]) -> tuple[str, str, int]:
-    p = subprocess.run([sys.executable, "-m", "yt_dlp", *args], capture_output=True, text=True, timeout=180)
+def run_ytdlp(args: list[str], timeout: int = CAPTION_TIMEOUT) -> tuple[str, str, int]:
+    p = subprocess.run([sys.executable, "-m", "yt_dlp", *args], capture_output=True, text=True, timeout=timeout)
     if p.returncode:
         print((p.stderr or p.stdout)[-1200:], file=sys.stderr)
     return p.stdout, p.stderr, p.returncode
@@ -46,22 +50,26 @@ def clean_vtt(path: Path) -> str:
     return " ".join(lines)
 
 
+def search_query(query: str) -> list[dict]:
+    try:
+        raw, _err, _code = run_ytdlp(
+            ["--flat-playlist", "--dump-single-json", "--no-warnings",
+             f"ytsearch{MAX_PER_QUERY}:{query}"],
+            timeout=SEARCH_TIMEOUT,
+        )
+        data = json.loads(raw)
+    except (subprocess.TimeoutExpired, json.JSONDecodeError):
+        print(f"Search unavailable: {query}", file=sys.stderr)
+        return []
+    return [item for item in data.get("entries", []) if isinstance(item, dict)] if isinstance(data, dict) else []
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     seen, videos = set(), []
-    for query in VIDEO_QUERIES:
-        try:
-            raw, _err, _code = run_ytdlp(["--flat-playlist", "--dump-single-json", "--no-warnings", f"ytsearch{MAX_PER_QUERY}:{query}"])
-        except subprocess.TimeoutExpired:
-            print(f"Search timed out: {query}", file=sys.stderr)
-            continue
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(data, dict):
-            continue
-        for item in data.get("entries") or []:
+    with ThreadPoolExecutor(max_workers=len(VIDEO_QUERIES)) as pool:
+        for query, entries in zip(VIDEO_QUERIES, pool.map(search_query, VIDEO_QUERIES)):
+            for item in entries:
             if not isinstance(item, dict):
                 continue
             vid = item.get("id")
@@ -84,7 +92,11 @@ def main() -> None:
             break
 
     blocked = False
-    for video in videos:
+    for index, video in enumerate(videos):
+        if index >= MAX_CAPTION_ATTEMPTS:
+            video["learning_status"] = "skipped_efficiency_limit"
+            video["extractor_error"] = "Caption attempt budget reached; metadata retained."
+            continue
         vid = video["id"]
         if blocked:
             video["extractor_error"] = "Skipped: YouTube requested sign-in after bot detection."
@@ -95,11 +107,11 @@ def main() -> None:
             "--write-subs", "--write-auto-subs",
             "--sub-langs", "en.*,zh.*,zh-Hans.*,zh-CN.*",
             "--sub-format", "vtt/best", "--output", str(OUT / f"{vid}.%(ext)s"),
-            "--retries", "2", "--extractor-retries", "2",
-            "--sleep-requests", "1", "--no-warnings", video["url"],
+            "--retries", "1", "--extractor-retries", "1",
+            "--socket-timeout", "10", "--no-warnings", video["url"],
         ]
         try:
-            _stdout, stderr, code = run_ytdlp(opts)
+            _stdout, stderr, code = run_ytdlp(opts, timeout=CAPTION_TIMEOUT)
         except subprocess.TimeoutExpired:
             stderr, code = "Timed out while extracting captions", 124
         error_text = stderr or ""
@@ -124,7 +136,7 @@ def main() -> None:
         "method": "YouTube search metadata plus available public subtitles; no paid AI API",
         "count": len(videos),
         "caption_count": sum(v["captions_available"] for v in videos),
-        "failed_caption_count": sum(v["learning_status"] in ("caption_unavailable", "blocked_by_youtube") for v in videos),
+        "failed_caption_count": sum(v["learning_status"] in ("caption_unavailable", "blocked_by_youtube", "skipped_efficiency_limit") for v in videos),
         "videos": videos,
     }
     (OUT / "learning-library.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

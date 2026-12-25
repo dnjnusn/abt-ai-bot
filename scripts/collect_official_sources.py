@@ -3,6 +3,7 @@
 from __future__ import annotations
 import json, re
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -11,6 +12,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 ROOT = "https://roviosupport.helpshift.com/hc/en/19-angry-birds-transformers/"
 ALLOWED = "roviosupport.helpshift.com"
+MAX_WORKERS = 4
+MAX_ARTICLES = 30
 OUT = Path(__file__).resolve().parents[1] / "docs"
 
 
@@ -81,34 +84,42 @@ def fetch(url):
         return response.read().decode("utf-8", "replace")
 
 
+def collect_page(url):
+    try:
+        html = fetch(url)
+    except Exception as exc:
+        return {"url": url, "status": "fetch_failed", "error": str(exc)[:240]}, []
+    parser = PageParser()
+    parser.feed(html)
+    title = next((t for t, link in parser.links if link == url), "")
+    body = re.sub(r"\s+", " ", " ".join(parser.text)).strip()
+    return {
+        "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
+        "url": url, "status": "collected", "text": body[:12000],
+    }, parser.links
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     urls = deque([ROOT])
     seen, queued, articles = set(), {ROOT}, []
-    while urls and len(articles) < 30:
-        url = urls.popleft()
-        queued.discard(url)
-        if url in seen:
-            continue
-        seen.add(url)
-        try:
-            html = fetch(url)
-        except Exception as exc:
-            articles.append({"url": url, "status": "fetch_failed", "error": str(exc)[:240]})
-            continue
-        parser = PageParser()
-        parser.feed(html)
-        title = next((t for t, u in parser.links if u == url), "")
-        body = re.sub(r"\s+", " ", " ".join(parser.text)).strip()
-        articles.append({
-            "title": title or ("Rovio ABT Support Home" if url == ROOT else "Rovio support article"),
-            "url": url, "status": "collected", "text": body[:12000],
-        })
-        for label, link in parser.links:
-            low = (label + " " + link).lower()
-            if any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate")) and link not in seen and link not in queued:
-                urls.append(link)
-                queued.add(link)
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        while urls and len(articles) < MAX_ARTICLES:
+            batch = []
+            while urls and len(batch) < min(MAX_WORKERS, MAX_ARTICLES - len(articles)):
+                url = urls.popleft()
+                queued.discard(url)
+                if url not in seen:
+                    seen.add(url)
+                    batch.append(url)
+            for url, (article, links) in zip(batch, pool.map(collect_page, batch)):
+                articles.append(article)
+                for label, link in links:
+                    low = (label + " " + link).lower()
+                    relevant = any(k in low for k in ("gameplay", "control", "progress", "spark-run", "jenga", "teammate", "crate"))
+                    if relevant and link not in seen and link not in queued:
+                        urls.append(link)
+                        queued.add(link)
     payload = {
         "project": "ABT AI Bot",
         "source_policy": "Official Rovio support pages only; source text is reference material, not visual training labels.",

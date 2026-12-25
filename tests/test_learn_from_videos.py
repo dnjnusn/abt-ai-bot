@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.learn_from_videos import canonical_video_url, clean_vtt
+from scripts.learn_from_videos import canonical_video_url, clean_vtt, MAX_CAPTION_ATTEMPTS, SEARCH_TIMEOUT, CAPTION_TIMEOUT
 
 
 class VideoLearningTests(unittest.TestCase):
@@ -24,6 +24,11 @@ class VideoLearningTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(clean_vtt(path), "Transform! Collect & upgrade")
+
+    def test_collection_has_a_bounded_time_budget(self):
+        self.assertLessEqual(MAX_CAPTION_ATTEMPTS, 6)
+        self.assertLessEqual(SEARCH_TIMEOUT, 45)
+        self.assertLessEqual(CAPTION_TIMEOUT, 35)
 
     def test_empty_vtt_returns_empty_text(self):
         with tempfile.TemporaryDirectory() as tmp:

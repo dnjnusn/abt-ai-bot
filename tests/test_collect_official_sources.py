@@ -1,7 +1,7 @@
 import unittest
 from urllib.request import Request
 from scripts.collect_official_sources import (
-    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch
+    ALLOWED, ROOT, PageParser, SafeRedirectHandler, is_allowed_url, fetch, collect_page
 )
 
 
@@ -36,6 +36,15 @@ class OfficialSourceSecurityTests(unittest.TestCase):
             handler.redirect_request(
                 request, None, 302, "Found", {}, "https://evil.example/redirect"
             )
+
+    def test_collect_page_parses_article_and_links(self):
+        from unittest.mock import patch
+        html = '<a href="/hc/en/19-angry-birds-transformers/article">Gameplay guide</a><p>Tap to aim</p>'
+        with patch("scripts.collect_official_sources.fetch", return_value=html):
+            article, links = collect_page("https://" + ALLOWED + "/hc/en/19-angry-birds-transformers/article")
+        self.assertEqual(article["status"], "collected")
+        self.assertIn("Tap to aim", article["text"])
+        self.assertEqual(len(links), 1)
 
     def test_fetch_rejects_external_url_before_network_access(self):
         with self.assertRaises(ValueError):
