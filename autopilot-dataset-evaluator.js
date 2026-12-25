@@ -7,7 +7,7 @@ function boxIoU(a,b){
  const ax2=a.x+a.width,ay2=a.y+a.height,bx2=b.x+b.width,by2=b.y+b.height;
  const w=Math.max(0,Math.min(ax2,bx2)-Math.max(a.x,b.x)),h=Math.max(0,Math.min(ay2,by2)-Math.max(a.y,b.y));
  const intersection=w*h,union=a.width*a.height+b.width*b.height-intersection;
- return union>0?intersection/union:0;
+ return union>0?Math.max(0,Math.min(1,intersection/union)):0;
 }
 function validBox(b){
  return b&&typeof b.kind==='string'&&b.kind.trim()&&[b.x,b.y,b.width,b.height].every(finite)&&b.x>=0&&b.y>=0&&b.width>0&&b.height>0&&b.x+b.width<=1.000001&&b.y+b.height<=1.000001;
